@@ -117,7 +117,7 @@ func buy(state: SimState, economy: Economy, id: String) -> String:
 	else:
 		if state.cash < license_cost(state, id):
 			return "ERR_NO_CASH"
-		economy.pay(state, license_cost(state, id))
+		economy.pay(state, license_cost(state, id), "software")
 		state.tools[id] = {"version": v, "sub": false}
 	refresh(state)
 	return ""
@@ -134,7 +134,7 @@ func update(state: SimState, economy: Economy, id: String) -> String:
 		return "ERR_HARDWARE" if released_version(id, state.clock.year()) > int(state.tools[id]["version"]) else "ERR_TOOL_LATEST"
 	if state.cash < update_cost(state, id):
 		return "ERR_NO_CASH"
-	economy.pay(state, update_cost(state, id))
+	economy.pay(state, update_cost(state, id), "software")
 	state.tools[id]["version"] = v
 	refresh(state)
 	return ""
@@ -170,7 +170,7 @@ func buy_hardware(state: SimState, economy: Economy, hw_id: String) -> String:
 		return "ERR_HARDWARE_NA"
 	if state.cash < hardware_cost(state, hw_id):
 		return "ERR_NO_CASH"
-	economy.pay(state, hardware_cost(state, hw_id))
+	economy.pay(state, hardware_cost(state, hw_id), "software")
 	state.hardware = hw_id
 	refresh(state)
 	return ""

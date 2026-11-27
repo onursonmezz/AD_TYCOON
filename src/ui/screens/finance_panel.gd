@@ -10,7 +10,7 @@ const PERIODS: Array = [["month", "UI_FIN_TAB_MONTH"], ["quarter", "UI_FIN_TAB_Q
 const CHART_MONTHS: int = 6
 const COST_ICONS: Dictionary = {"payroll": "users", "rent": "building", "tools": "device-desktop", "equipment": "tool",
 	"loan": "building-bank", "base": "receipt"}
-const VIEWS: Array = [["summary", "UI_FIN_VIEW_SUMMARY"], ["loan", "UI_LOAN_TITLE"], ["suppliers", "UI_SUPPLIERS"]]
+const VIEWS: Array = [["summary", "UI_FIN_VIEW_SUMMARY"], ["ledger", "UI_FIN_VIEW_LEDGER"], ["loan", "UI_LOAN_TITLE"], ["suppliers", "UI_SUPPLIERS"]]
 
 var _period: String = "month"
 var _view: String = "summary"
@@ -23,6 +23,8 @@ var _rows: VBoxContainer
 var _chart: FinanceChart
 var _suppliers: VBoxContainer
 var _loan: VBoxContainer
+var _ledger: FinanceLedger  # K-152: son hareketler
+var _ledger_card: PanelContainer
 var _sig: String = ""
 var _costs_open: bool = false  # S8: satır kartında aylık gider dökümü açık mı
 var _loan_amount: int = -1  # S8: kredi tutarı ve vadesi seçili düğmeler (açılır menü yerine)
@@ -67,6 +69,10 @@ func _init() -> void:
 	_chart.custom_minimum_size = Vector2(150.0, 120.0)
 	_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chart_col.add_child(_chart)
+	_ledger_card = _card()
+	_ledger_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_ledger = FinanceLedger.new()
+	_ledger_card.add_child(_ledger)
 	_loan = _titled_card("building-bank", tr("UI_LOAN_TITLE"))
 	_suppliers = _titled_card("receipt", tr("UI_SUPPLIERS"))
 
@@ -106,6 +112,7 @@ func _tab_buttons() -> void:
 	_tabs.visible = _view == "summary"
 	_summary_card.visible = _view == "summary"
 	_mid.visible = _view == "summary"
+	_ledger_card.visible = _view == "ledger"
 	_loan.get_parent().get_parent().visible = _view == "loan"
 	_suppliers.get_parent().get_parent().visible = _view == "suppliers"
 
@@ -213,6 +220,8 @@ func refresh() -> void:
 	_chart.queue_redraw()
 	_refresh_suppliers(s)
 	_refresh_loan(s)
+	if _view == "ledger":
+		_ledger.refresh(s)
 
 
 func _main_rows(s: SimState, data: GameData, receivable: float, next_due: int, payable: float) -> void:

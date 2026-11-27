@@ -1,5 +1,17 @@
 # Değişiklik günlüğü
 
+## Son hareketler ve müşteri uyarısı (2026-11-27)
+- Finans penceresinde yeni "Son hareketler" sekmesi: son 4 haftada kasaya giren ve çıkan her şey.
+  - Solda türe göre toplamlar (maaş, kira, medya ödemesi, tahsilat, vergi, eşya…) ve payını gösteren ince çubuk.
+  - Sağda tarih sırasıyla son hareketler: ne olduğu, hangi müşteri ya da olay, hangi hafta, ne kadar.
+- Bir müşterinin memnuniyeti 40'ın altına inince bir kez uyarı çıkıyor: 20'nin altına inerse ajansı bırakacağını ve rakiplerin onu kapmaya çalışabileceğini söylüyor.
+- Müşteri 20'nin de altına inmiş ama işi sürdüğü için henüz gitmemişse "işi bitince ajansı bırakacak" uyarısı çıkıyor.
+- Nasıl test ederim:
+  1. Yeni oyun aç, bir kampanya başlat, birkaç ay oynat. Finans → Son hareketler: medya avansı, medya ödemesi, elektrik ve kırtasiye, tahsilat satırlarını görmelisin.
+  2. Bir eşya al ya da araştırma başlat. Listenin en üstünde hemen o hafta görünmeli; aynı hafta iki eşya alırsan tek satırda "(×2)" yazmalı.
+  3. Kasanın eksiye düştüğü bir anda bu sekmeye bak: neyin düşürdüğü (çoğu zaman medya ödemesi) solda en üstte olmalı.
+  4. Kötü bir kampanya teslim et (puanı düşük). Müşterinin memnuniyeti 40'ın altına inerse sağda "… memnun değil" bildirimi çıkmalı ve sonraki haftalarda tekrarlamamalı.
+
 ## Taşınma uyarısı ve daha akıllı bot (2026-11-25)
 - Ofis ekranında, taşınma koşullarının altında yeni bir satır var: taşınınca kasada ne kalacağı, yeni kirayla aylık giderin ne olacağı ve bu paranın kaç ay yeteceği. 6 aydan azsa satır kırmızı ve "ödemesi gelecek işler yoksa ajans batabilir" uyarısı çıkıyor.
 - Denge botu artık büyük ofise taşındıktan sonra işsiz oturmuyor: boş oturmak da kasayı eritecekse kasayı eksiye düşürmeyen işi alıyor. 30 yıllık ölçümde iflas %15,5'ten %7'ye indi.

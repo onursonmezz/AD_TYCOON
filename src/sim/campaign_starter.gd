@@ -71,10 +71,11 @@ static func start(sim: Simulation, brief_id: String, choices: Dictionary) -> Dic
 		* float(brief["kpi_factor"])
 	setup["media_advance"] = sim.economy.media_advance(client, float(setup["media_budget"]))
 	state.cash += float(setup["media_advance"])
+	state.log_cash(float(setup["media_advance"]), "advance", str(client.get("name", "")))
 	state.inbox.erase(brief)
 	var id: String = state.next_id("cp")
 	if not rentals.is_empty():
-		sim.economy.pay(state, sim.equipment.rental_cost(state, rentals))
+		sim.economy.pay(state, sim.equipment.rental_cost(state, rentals), "rental")
 		setup["rentals"] = rentals.duplicate()
 	var camp: Dictionary = sim.production.create(setup, id, state.clock.week_index)
 	if planned:

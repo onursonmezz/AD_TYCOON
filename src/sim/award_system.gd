@@ -94,7 +94,7 @@ func enter(state: SimState, economy: Economy, award_id: String, campaign_id: Str
 		return "ERR_AWARD_REPUTATION"
 	for h: Dictionary in eligible_campaigns(state, award_id):
 		if h["campaign"] == campaign_id:
-			economy.pay(state, entry_fee(state, award_id))
+			economy.pay(state, entry_fee(state, award_id), "award")
 			state.award_entries.append({"award": award_id, "campaign": campaign_id, "year": state.clock.year()})
 			return ""
 	return "ERR_AWARD_NOT_ELIGIBLE"

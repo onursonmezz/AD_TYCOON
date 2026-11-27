@@ -114,6 +114,10 @@ var year_expense: float = 0.0
 ## Ay ay gelir-gider özeti (UI-2d finans sekmeleri ve grafik): [{"m": yıl*12+ay-1, "in": gelir, "out": gider}].
 ## Yalnızca kayıt; hesaplar year_income/year_expense'e göre. Economy.yearly son cashflow.history_months ayı tutar.
 var finance_months: Array[Dictionary] = []
+## Kasa hareketleri (K-152, finans ekranı "Son hareketler"): [{"w": hafta, "k": tür, "a": tutar (+giriş, −çıkış),
+## "x": ayrıntı (müşteri adı, olay başlığı… ya da ""), "n": aynı haftada birleşen adet}]. Kasayı değiştiren her yer log_cash çağırır;
+## Economy.weekly son cashflow.ledger_weeks haftayı tutar.
+var ledger: Array[Dictionary] = []
 
 var _next_id: Dictionary = {}
 
@@ -121,7 +125,7 @@ var _next_id: Dictionary = {}
 const SAVED_FIELDS: Array[String] = ["agency_name", "cash", "reputation", "office_level", "bankrupt", "red_weeks", "waiting_for_input",
 	"staff", "candidates", "offers", "overtime", "supplier_rel", "supplier_offers", "supplier_deals", "print_volume_year",
 	"negotiation", "year_media", "influencers", "influencer_pool_week", "influencer_history", "scandals", "clients", "inbox", "campaigns", "waiting_campaign", "airing", "history", "finished",
-	"receivables", "payables", "best_raw", "year_income", "year_expense", "finance_months", "_next_id",
+	"receivables", "payables", "best_raw", "year_income", "year_expense", "finance_months", "ledger", "_next_id",
 	"rivals", "award_entries", "award_history", "award_points_year", "award_buzz", "rankings", "ranking_history", "last_year_income",
 	"pitch_invites", "pitch", "warm_clients", "pitch_history", "build", "tools", "equipment", "hardware", "research", "knowledge", "events", "loan"]
 
@@ -205,6 +209,23 @@ func book(income: float, expense: float, taxable: bool = true) -> void:
 	finance_months[-1]["out"] = float(finance_months[-1]["out"]) + expense
 
 
+## Kasa hareketini deftere yazar (kasayı kendisi değiştirmez). Aynı hafta, tür, ayrıntı ve yöndeki hareketler tek satırda birleşir
+## (12 kişinin maaşı ya da aynı gün alınan 5 eşya tek satır).
+func log_cash(amount: float, kind: String, detail: String = "") -> void:
+	if is_zero_approx(amount):
+		return
+	var w: int = clock.week_index
+	for i: int in range(ledger.size() - 1, -1, -1):
+		var e: Dictionary = ledger[i]
+		if int(e["w"]) != w:
+			break
+		if e["k"] == kind and e["x"] == detail and (float(e["a"]) > 0.0) == (amount > 0.0):
+			e["a"] = float(e["a"]) + amount
+			e["n"] = int(e["n"]) + 1
+			return
+	ledger.append({"w": w, "k": kind, "a": amount, "x": detail, "n": 1})
+
+
 func to_dict() -> Dictionary:
 	var out: Dictionary = {"rng": rng.to_dict(), "clock": clock.to_dict()}
 	for field: String in SAVED_FIELDS:
@@ -254,6 +275,7 @@ static func from_dict(data: GameData, saved: Dictionary) -> SimState:
 	s.year_income = float(saved.get("year_income", 0.0))
 	s.year_expense = float(saved.get("year_expense", 0.0))
 	s.finance_months.assign(saved.get("finance_months", []))
+	s.ledger.assign(saved.get("ledger", []))
 	s._next_id = saved.get("_next_id", {})
 	s.rivals = saved.get("rivals", {})
 	s.award_entries.assign(saved.get("award_entries", []))

@@ -138,6 +138,7 @@ func accept(state: SimState, invite_id: String, team: Array, fee_ratio: float) -
 		state.staff[str(id)]["pitch_until"] = end_week
 	state.pitch_invites.erase(inv)
 	state.cash += float(inv["participation_fee"])
+	state.log_cash(float(inv["participation_fee"]), "pitch")
 	inv.merge({"team": team.duplicate(), "fee_ratio": fee_ratio, "end_week": end_week, "s": 0.0, "k": 0.0, "phase": "prep"})
 	state.pitch = inv
 	return ""

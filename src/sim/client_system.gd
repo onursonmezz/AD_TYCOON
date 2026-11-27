@@ -142,3 +142,26 @@ func remove_unhappy(state: SimState, removed_names: Array[String] = [], except_c
 		removed_names.append(str(state.clients[id]["name"]))
 		state.clients.erase(id)
 	return gone
+
+
+## K-152: memnuniyeti risk sınırının altına inen müşteri için bir kez uyarı (sınırın üstüne çıkınca yeniden kurulur).
+## Ayrılma sınırının da altına inip işi sürdüğü için henüz gitmeyen müşteri için ikinci, daha sert uyarı.
+## Dönüş: staff_note bildirimleri [{key, args, kind}].
+func risk_notes(state: SimState) -> Array[Dictionary]:
+	var notes: Array[Dictionary] = []
+	var risk: float = data.balf("clients.risk_threshold")
+	for c: Dictionary in state.clients.values():
+		var sat: float = float(c["satisfaction"])
+		if sat >= risk:
+			c.erase("risk_warned")
+			continue
+		var level: int = 2 if is_leaving(c) else 1
+		if int(c.get("risk_warned", 0)) >= level:
+			continue
+		c["risk_warned"] = level
+		if level == 2:
+			notes.append({"key": "NOTE_CLIENT_LEAVING_SOON", "args": [str(c["name"])], "kind": "bad"})
+		else:
+			notes.append({"key": "NOTE_CLIENT_AT_RISK", "args": [str(c["name"]), int(sat),
+				int(data.balf("clients.leave_threshold"))], "kind": "bad"})
+	return notes

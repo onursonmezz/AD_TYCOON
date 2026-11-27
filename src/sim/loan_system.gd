@@ -47,6 +47,7 @@ func take(state: SimState, amount: float, months: int) -> String:
 	if amount <= 0.0 or amount > max_amount(state) + 0.01:
 		return "ERR_LOAN_AMOUNT"
 	state.cash += amount
+	state.log_cash(amount, "loan_in")
 	state.loan = {"principal": amount, "balance": amount, "monthly": monthly_payment(amount, months),
 		"months_left": months, "taken_week": state.clock.week_index}
 	return ""
@@ -60,6 +61,7 @@ func monthly(state: SimState) -> float:
 	var interest: float = float(loan["balance"]) * float(_l("annual_interest")) / 12.0
 	var pay: float = minf(float(loan["monthly"]), float(loan["balance"]) + interest)
 	state.cash -= pay
+	state.log_cash(-pay, "loan")
 	state.book(0.0, interest)
 	loan["balance"] = maxf(0.0, float(loan["balance"]) + interest - pay)
 	loan["months_left"] = int(loan["months_left"]) - 1
@@ -79,6 +81,7 @@ func repay(state: SimState) -> String:
 	if state.cash < cost:
 		return "ERR_NO_CASH"
 	state.cash -= cost
+	state.log_cash(-cost, "loan")
 	state.book(0.0, cost - float(state.loan["balance"]))
 	state.loan = {}
 	return ""

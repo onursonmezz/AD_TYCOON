@@ -77,7 +77,7 @@ func build_wall(state: SimState, economy: Economy, a: Vector2, b: Vector2) -> St
 		err = "ERR_NO_CASH"
 	if not err.is_empty():
 		return err
-	economy.pay(state, cost)
+	economy.pay(state, cost, "build")
 	_ops(state).append(_op("add", a, b))
 	build.mark_changed(state)
 	return ""
@@ -124,7 +124,9 @@ func remove_at(state: SimState, p: Vector2) -> String:
 	var seg: Dictionary = wall_at(state, p)
 	if seg.is_empty():
 		return "ERR_WALL_NONE"
-	state.cash += wall_refund(state, seg)
+	var back: float = wall_refund(state, seg)
+	state.cash += back
+	state.log_cash(back, "refund")
 	_ops(state).append(_op("remove", seg["a"], seg["b"]))
 	build.mark_changed(state)
 	return ""
@@ -167,7 +169,7 @@ func build_door(state: SimState, economy: Economy, p: Vector2) -> String:
 		return str(gap["error"])
 	if state.cash < door_cost(state):
 		return "ERR_NO_CASH"
-	economy.pay(state, door_cost(state))
+	economy.pay(state, door_cost(state), "build")
 	_ops(state).append(_op("door", gap["a"], gap["b"]))
 	build.mark_changed(state)
 	return ""

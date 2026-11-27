@@ -60,7 +60,7 @@ static func apply_task_phase(sim: Simulation, campaign_id: String, weights: Arra
 		var err: String = sim.equipment.validate_rentals(sim.state, rentals)
 		if not err.is_empty():
 			return err
-		sim.economy.pay(sim.state, sim.equipment.rental_cost(sim.state, rentals))
+		sim.economy.pay(sim.state, sim.equipment.rental_cost(sim.state, rentals), "rental")
 		var have: Array = setup.get("rentals", [])
 		for id: Variant in rentals:
 			if not have.has(id):
@@ -89,7 +89,7 @@ static func apply_plan(sim: Simulation, plan: Dictionary, rentals: Array = []) -
 	if not err.is_empty():
 		return err
 	if not rentals.is_empty():
-		sim.economy.pay(sim.state, sim.equipment.rental_cost(sim.state, rentals))
+		sim.economy.pay(sim.state, sim.equipment.rental_cost(sim.state, rentals), "rental")
 		var have: Array = camp["setup"].get("rentals", [])
 		for id: Variant in rentals:
 			if not have.has(id):

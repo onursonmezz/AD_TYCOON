@@ -83,7 +83,7 @@ func begin(state: SimState, economy: Economy, id: String) -> String:
 		return "ERR_RESEARCH"
 	if state.cash < cost(state, id):
 		return "ERR_NO_CASH"
-	economy.pay(state, cost(state, id))
+	economy.pay(state, cost(state, id), "research")
 	state.research["points"] = float(state.research["points"]) - float(data.research[id]["ap"])
 	state.research["active"] = {"id": id, "weeks_left": int(data.research[id]["weeks"])}
 	return ""
@@ -222,7 +222,7 @@ func buy_insight(state: SimState, economy: Economy, sector: String) -> Dictionar
 			unknown.append(["sector_audience", aud])
 	if unknown.is_empty():
 		return {"error": "ERR_ALL_KNOWN"}
-	economy.pay(state, market_research_cost(state))
+	economy.pay(state, market_research_cost(state), "research")
 	var pick: Array = unknown[state.rng.range_i("research", 0, unknown.size() - 1)]
 	reveal(state, str(pick[0]), sector, str(pick[1]))
 	return {"error": "", "table": pick[0], "column": pick[1]}

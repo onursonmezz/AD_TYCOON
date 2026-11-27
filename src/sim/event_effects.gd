@@ -19,10 +19,9 @@ static func apply(sim: Simulation, inst: Dictionary, effects: Dictionary) -> Dic
 			"cash":
 				var amount: float = float(v) * Economy.inflation(data, state.clock.year())
 				if amount < 0.0:
-					sim.economy.pay(state, -amount)
+					sim.economy.pay(state, -amount, "event", _title(sim, inst))
 				else:
-					state.cash += amount
-					state.book(amount, 0.0)
+					sim.economy.receive(state, amount, amount, "event", _title(sim, inst))
 				out[key] = amount
 			"reputation":
 				state.reputation = clampf(state.reputation + float(v), data.balf("reputation.min"), data.balf("reputation.max"))
@@ -157,8 +156,12 @@ static func _campaign(sim: Simulation, camp: Dictionary, field: String, v: Varia
 			camp["event_satisfaction"] = float(camp.get("event_satisfaction", 0.0)) + float(v)
 		"fee_bonus":
 			var amount: float = float(camp["setup"]["fee"]) * float(v)
-			sim.state.cash += amount
-			sim.state.book(amount, 0.0)
+			sim.economy.receive(sim.state, amount, amount, "bonus", str(camp["setup"].get("name", "")))
 		_:
 			return false
 	return true
+
+
+## Olayın başlık anahtarı (Son hareketler satırında gösterilir; başlıklarda yer tutucu yok).
+static func _title(_sim: Simulation, inst: Dictionary) -> String:
+	return EventSystem.text_key(str(inst.get("id", "")), "T")

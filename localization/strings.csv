@@ -2140,3 +2140,41 @@ NOTE_CLIENT_LEAVES_LATER,"%s, süren işi bitince ajansla çalışmayı bırakac
 NOTE_TASK_REASSIGNED,"%s ayrıldı; kampanyadaki görevlerini %s üstlendi.","%s left; %s took over their campaign tasks."
 UI_MOVE_RUNWAY,"Taşınınca kasada %s kalır; yeni aylık gider %s, bu para ≈ %s ay yeter.","After moving you keep %s; new monthly costs %s, enough for ≈ %s months."
 UI_MOVE_RUNWAY_WARN,Bu sürede ödemesi gelecek işler yoksa ajans batabilir.,Without paid work coming in by then the agency may go bankrupt.
+UI_FIN_VIEW_LEDGER,Son hareketler,Recent activity
+UI_LEDGER_EMPTY,Henüz kasaya giren ya da çıkan para yok.,No money has come in or gone out yet.
+UI_LEDGER_BY_KIND,Son %d haftada nereye gitti / nereden geldi,Where it went / came from in the last %d weeks
+UI_LEDGER_RECENT,"Hareketler (en yeni üstte)","Activity (newest first)"
+UI_LEDGER_MORE,… ve %d eski hareket daha,… and %d older entries
+UI_LEDGER_WEEK,H%d %s,W%d %s
+LEDGER_COLLECT,Tahsilat,Payment received
+LEDGER_ADVANCE,Medya avansı,Media advance
+LEDGER_LOAN_IN,Kredi çekildi,Loan taken
+LEDGER_PITCH,İhale katılım ücreti,Pitch fee
+LEDGER_REFUND,Satış ve iade,Sales and refunds
+LEDGER_EVENT,Olay,Event
+LEDGER_BONUS,Müşteri primi,Client bonus
+LEDGER_PAYROLL,Maaşlar ve SGK,Salaries
+LEDGER_RENT,Kira,Rent
+LEDGER_TOOLS,Yazılım abonelikleri,Software subscriptions
+LEDGER_EQUIPMENT,Ekipman bakımı,Equipment upkeep
+LEDGER_BASE,Elektrik ve kırtasiye,Utilities and supplies
+LEDGER_MEDIA,Medya ödemesi,Media payment
+LEDGER_TAX,Kurumlar vergisi,Corporate tax
+LEDGER_LOAN,Kredi taksiti,Loan payment
+LEDGER_BUILD,İnşa ve dekor,Building and decor
+LEDGER_RENTAL,Ekipman kiralama,Equipment rental
+LEDGER_RESEARCH,Araştırma,Research
+LEDGER_OFFICE,Ofis taşınma,Office move
+LEDGER_AWARD,Ödül başvurusu,Award entry
+LEDGER_FINE,Ceza ve gecikme,Fines and penalties
+LEDGER_HIRE,İşe alım ilanı,Hiring search
+LEDGER_SEVERANCE,Tazminat,Severance
+LEDGER_TRAINING,Eğitim ve sertifika,Training and certificates
+LEDGER_SOFTWARE,Yazılım ve donanım,Software and hardware
+LEDGER_GEAR,Ekipman alımı,Equipment purchase
+LEDGER_MONTHLY,Aylık giderler,Monthly costs
+LEDGER_OTHER,Diğer,Other
+NOTE_CLIENT_AT_RISK,"%s memnun değil (memnuniyet %d). Memnuniyet %d sınırının altına inerse ajansı bırakır; rakipler de kapmaya çalışabilir. İyi bir kampanya memnuniyetini artırır.","%s is unhappy (satisfaction %d). Below %d they will leave the agency, and rivals may try to poach them. A good campaign raises satisfaction."
+NOTE_CLIENT_LEAVING_SOON,"%s çok memnuniyetsiz; süren işi bitince ajansı bırakacak.","%s is very unhappy and will leave the agency once the current job is done."
+UI_LEDGER_IN,Giren,In
+UI_LEDGER_OUT,Çıkan,Out

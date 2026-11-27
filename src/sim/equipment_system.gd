@@ -48,7 +48,7 @@ func buy(state: SimState, economy: Economy, id: String) -> String:
 		return "ERR_EQUIPMENT_OWNED"
 	if state.cash < price(state, id):
 		return "ERR_NO_CASH"
-	economy.pay(state, price(state, id))
+	economy.pay(state, price(state, id), "gear")
 	state.equipment.append(id)
 	return ""
 
@@ -57,7 +57,9 @@ func buy(state: SimState, economy: Economy, id: String) -> String:
 func sell(state: SimState, id: String) -> bool:
 	if not owns(state, id):
 		return false
-	state.cash += price(state, id) * float(_e("sell_refund"))
+	var back: float = price(state, id) * float(_e("sell_refund"))
+	state.cash += back
+	state.log_cash(back, "refund")
 	state.equipment.erase(id)
 	return true
 

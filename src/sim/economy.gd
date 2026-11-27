@@ -16,9 +16,19 @@ static func inflation(game_data: GameData, year: int) -> float:
 
 
 ## Gider öder (vergi matrahından düşülür).
-func pay(state: SimState, amount: float) -> void:
+## kind/detail: finans ekranındaki "Son hareketler" satırı (K-152; metin LEDGER_<KIND>).
+func pay(state: SimState, amount: float, kind: String = "other", detail: String = "") -> void:
 	state.cash -= amount
 	state.book(0.0, amount)
+	state.log_cash(-amount, kind, detail)
+
+
+## Kasaya para girer. income_part: bunun ajans geliri (vergi matrahı) olan kısmı; avans ve kredi gibi gelir olmayan girişte 0.
+func receive(state: SimState, amount: float, income_part: float, kind: String, detail: String = "") -> void:
+	state.cash += amount
+	if income_part != 0.0:
+		state.book(income_part, 0.0)
+	state.log_cash(amount, kind, detail)
 
 
 ## Müşteri adına medya ödemesi (vergiye girmez): tedarikçiye vadeli ödenir (GDD 13.3 "peşin veya 30 gün").
@@ -38,7 +48,7 @@ func invoice(state: SimState, client: Dictionary, amount: float, income_part: fl
 	if state.rng.chance("economy", late_p):
 		var extra: Array = data.bal("cashflow.late_extra_weeks")
 		weeks += state.rng.range_i("economy", int(extra[0]), int(extra[1]))
-	state.receivables.append({"client_id": client["id"], "amount": amount, "income": income_part,
+	state.receivables.append({"client_id": client["id"], "name": str(client.get("name", "")), "amount": amount, "income": income_part,
 		"due_week": state.clock.week_index + weeks})
 
 
@@ -52,8 +62,7 @@ func weekly(state: SimState) -> void:
 	var remaining: Array[Dictionary] = []
 	for r: Dictionary in state.receivables:
 		if int(r["due_week"]) <= state.clock.week_index:
-			state.cash += float(r["amount"])
-			state.book(float(r["income"]), 0.0)
+			receive(state, float(r["amount"]), float(r["income"]), "collect", str(r.get("name", _client_name(state, str(r.get("client_id", ""))))))
 		else:
 			remaining.append(r)
 	state.receivables = remaining
@@ -61,9 +70,13 @@ func weekly(state: SimState) -> void:
 	for p: Dictionary in state.payables:
 		if int(p["due_week"]) <= state.clock.week_index:
 			state.cash -= float(p["amount"])
+			state.log_cash(-float(p["amount"]), "media")
 		else:
 			unpaid.append(p)
 	state.payables = unpaid
+	var oldest: int = state.clock.week_index - _ledger_weeks()
+	while not state.ledger.is_empty() and int(state.ledger[0]["w"]) <= oldest:
+		state.ledger.pop_front()
 	if state.cash < 0.0:
 		state.red_weeks += 1
 		if state.red_weeks >= data.bali("cashflow.red_weeks_to_bankrupt"):
@@ -74,7 +87,15 @@ func weekly(state: SimState) -> void:
 
 ## Her ay sonu: sabit gider + extra (kira ve maaşlar+SGK; M7'de yazılım abonelikleri eklenecek).
 func monthly(state: SimState, extra: float = 0.0) -> void:
-	pay(state, data.balf("cashflow.monthly_base_cost") * inflation(data, state.clock.year()) + extra)
+	pay(state, data.balf("cashflow.monthly_base_cost") * inflation(data, state.clock.year()) + extra, "monthly")
+
+
+## Ay sonu giderleri kalem kalem (K-152): MonthlyCosts.breakdown; kredi taksiti hariç (LoanSystem öder).
+func monthly_parts(state: SimState, parts: Dictionary) -> void:
+	for key: String in MonthlyCosts.ORDER:
+		if key == "loan" or float(parts.get(key, 0.0)) <= 0.0:
+			continue
+		pay(state, float(parts[key]), key)
 
 
 ## Yıl sonu: kurumlar vergisi (kâr varsa) ve yıllık sayaçların sıfırlanması.
@@ -82,6 +103,7 @@ func yearly(state: SimState) -> float:
 	var profit: float = state.year_income - state.year_expense
 	var tax: float = maxf(0.0, profit) * data.balf("economy.corporate_tax")
 	state.cash -= tax
+	state.log_cash(-tax, "tax")
 	state.year_income = 0.0
 	state.year_expense = 0.0
 	if tax > 0.0:
@@ -90,3 +112,12 @@ func yearly(state: SimState) -> float:
 	while state.finance_months.size() > data.bali("cashflow.history_months"):
 		state.finance_months.pop_front()
 	return tax
+
+
+func _ledger_weeks() -> int:
+	return data.bali("cashflow.ledger_weeks")
+
+
+static func _client_name(state: SimState, client_id: String) -> String:
+	var c: Dictionary = state.clients.get(client_id, {})
+	return str(c.get("name", ""))

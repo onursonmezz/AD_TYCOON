@@ -84,8 +84,8 @@ Bu rapor ilk hâliyle yalnızca tespitti. Onayınla 1–3 numaralı hatalar (K-1
 ## Neler geliştirilebilir
 
 ### Oyuncunun anlaması
-1. **Para nereye gitti?** Vergiden sonra en çok kafa karıştıracak şey nakitteki ani düşüşler. Finans ekranına "son 4 haftanın hareketleri" listesi eklenebilir: maaş, kira, medya ödemesi, vergi, tahsilat.
-2. **Müşteri gitmek üzere uyarısı:** Memnuniyet ayrılma sınırına yaklaşınca, müşteri gitmeden önce bir uyarı kartı gösterilebilir. Şu an oyuncu kaybı ancak olunca öğreniyor.
+1. **Para nereye gitti?** (YAPILDI, K-152) Vergiden sonra en çok kafa karıştıracak şey nakitteki ani düşüşler. Finans ekranına "son 4 haftanın hareketleri" listesi eklenebilir: maaş, kira, medya ödemesi, vergi, tahsilat.
+2. **Müşteri gitmek üzere uyarısı:** (YAPILDI, K-152) Memnuniyet ayrılma sınırına yaklaşınca, müşteri gitmeden önce bir uyarı kartı gösterilebilir. Şu an oyuncu kaybı ancak olunca öğreniyor.
 3. **Faz sonu özeti:** Her fazın sonunda kısa bir "bu fazda Strateji +…, hata …" satırı. Puanın nereden geldiği daha erken görülür, rapor sürpriz olmaz.
 
 ### Oyun akışı

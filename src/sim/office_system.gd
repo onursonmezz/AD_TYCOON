@@ -60,7 +60,7 @@ func can_move(state: SimState) -> bool:
 func move(state: SimState, economy: Economy) -> String:
 	if not can_move(state):
 		return "ERR_OFFICE_REQUIREMENTS"
-	economy.pay(state, move_cost(state, next_office(state)))
+	economy.pay(state, move_cost(state, next_office(state)), "office")
 	state.office_level += 1
 	return ""
 

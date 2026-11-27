@@ -67,7 +67,7 @@ func search(state: SimState, economy: Economy, role: String, channel_id: String,
 	if str(pos["department"]) == "digital" and not (state.research["done"] as Array).has("digital_department"):
 		return []
 	var cost: float = float(ch["cost_1990"]) * Economy.inflation(data, year)
-	economy.pay(state, cost)
+	economy.pay(state, cost, "hire")
 	var out: Array[Dictionary] = []
 	state.candidates.clear()  # adaylar birbirinin portresini de görsün (aynı yüz iki kez çıkmasın)
 	for i: int in int(ch["candidates"]):
@@ -202,7 +202,7 @@ func fire(state: SimState, economy: Economy, emp_id: String) -> String:
 		return "ERR_CANNOT_FIRE"
 	if _on_active_team(state, emp_id):
 		return "ERR_ON_CAMPAIGN"
-	economy.pay(state, severance(state, emp))
+	economy.pay(state, severance(state, emp), "severance", str(emp.get("name", "")))
 	state.staff.erase(emp_id)
 	for other: Dictionary in state.staff.values():
 		other["morale"] = clampf(float(other["morale"]) + _r("fire_team_morale"), 0.0, 100.0)
@@ -225,7 +225,7 @@ func train(state: SimState, economy: Economy, emp_id: String, stat: String) -> S
 		return "ERR_NO_EMPLOYEE"
 	if not Employee.is_available(emp, state.clock.week_index) or _on_active_team(state, emp_id):
 		return "ERR_BUSY_EMPLOYEE"
-	economy.pay(state, training_cost(state))
+	economy.pay(state, training_cost(state), "training")
 	var gain: float = state.rng.range_f("staff", _r("training_gain_min"), _r("training_gain_max"))
 	emp["stats"][stat] = minf(float(emp["hidden"]["potential"]), float(emp["stats"][stat]) + gain)
 	emp["energy"] = maxf(0.0, float(emp["energy"]) - _r("training_energy"))
@@ -247,7 +247,7 @@ func specialize(state: SimState, economy: Economy, emp_id: String, sector: Strin
 		return "ERR_LEVEL_TOO_LOW"
 	if not Employee.is_available(emp, state.clock.week_index) or _on_active_team(state, emp_id):
 		return "ERR_BUSY_EMPLOYEE"
-	economy.pay(state, _r("specialization_cost_1990") * Economy.inflation(data, state.clock.year()))
+	economy.pay(state, _r("specialization_cost_1990") * Economy.inflation(data, state.clock.year()), "training")
 	emp["specialization"] = sector
 	emp["busy_until"] = state.clock.week_index + int(_r("specialization_weeks"))
 	emp["busy_reason"] = "training"
@@ -281,7 +281,7 @@ func certify(state: SimState, economy: Economy, emp_id: String, area: String) ->
 		return "ERR_NO_TOOL"
 	if not Employee.is_available(emp, state.clock.week_index) or _on_active_team(state, emp_id):
 		return "ERR_BUSY_EMPLOYEE"
-	economy.pay(state, certification_cost(state))
+	economy.pay(state, certification_cost(state), "training")
 	var certs: Array = emp.get("certs", [])
 	certs.append(area)
 	emp["certs"] = certs

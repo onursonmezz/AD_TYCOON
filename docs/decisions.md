@@ -1982,3 +1982,19 @@ Denetimin 7. maddesi: 30 yıllık 200 koşuda bilgili bot %15,5 iflas ediyordu; 
 - Oyun kuralı değişmedi (taşınma bedeli, kira aynı); yalnız bilgi eklendi.
 - **Denge (200 koşu):** 10 yıl: bilgili iflas %6,5 → %5,5, puan 7,63 (aynı); rastgele aynı. 30 yıl: bilgili iflas %15,5 → %7,0, plazaya ulaşma %94 (medyan Y17), 30. yıl medyan nakit ₺74,7 M.
 - **Testler:** `tests/test_move_runway.gd` (4 test). `panel_shots` aracına `--cash=` eklendi (uyarıyı görüntüde görmek için).
+
+## K-152 — Son hareketler ve "müşteri gitmek üzere" uyarısı (2026-11-27)
+Orgo'yla konuşulan geliştirme sırasının 1. adımı: oyuncu "para nereye gitti?" ve "müşteri neden gitti?" sorularını oyun içinde cevaplayabilsin.
+- **Kasa defteri (`SimState.ledger`):** Kasayı değiştiren her yer `SimState.log_cash(tutar, tür, ayrıntı)` çağırıyor; `Economy.pay` artık tür alıyor, girişler için `Economy.receive` var.
+  - Aynı hafta, tür, ayrıntı ve yöndeki hareketler tek satırda birleşir (adet `n`). Örnek: aynı hafta alınan 5 eşya tek "İnşa ve dekor (×5)" satırı olur.
+  - Ay sonu giderleri artık tek toplam değil, `MonthlyCosts.breakdown` kalemleriyle ödeniyor (`Economy.monthly_parts`): maaş, kira, abonelik, bakım, taban gider. Toplam aynı.
+  - Defter son `cashflow.ledger_weeks` (4) haftayı tutar, kayda girer; eski kayıtta boş başlar.
+  - Fatura kaydına müşteri adı da yazılıyor; müşteri tahsilattan önce ayrılsa bile satırda adı görünür.
+  - `tests/test_ledger.gd`: 3 yıllık bot oyununda defterin toplamı kasadaki değişime eşit. Yeni bir para hareketi deftere yazılmadan eklenirse bu test kırılır.
+- **Finans → "Son hareketler" sekmesi (`FinanceLedger`):** Solda türe göre toplam (giren/çıkan ve pay çubuğu, en büyük 7 tür), sağda en yeni 11 hareket (`ui_layout.json` `finance_ledger_kinds` / `finance_ledger_rows`). Kalanı "… ve N eski hareket daha" satırında sayılır. Kaydırma yok (K-122).
+- **Müşteri uyarısı (`ClientSystem.risk_notes`):**
+  - Memnuniyet `clients.risk_threshold` (40) altına inince bir kez `NOTE_CLIENT_AT_RISK` bildirimi çıkar. Aynı sınırı müşteriler ekranındaki "risk" etiketi ve rakiplerin müşteri çalma kuralı da kullanıyor; yeni sayı eklenmedi.
+  - Ayrılma sınırının (20) da altına inip işi sürdüğü için henüz gitmeyen müşteri için ayrıca `NOTE_CLIENT_LEAVING_SOON` çıkar (K-149'da bu durum sessizdi).
+  - Memnuniyet 40'ın üstüne çıkınca uyarı yeniden kurulur. Kontrol her hafta sonu ve her kampanya raporundan hemen sonra.
+- Araçlar: `panel_shots` `--weeks=N` (çekimden önce oyunu ilerletir) ve Finans'ın "ledger" alt görünümü.
+- **Denge (200×10):** K-151 ile birebir aynı (bilgili iflas %5,5, puan 7,63; rastgele %52,5). Defter ve uyarı oyunu değiştirmiyor.

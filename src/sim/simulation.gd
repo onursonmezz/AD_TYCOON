@@ -165,6 +165,7 @@ func step_day() -> void:
 		if not supplier_offer.is_empty():
 			supplier_offer_received.emit(supplier_offer)
 		economy.weekly(state)
+		_client_risk_notes()
 		if state.red_weeks == data.bali("loans.warn_red_week") and not loans.has_loan(state):
 			staff_note.emit("NOTE_RED_LOAN", [loans.max_amount(state)], "bad")
 		if state.inbox.size() > inbox_before:
@@ -173,7 +174,7 @@ func step_day() -> void:
 		if state.bankrupt:
 			went_bankrupt.emit()
 	if ended["month"]:
-		economy.monthly(state, MonthlyCosts.extra(self))  # S8: döküm finans ekranıyla aynı yerden
+		economy.monthly_parts(state, MonthlyCosts.breakdown(self))  # S8: döküm finans ekranıyla aynı yerden; K-152: kalem kalem
 		loans.monthly(state)
 		for offer: Dictionary in staff_life.monthly_offers(state):
 			offer["rival"] = rivals.pick_by_power(state)
@@ -277,7 +278,7 @@ func _deliver(camp: Dictionary) -> void:
 	camp["print_results"] = settled["print_results"]
 	setup["option_satisfaction"] = settled["option_satisfaction"]
 	if float(settled["fines"]) > 0.0:
-		economy.pay(state, float(settled["fines"]))
+		economy.pay(state, float(settled["fines"]), "fine", str(client.get("name", "")))
 	for note: Dictionary in settled["notes"]:
 		staff_note.emit(note["key"], note["args"], note["kind"])
 	var income: Dictionary = kpi.agency_income(setup, 0.0)
@@ -375,6 +376,7 @@ func _finish(camp: Dictionary) -> void:
 	campaign_finished.emit(camp)
 	if not lost_names.is_empty():
 		clients_lost.emit(lost_names)
+	_client_risk_notes()
 
 
 ## Kaybedilen müşteriler: itibar −2 (14.1), gelen kutusundaki brief'leri silinir.
@@ -401,7 +403,7 @@ func _apply_reputation(score: float, size: String) -> void:
 func _end_year() -> void:
 	var penalty: float = suppliers.year_end(state)
 	if penalty > 0.0:
-		economy.pay(state, penalty)
+		economy.pay(state, penalty, "fine")
 		staff_note.emit("NOTE_COMMIT_PENALTY", [penalty], "bad")
 	IndustryCalendar.yearly(self)
 	state.year_media = 0.0
@@ -415,3 +417,8 @@ func _end_year() -> void:
 	clients.yearly(state)
 	if state.reputation > data.balf("reputation.decay_threshold"):
 		state.reputation *= 1.0 - data.balf("reputation.decay_above_50")
+
+
+func _client_risk_notes() -> void:
+	for note: Dictionary in clients.risk_notes(state):
+		staff_note.emit(note["key"], note["args"], note["kind"])

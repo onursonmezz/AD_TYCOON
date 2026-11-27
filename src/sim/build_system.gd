@@ -88,7 +88,7 @@ func place(state: SimState, economy: Economy, id: String, pos: Vector2, rot: int
 		err = "ERR_NO_CASH"
 	if not err.is_empty():
 		return err
-	economy.pay(state, furniture_cost(state, id))
+	economy.pay(state, furniture_cost(state, id), "build")
 	(state.build["furniture"] as Array).append({"id": id, "pos": [pos.x, pos.y], "rot": rot,
 		"paid": furniture_cost(state, id)})
 	_changed(state)
@@ -108,7 +108,9 @@ func sell(state: SimState, index: int) -> bool:
 	var list: Array = state.build["furniture"]
 	if index < 0 or index >= list.size():
 		return false
-	state.cash += refund(state, index)
+	var back: float = refund(state, index)
+	state.cash += back
+	state.log_cash(back, "refund")
 	list.remove_at(index)
 	_changed(state)
 	return true
@@ -127,7 +129,7 @@ func set_desk_tier(state: SimState, economy: Economy, tier: String) -> String:
 		return "ERR_DESK_TIER"
 	if state.cash < desk_tier_cost(state, tier):
 		return "ERR_NO_CASH"
-	economy.pay(state, desk_tier_cost(state, tier))
+	economy.pay(state, desk_tier_cost(state, tier), "build")
 	state.build["desk_tier"] = tier
 	_changed(state)
 	return ""
@@ -197,7 +199,7 @@ func build_room(state: SimState, economy: Economy, type: String, rect: Rect2) ->
 		err = "ERR_NO_CASH"
 	if not err.is_empty():
 		return err
-	economy.pay(state, room_cost(state, type, rect))
+	economy.pay(state, room_cost(state, type, rect), "build")
 	(state.build["rooms"] as Array).append({"type": type, "rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y]})
 	_changed(state)
 	return ""
@@ -224,6 +226,7 @@ func on_move(state: SimState) -> float:
 	refund += OfficeWalls.length(owned) * float(_b("wall_cost_per_m_1990")) * Economy.inflation(data, state.clock.year()) \
 		* float(_b("move_refund"))
 	state.cash += refund
+	state.log_cash(refund, "refund")
 	var tier: String = str(state.build.get("desk_tier", "basic"))
 	state.build = empty_build()
 	state.build["desk_tier"] = tier
