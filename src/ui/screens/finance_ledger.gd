@@ -9,7 +9,7 @@ const ICONS: Dictionary = {
 	"event": "bell", "bonus": "star", "payroll": "users", "rent": "building", "tools": "device-desktop",
 	"equipment": "tool", "base": "receipt", "media": "speakerphone", "tax": "currency-lira", "loan": "building-bank",
 	"build": "hammer", "rental": "tool", "research": "flask", "office": "door", "award": "trophy", "fine": "alert-triangle",
-	"hire": "user", "severance": "logout", "training": "users-group", "software": "device-desktop", "gear": "tool",
+	"hire": "user", "severance": "logout", "training": "users-group", "software": "device-desktop", "gear": "tool", "holding": "building-bank", "holding_income": "coins",
 }
 
 var _kinds: VBoxContainer

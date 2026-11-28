@@ -84,7 +84,7 @@ func pool_for(state: SimState, channel_id: String) -> Array[Dictionary]:
 func fee(state: SimState, inf: Dictionary) -> float:
 	var times: int = int(state.influencer_history.get(inf["id"], 0))
 	var d: float = minf(float(_cfg()["repeat_discount_max"]), float(_cfg()["repeat_discount"]) * times)
-	return float(inf["fee"]) * (1.0 - d)
+	return float(inf["fee"]) * (1.0 - d) * float(HoldingSystem.effects(data, state)["influencer_fee_mult"])  # K-155
 
 
 ## PR & Etkinlik ekibinden biri varsa sahte takipçi (gerçeklik oranı) görünür (GDD 11.1).

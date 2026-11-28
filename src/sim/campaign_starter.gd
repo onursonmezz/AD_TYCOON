@@ -29,6 +29,12 @@ static func start(sim: Simulation, brief_id: String, choices: Dictionary) -> Dic
 		"client_name": brief_client.get("name", ""), "client_scale": int(brief_client.get("scale", 0)),
 		"ai_penalty": state.ai_penalty * sim.research.ai_penalty_mult(state), "series": sim.research.has(state, "series_campaign"),
 		"category_er_mult": {"social": sim.data.balf("research.social_er_mult")} if sim.research.has(state, "social_media_management") else {}}
+	# K-155: holding şirketleri (medya ajansı komisyonu, kanal türüne göre etkileşim).
+	var hfx: Dictionary = HoldingSystem.effects(sim.data, state)
+	if float(hfx["commission_bonus"]) > 0.0:
+		setup["commission_rate"] = sim.data.balf("media_commission.default") + float(hfx["commission_bonus"])
+	for cat: String in hfx["category_er_mult"]:
+		setup["category_er_mult"][cat] = float(setup["category_er_mult"].get(cat, 1.0)) * float(hfx["category_er_mult"][cat])
 	var team: Array = choices.get("team", [])
 	if team.is_empty():
 		team = [state.founder()["id"]] if not state.busy_staff().has(str(state.founder()["id"])) else []

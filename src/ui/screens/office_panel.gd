@@ -6,6 +6,7 @@ var _main: Control
 var _body: VBoxContainer
 var _signature: String = ""
 var _col: VBoxContainer  # o an doldurulan sütun
+var _view: String = "office"  # K-155: "office" ya da "holding"
 
 const COLUMN_TEXT: float = 258.0
 const OFFICE_ART: float = 84.0
@@ -23,11 +24,16 @@ func _init(main_screen: Control) -> void:
 func refresh() -> void:
 	var sim: Simulation = GameState.sim
 	var s: SimState = sim.state
-	var sig: String = "%d%d%d%d%d" % [s.office_level, s.staff.size(), int(s.cash / 1000.0), s.clock.game_year(), int(s.reputation)] + str(s.build.get("version", 0)) + str(sim.build.weeks_since_watered(s))
+	var sig: String = "%d%d%d%d%d" % [s.office_level, s.staff.size(), int(s.cash / 1000.0), s.clock.game_year(), int(s.reputation)] + str(s.build.get("version", 0)) + str(sim.build.weeks_since_watered(s)) + _view + str(s.holding.size())
 	if sig == _signature:
 		return
 	_signature = sig
 	UiUtil.clear(_body)
+	if _view == "holding":
+		HoldingView.build(_body, func() -> void:
+			_signature = ""
+			refresh(), func() -> void: _show("office"))
+		return
 	# UI-3 (taslak 18): solda mevcut ofis, sağda sonraki ofis ve taşınma koşulları.
 	var cols: HBoxContainer = UiUtil.hbox(CozyTheme.SPACE_L)
 	_body.add_child(cols)
@@ -58,6 +64,7 @@ func refresh() -> void:
 	var next: Dictionary = sim.offices.next_office(s)
 	if next.is_empty():
 		_col.add_child(UiUtil.wrapped(tr("UI_OFFICE_MAX"), 14, UiUtil.MUTED, COLUMN_TEXT))
+		_holding_button(s)
 		return
 	_col.add_child(Cards.header(Cards.art("office_art", str(s.office_level + 1), OFFICE_ART, "building-bank", CozyTheme.SAGE_SOFT),
 		tr(next["name_key"]), "", [], true))
@@ -86,6 +93,25 @@ func refresh() -> void:
 	move.disabled = not sim.offices.can_move(s)
 	move.theme_type_variation = "PrimaryButton"
 	_col.add_child(move)
+	_holding_button(s)
+
+
+func _show(view: String) -> void:
+	_view = view
+	_signature = ""
+	refresh()
+
+
+## K-155: holding görünümüne geçiş (sağ sütunun altında; ayrı sekme satırı pencereyi taşırıyordu).
+func _holding_button(s: SimState) -> void:
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_col.add_child(spacer)
+	var b: Button = UiUtil.button(tr("UI_HOLDING_OPEN") % [s.holding.size(), DataDB.data.subsidiary_ids.size()],
+		func() -> void: _show("holding"))
+	b.icon = UiUtil.icon_texture("building-bank", 18)
+	Cards.compact(b)
+	_col.add_child(b)
 
 
 ## K-151: taşınınca kalan nakit yeni aylık giderle kaç ay yeter; azsa kırmızı ve uyarı.

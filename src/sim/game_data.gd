@@ -59,6 +59,8 @@ var eras: Dictionary = {}
 var era_ids: Array[String] = []
 var research: Dictionary = {}
 var research_ids: Array[String] = []
+var subsidiaries: Dictionary = {}  # K-155 holding
+var subsidiary_ids: Array[String] = []
 ## Model kaydı (M8): data/models.json (sabit eşyalar, bilgisayarlar, sokak, posterler).
 var models: Dictionary = {}
 ## Modüler karakterler (M8-B): data/characters.json.
@@ -209,6 +211,7 @@ func _index() -> void:
 	_index_list("hardware.json", hardware, hardware_ids)
 	_index_list("eras.json", eras, era_ids)
 	_index_list("research.json", research, research_ids)
+	_index_list("subsidiaries.json", subsidiaries, subsidiary_ids)
 	models = raw.get("models.json", {})
 	characters = raw.get("characters.json", {})
 	sounds = raw.get("sounds.json", {})

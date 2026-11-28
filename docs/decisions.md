@@ -2028,3 +2028,26 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
 - **Seçilen:** nakit ₺25 M, kira ₺60 bin (1990 parasıyla; 24. yılda ayda ~₺820 bin). GDD 12.1'den sapma: eski kira (24. yılda ayda ~₺3,4 M) taşınan ajansların üçte ikisini batırıyordu.
 - **Beklenmedik kazanç:** Geç dönem puan düşüşü (A-014) büyük ölçüde duruyor; Y30 ortalama puanı 5,3 → 7,4. Geniş ofis (120 kişi) ve oda kalitesi 90, ekibin dönem beklentisine yetişmesini sağlıyor.
 - Taşınma ekranındaki K-151 uyarısı 5. ofis için de çalışıyor.
+
+## K-155 — Holding: yan şirketler (2026-11-29)
+2. adımın C parçası (GDD 18 "Holding"). Geç oyunda biriken paranın gidecek yeri olsun ve her satın alma oyunu biraz değiştirsin.
+- **Ne zaman:** plaza katından (4. ofis) sonra açılır (`balance.json` `holding.min_office`). Önce de görünür ama kilitlidir, hedef olsun diye. Ofis penceresinin sağ altında "Holding (n / 6)" düğmesi.
+- **Altı yan şirket (`data/subsidiaries.json`):** fiyat ve aylık kâr 1990 parasıyla, enflasyonla büyür.
+  - Prodüksiyon evi: prodüksiyon marjı ×1,5 (en çok %60, mevcut marjı hiç düşürmez).
+  - Halkla ilişkiler ajansı: olaylardaki itibar kaybı yarıya iner.
+  - Medya ajansı (1995): komisyon +2 puan.
+  - Etkinlik şirketi (1995): etkinlik ve sponsorluk kanal etkisi ×1,2.
+  - Dijital ajans (2000): dijital ve sosyal medya ×1,15.
+  - Influencer yönetimi (2012): influencer ücreti ×0,8, etkisi ×1,15.
+- Satın alma ve aylık kâr kasa defterine yazılır ("Yan şirket", "Holding kârı").
+- **Bot (denge ölçümü için):** önce sıradaki ofisin taşınma parası ve 6 aylık gider kenara konur, sonra yan şirket alınır. İlk sürümde bot yan şirketlere harcıyordu; 5. ofise ulaşma %92'den %69'a, Y30 puanı 7,37'den 6,78'e düştü. Gerçek oyuncu da bu seçimle karşılaşır; kuralı değiştirmedim, yalnız botu düzelttim.
+- **Ölçüm (30 yıl, bilgili bot):**
+
+  | | İflas | 5. ofis | Yan şirket | Y30 kasa (ortanca) | Y30 puan |
+  |---|---|---|---|---|---|
+  | Holding yok (200 koşu) | %6,5 | %92, Y25 | — | ₺50,9 M | 7,37 |
+  | Holding, ilk bot (200) | %6,5 | %69, Y28 | 5,2 (Y19) | ₺46,2 M | 6,78 |
+  | **Holding, düzeltilmiş bot (100)** | **%7,0** | **%92, Y24** | **2,6 (Y26)** | **₺31,7 M** | **7,36** |
+
+  İflas farkı koşu sayısı gürültüsü içinde. Kasa birikimi üçte bir azaldı; fiyatlar şimdilik yerinde.
+- **Testler:** `tests/test_holding.gd` (kilit, satın alma, kâr, etkilerin birleşmesi, komisyon ve kanal etkisi, halkla ilişkiler, kayıt).

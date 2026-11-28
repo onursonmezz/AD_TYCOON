@@ -122,6 +122,8 @@ var ledger: Array[Dictionary] = []
 var year_history: Array[Dictionary] = []
 var alumni: Dictionary = {}
 var final_report_shown: bool = false
+## Holding (K-155, HoldingSystem): sahip olunan yan şirketler, id → { "week" }.
+var holding: Dictionary = {}
 
 var _next_id: Dictionary = {}
 
@@ -129,7 +131,7 @@ var _next_id: Dictionary = {}
 const SAVED_FIELDS: Array[String] = ["agency_name", "cash", "reputation", "office_level", "bankrupt", "red_weeks", "waiting_for_input",
 	"staff", "candidates", "offers", "overtime", "supplier_rel", "supplier_offers", "supplier_deals", "print_volume_year",
 	"negotiation", "year_media", "influencers", "influencer_pool_week", "influencer_history", "scandals", "clients", "inbox", "campaigns", "waiting_campaign", "airing", "history", "finished",
-	"receivables", "payables", "best_raw", "year_income", "year_expense", "finance_months", "ledger", "year_history", "alumni", "final_report_shown", "_next_id",
+	"receivables", "payables", "best_raw", "year_income", "year_expense", "finance_months", "ledger", "year_history", "alumni", "final_report_shown", "holding", "_next_id",
 	"rivals", "award_entries", "award_history", "award_points_year", "award_buzz", "rankings", "ranking_history", "last_year_income",
 	"pitch_invites", "pitch", "warm_clients", "pitch_history", "build", "tools", "equipment", "hardware", "research", "knowledge", "events", "loan"]
 
@@ -283,6 +285,7 @@ static func from_dict(data: GameData, saved: Dictionary) -> SimState:
 	s.year_history.assign(saved.get("year_history", []))
 	s.alumni = saved.get("alumni", {})
 	s.final_report_shown = bool(saved.get("final_report_shown", false))
+	s.holding = saved.get("holding", {})
 	s._next_id = saved.get("_next_id", {})
 	s.rivals = saved.get("rivals", {})
 	s.award_entries.assign(saved.get("award_entries", []))

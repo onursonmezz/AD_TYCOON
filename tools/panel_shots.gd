@@ -1,19 +1,21 @@
 extends Node
 ## Panel çekimi (UI-3): sabit tohumlu bir oyunda on menü penceresini tek tek, üstünde olay penceresi olmadan çeker.
 ## Taslaklarla (docs/reference/ui_mockups) yan yana karşılaştırmak için.
-## Çalıştırma: godot --path . res://tools/panel_shots.tscn --resolution 1672x941 -- --out=<klasör> [--only=team,inbox] [--lang=en] [--cash=520000] [--weeks=10]
+## Çalıştırma: godot --path . res://tools/panel_shots.tscn --resolution 1672x941 -- --out=<klasör> [--only=team,inbox] [--lang=en] [--cash=520000] [--weeks=10] [--office=4] [--year=2015]
 
 const PANELS: Array[String] = ["inbox", "clients", "campaign", "team", "office", "tools", "research", "finance", "industry", "history"]
 const WARMUP_DAYS: int = 400
 ## Panel içi sekmeler (K-122): [panel, değişken, değer]; ana çekimden sonra ayrıca çekilir.
 const SUB_VIEWS: Array = [["research", "_tab", "fit"], ["research", "_tab", "focus"], ["finance", "_view", "ledger"], ["finance", "_view", "loan"],
-	["finance", "_view", "suppliers"]]
+	["finance", "_view", "suppliers"], ["office", "_view", "holding"]]
 
 var _out: String = "user://panel_shots"
 var _audit: UiAudit = UiAudit.new()  # S11
 var _only: PackedStringArray = PackedStringArray()
 var _lang: String = "tr"
 var _weeks: int = 0  # --weeks=: çekimden önce oyunu bu kadar hafta daha ilerlet (ör. son hareketler dolsun)
+var _office: int = 0  # --office=: ofis seviyesi (ör. 4: holding açık)
+var _year: int = 0  # --year=: oyun bu yıla atlar (yalnız görünüm için)
 var _cash: float = -1.0  # --cash=: kasayı ayarla (ör. taşınma uyarısını görmek için)
 
 
@@ -27,6 +29,10 @@ func _ready() -> void:
 			_lang = arg.trim_prefix("--lang=")
 		elif arg.begins_with("--weeks="):
 			_weeks = int(arg.trim_prefix("--weeks="))
+		elif arg.begins_with("--office="):
+			_office = int(arg.trim_prefix("--office="))
+		elif arg.begins_with("--year="):
+			_year = int(arg.trim_prefix("--year="))
 		elif arg.begins_with("--cash="):
 			_cash = float(arg.trim_prefix("--cash="))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -75,6 +81,10 @@ func _run() -> void:
 		if GameState.is_waiting():
 			ToolUnblock.unblock(0.6)
 		_step()
+	if _office > 0:
+		GameState.sim.state.office_level = _office
+	if _year > 0:
+		GameState.sim.state.clock.week_index = (_year - GameState.sim.state.clock.start_year) * GameState.sim.state.clock.weeks_per_year()
 	await get_tree().create_timer(0.3).timeout
 	for id: String in PANELS:
 		if not _only.is_empty() and not _only.has(id):

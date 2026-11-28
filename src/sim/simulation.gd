@@ -41,6 +41,7 @@ var reports: ReportWriter
 var staff: StaffSystem
 var staff_life: StaffLife
 var offices: OfficeSystem
+var holding: HoldingSystem
 ## Tedarikçiler, baskı ve medya planlama (M4).
 var suppliers: SupplierSystem
 var prints: PrintSystem
@@ -82,6 +83,7 @@ func _init(game_data: GameData, seed_value: int, background: String = "", start_
 	staff = StaffSystem.new(data)
 	staff_life = StaffLife.new(data)
 	offices = OfficeSystem.new(data)
+	holding = HoldingSystem.new(data)
 	suppliers = SupplierSystem.new(data)
 	prints = PrintSystem.new(data, suppliers)
 	options = ChannelOptions.new(data)
@@ -178,6 +180,7 @@ func step_day() -> void:
 	if ended["month"]:
 		economy.monthly_parts(state, MonthlyCosts.breakdown(self))  # S8: döküm finans ekranıyla aynı yerden; K-152: kalem kalem
 		loans.monthly(state)
+		holding.monthly(state, economy)
 		for offer: Dictionary in staff_life.monthly_offers(state):
 			offer["rival"] = rivals.pick_by_power(state)
 			offer_received.emit(offer)

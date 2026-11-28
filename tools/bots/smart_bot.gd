@@ -8,6 +8,8 @@ const CASH_RESERVE_MONTHS: float = 1.0
 ## İşe alım/taşınma kararında bakılan süre ve yedek.
 const GROWTH_HORIZON_WEEKS: int = 26
 const GROWTH_RESERVE_MONTHS: float = 2.0
+## K-155: yan şirket alımından sonra kasada en az bu kadar aylık gider kalmalı (holding bir lüks; ajansı riske atmasın).
+const HOLDING_RESERVE_MONTHS: float = 6.0
 ## Kampanya kararında, en kötü tahsilat vadesinin üstüne eklenen güvenlik payı (hafta).
 const PAYMENT_SAFETY_WEEKS: int = 2
 ## İkinci kanalın bütçe payı.
@@ -98,6 +100,7 @@ func _grow(sim: Simulation) -> void:
 			sim.state.clock.week_index + 1, 0.0, 0, rent_diff)
 		if low >= reserve:
 			MoveOfficeCommand.new().execute(sim)
+	_buy_subsidiary(sim)
 	if sim.staff.headcount(sim.state) >= sim.staff.capacity(sim.state):
 		return
 	var hired: int = sim.state.staff.size() - 1
@@ -121,6 +124,25 @@ func _grow(sim: Simulation) -> void:
 			best = c
 	if not best.is_empty():
 		HireEmployeeCommand.new(best["id"]).execute(sim)
+
+
+## K-155: nakit tahmini bolsa sıradaki yan şirketi alır (kararda en çok bir tane).
+func _buy_subsidiary(sim: Simulation) -> void:
+	if not sim.holding.unlocked(sim.state):
+		return
+	var reserve: float = HOLDING_RESERVE_MONTHS * BotUtil.monthly_costs(sim)
+	# Önce sıradaki ofis: taşınma parası biriktirilmeden yan şirkete harcanmaz.
+	var next: Dictionary = sim.offices.next_office(sim.state)
+	if not next.is_empty():
+		reserve += sim.offices.move_cost(sim.state, next)
+	for id: String in sim.data.subsidiary_ids:
+		if not sim.holding.block_reason(sim.state, id).is_empty():
+			continue
+		var low: float = BotUtil.min_projected_cash(sim, GROWTH_HORIZON_WEEKS, sim.holding.price(sim.state, id),
+			sim.state.clock.week_index + 1)
+		if low >= reserve:
+			BuySubsidiaryCommand.new(id).execute(sim)
+		return
 
 
 func best_choices(sim: Simulation, brief: Dictionary) -> Dictionary:

@@ -1,0 +1,20 @@
+[
+	{ "id": "production_house", "name_key": "SUB_PRODUCTION", "desc_key": "SUB_PRODUCTION_DESC", "icon": "tool",
+		"available_from": 1990, "price_1990": 1200000, "profit_1990": 10000,
+		"effects": { "production_margin_mult": 1.5 } },
+	{ "id": "pr_agency", "name_key": "SUB_PR", "desc_key": "SUB_PR_DESC", "icon": "speakerphone",
+		"available_from": 1990, "price_1990": 1500000, "profit_1990": 10000,
+		"effects": { "event_rep_loss_mult": 0.5 } },
+	{ "id": "media_agency", "name_key": "SUB_MEDIA", "desc_key": "SUB_MEDIA_DESC", "icon": "chart-bar",
+		"available_from": 1995, "price_1990": 2000000, "profit_1990": 15000,
+		"effects": { "commission_bonus": 0.02 } },
+	{ "id": "event_company", "name_key": "SUB_EVENT", "desc_key": "SUB_EVENT_DESC", "icon": "star",
+		"available_from": 1995, "price_1990": 1500000, "profit_1990": 10000,
+		"effects": { "category_er_mult": { "event": 1.2, "sponsorship": 1.2 } } },
+	{ "id": "digital_agency", "name_key": "SUB_DIGITAL", "desc_key": "SUB_DIGITAL_DESC", "icon": "device-desktop",
+		"available_from": 2000, "price_1990": 2000000, "profit_1990": 15000,
+		"effects": { "category_er_mult": { "digital": 1.15, "social": 1.15 } } },
+	{ "id": "influencer_mgmt", "name_key": "SUB_INFLUENCER", "desc_key": "SUB_INFLUENCER_DESC", "icon": "users-group",
+		"available_from": 2012, "price_1990": 1500000, "profit_1990": 12000,
+		"effects": { "influencer_fee_mult": 0.8, "category_er_mult": { "influencer": 1.15 } } }
+]

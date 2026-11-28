@@ -111,8 +111,13 @@ func settle_delivery(setup: Dictionary, state: SimState) -> Dictionary:
 			continue
 		var prod: Dictionary = options.production(ch)
 		var prod_billed: float = billed * float(prod.get("share", 0.0))
-		margin += prod_billed * float(prod.get("margin", 0.0))
-		payable += prod_billed * (1.0 - float(prod.get("margin", 0.0)))
+		# K-155: prodüksiyon evi marjı büyütür (gerisi tedarikçiye ödenir).
+		var pm: float = float(prod.get("margin", 0.0))
+		if pm > 0.0:
+			var boosted: float = pm * float(HoldingSystem.effects(data, state)["production_margin_mult"])
+			pm = maxf(pm, minf(data.balf("holding.max_production_margin"), boosted))  # sınır hiçbir zaman düşürmez
+		margin += prod_billed * pm
+		payable += prod_billed * (1.0 - pm)
 		media_part += billed - prod_billed
 		if opts.has("influencer"):
 			var inf: Dictionary = influencers.find(state, str(opts["influencer"]))

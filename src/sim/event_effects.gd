@@ -24,6 +24,8 @@ static func apply(sim: Simulation, inst: Dictionary, effects: Dictionary) -> Dic
 					sim.economy.receive(state, amount, amount, "event", _title(sim, inst))
 				out[key] = amount
 			"reputation":
+				if float(v) < 0.0:  # K-155: PR ajansı olaydaki itibar kaybını azaltır
+					v = float(v) * float(HoldingSystem.effects(data, state)["event_rep_loss_mult"])
 				state.reputation = clampf(state.reputation + float(v), data.balf("reputation.min"), data.balf("reputation.max"))
 				out[key] = v
 			"award_buzz":

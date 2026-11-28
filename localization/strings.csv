@@ -2196,3 +2196,30 @@ UI_REPORT_CARD_SAVE,Karneyi kaydet,Save report card
 UI_REPORT_CARD_CONTINUE,Devam et,Keep playing
 NOTE_REPORT_CARD_SAVED,Karne kaydedildi: %s,Report card saved: %s
 NOTE_REPORT_CARD_FAILED,Karne kaydedilemedi: %s,Could not save report card: %s
+LEDGER_HOLDING,Yan şirket alımı,Subsidiary purchase
+LEDGER_HOLDING_INCOME,Yan şirket kârı,Subsidiary profit
+ERR_HOLDING_OWNED,Bu şirket zaten holdingde.,This company is already in the group.
+ERR_HOLDING_LOCKED,Holding plaza katına taşınınca açılır.,The holding opens once you move to the plaza floor.
+ERR_HOLDING_YEAR,Bu şirket henüz kurulamaz.,This company can't be set up yet.
+SUB_PRODUCTION,Prodüksiyon evi,Production house
+SUB_PRODUCTION_DESC,Prodüksiyon işlerinden kalan pay (marj) %50 artar.,Your share (margin) of production work rises by 50%.
+SUB_PR,PR ajansı,PR agency
+SUB_PR_DESC,Olaylarda kaybedilen itibar yarıya iner.,Reputation lost in events is halved.
+SUB_MEDIA,Medya ajansı,Media agency
+SUB_MEDIA_DESC,Medya komisyonu 2 puan artar (%15 → %17).,Media commission rises by 2 points (15% → 17%).
+SUB_EVENT,Etkinlik şirketi,Event company
+SUB_EVENT_DESC,Etkinlik ve sponsorluk kanallarında etkileşim %20 artar.,Engagement on event and sponsorship channels rises by 20%.
+SUB_DIGITAL,Dijital ajans,Digital agency
+SUB_DIGITAL_DESC,Dijital ve sosyal medya kanallarında etkileşim %15 artar.,Engagement on digital and social channels rises by 15%.
+SUB_INFLUENCER,Influencer menajerlik,Influencer management
+SUB_INFLUENCER_DESC,Influencer ücretleri %20 düşer; influencer kanallarında etkileşim %15 artar.,Influencer fees drop by 20%; engagement on influencer channels rises by 15%.
+UI_OFFICE_VIEW_OFFICE,Ofis,Office
+UI_HOLDING_OPEN,Holding (%d / %d),Holding (%d / %d)
+UI_HOLDING_INTRO,"Yan şirketler pahalıdır; her ay küçük bir kâr getirir, asıl değerleri ajansa kalıcı bir avantaj sağlamalarıdır.","Subsidiaries are expensive; each brings a small monthly profit, but their real value is a lasting advantage for the agency."
+UI_HOLDING_LOCKED,Holding plaza katına taşınınca açılır. Şimdiden neler alabileceğini görebilirsin.,The holding opens once you move to the plaza floor. You can already see what you'll be able to buy.
+UI_HOLDING_PROFIT,Aylık kâr %s,Monthly profit %s
+UI_HOLDING_FROM,%d yılında açılır,Opens in %d
+UI_HOLDING_BUY,Satın al (%s),Buy (%s)
+UI_HOLDING_OWNED,Holdingde,In the group
+UI_HOLDING_SUMMARY,%d / %d şirket · aylık kâr %s,%d / %d companies · monthly profit %s
+NOTE_HOLDING_BOUGHT,%s holdinge katıldı.,%s joined the group.

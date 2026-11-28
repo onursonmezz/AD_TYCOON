@@ -1,11 +1,23 @@
 # Değişiklik günlüğü
 
+## Holding: yan şirketler (2026-11-29)
+- Plaza katına (4. ofis) taşınınca Ofis penceresinin sağ altında "Holding" düğmesi açılıyor. Altı yan şirket satın alınabiliyor: prodüksiyon evi, halkla ilişkiler, medya, etkinlik, dijital ve influencer yönetimi.
+- Her biri her ay kâr getiriyor ve oyunu biraz değiştiriyor: daha yüksek prodüksiyon marjı, yarı itibar kaybı, fazladan komisyon, bazı kanallarda daha güçlü etki, daha ucuz influencer.
+- Bazıları ileri yıllarda açılıyor (medya ve etkinlik 1995, dijital 2000, influencer 2012).
+- Plaza katından önce de görünüyor ama kilitli.
+- Nasıl test ederim:
+  1. Hızlı görüntü: `godot --path . res://tools/panel_shots.tscn --resolution 1672x941 -- --out=<klasör> --only=office --office=4 --year=2013 --cash=30000000` → holding görünümü de çekilir.
+  2. Oyunda plaza katına taşın, Ofis → Holding. Bir şirket al: kasa düşmeli, kart "✓ Holdingde" olmalı, Finans → Son hareketler'de "Yan şirket" satırı görünmeli.
+  3. Bir ay oynat: Son hareketler'de "Holding kârı" geliri görünmeli.
+  4. Halkla ilişkiler ajansını aldıktan sonra kötü bir olayda itibar kaybı eskisinin yarısı olmalı.
+  5. Plaza katından önce Holding düğmesine bas: kartlar görünür ama satın alma düğmeleri kapalı olmalı.
+
 ## 5. ofis ulaşılabilir (2026-11-29)
 - En büyük ofis (ajans binası / holding kampüsü) artık ₺25 milyonla ve daha düşük kirayla açılıyor (eskiden ₺80 milyon ve yüksek kira). İyi oynayan ajans genelde 23–25. yılda taşınabiliyor.
 - Denge ölçümünde bu değişiklik geç dönem puan düşüşünü de büyük ölçüde durdurdu (30. yılda ortalama puan 5,3 → 7,4).
 - Nasıl test ederim:
   1. Plaza katındayken Ofis penceresinde "Sonraki ofis" kısmında taşınma bedeli ₺25.000.000 görünmeli.
-  2. Hızlı görüntü: .
+  2. Hızlı görüntü: `godot --path . res://tools/panel_shots.tscn --resolution 1672x941 -- --out=<klasör> --only=office --office=4 --year=2013 --cash=30000000`.
 
 ## 2035 ajans karnesi (2026-11-28)
 - Oyun 2035'e gelince "Ajans karnesi" penceresi açılıyor: ajansın 45 yılı tek sayfada. En iyi 3 kampanya, en çok kampanyada çalışan 3 "efsane" (ayrılanlar dahil), ödüller, ofis, ekip, itibar, kasa ve yıllık gelir grafiği.

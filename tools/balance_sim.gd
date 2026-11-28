@@ -88,6 +88,8 @@ func _run_many(data: GameData, kind: String, runs: int, years: int, seed_base: i
 	var pitch_wins: int = 0
 	var office_reach: Dictionary = {}
 	var loans_taken: int = 0
+	var holding_owned: int = 0  # K-155: koşu sonunda sahip olunan yan şirket
+	var holding_first: Array = []  # ilk yan şirketin alındığı oyun yılı
 	for y: int in years:
 		scores_by_year.append([])
 		cash_by_year.append([])
@@ -124,6 +126,12 @@ func _run_many(data: GameData, kind: String, runs: int, years: int, seed_base: i
 			if yi < years:
 				(scores_by_year[yi] as Array).append(float(h["score"]))
 		campaigns += sim.state.history.size()
+		holding_owned += sim.state.holding.size()
+		var first_week: int = -1
+		for h: Dictionary in sim.state.holding.values():
+			first_week = int(h["week"]) if first_week < 0 else mini(first_week, int(h["week"]))
+		if first_week >= 0:
+			holding_first.append(first_week / weeks_per_year + 1)
 		var first: int = 0
 		for r: Dictionary in sim.state.award_history:
 			if not str(r["level"]).is_empty() and str(r["level"]) != "shortlist":
@@ -141,7 +149,7 @@ func _run_many(data: GameData, kind: String, runs: int, years: int, seed_base: i
 		"office_reach": office_reach, "runs": runs,
 		"rep_by_year": rep_by_year, "first_award": first_award, "awards_per_run": float(awards_won) / runs,
 		"pitches_per_run": float(pitches) / runs, "pitch_win_rate": float(pitch_wins) / maxf(1.0, pitches),
-		"loans_per_run": float(loans_taken) / runs}
+		"loans_per_run": float(loans_taken) / runs, "holding_per_run": float(holding_owned) / runs, "holding_first": holding_first}
 
 
 func _print_report(results: Dictionary, runs: int, years: int) -> void:
@@ -181,6 +189,11 @@ func _print_report(results: Dictionary, runs: int, years: int) -> void:
 		var fa: Array = r["first_award"]
 		print("  %-9s %s · koşu başına %.1f ödül" % [_label(kind), ("%%%d, Y%d" % [int(100.0 * fa.size() / int(r["runs"])), int(_median(fa))]) if not fa.is_empty() else "—",
 			float(r["awards_per_run"])])
+	print("Holding (koşu sonunda yan şirket sayısı; ilk alıma ulaşan oran, medyan oyun yılı):")
+	for kind: String in results:
+		var hf: Array = results[kind]["holding_first"]
+		print("  %-9s %.1f şirket · %s" % [_label(kind), float(results[kind]["holding_per_run"]),
+			("%%%d, Y%d" % [int(100.0 * hf.size() / int(results[kind]["runs"])), int(_median(hf))]) if not hf.is_empty() else "—"])
 	print("Pitch (koşu başına, kazanma oranı):")
 	for kind: String in results:
 		print("  %-9s %.1f pitch · %%%d kazanma" % [_label(kind), float(results[kind]["pitches_per_run"]),
