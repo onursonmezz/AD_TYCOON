@@ -15,6 +15,7 @@ signal scandal_started(scandal: Dictionary)
 signal award_ceremony(result: Dictionary)
 signal pitch_ready()
 signal era_started(era_id: String)
+signal final_report()  # K-153: 2035 ajans karnesi
 signal event_started(event: Dictionary)
 ## Bir pencere açıldı (M9-C ipuçları): pencerenin sınıf adı (ör. "WizardDialog").
 signal ui_opened(name: String)

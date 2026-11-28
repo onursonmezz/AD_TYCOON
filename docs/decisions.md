@@ -1998,3 +1998,15 @@ Orgo'yla konuşulan geliştirme sırasının 1. adımı: oyuncu "para nereye git
   - Memnuniyet 40'ın üstüne çıkınca uyarı yeniden kurulur. Kontrol her hafta sonu ve her kampanya raporundan hemen sonra.
 - Araçlar: `panel_shots` `--weeks=N` (çekimden önce oyunu ilerletir) ve Finans'ın "ledger" alt görünümü.
 - **Denge (200×10):** K-151 ile birebir aynı (bilgili iflas %5,5, puan 7,63; rastgele %52,5). Defter ve uyarı oyunu değiştirmiyor.
+
+## K-153 — 2035 ajans karnesi (2026-11-28)
+Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir varış noktası olsun, ama oyuncu zorla bitirilmesin.
+- **Ne zaman:** `time.end_year` (2035) yılının ilk günü, bir kez (`state.final_report_shown`). Daha önce bu tarih kodda hiç kullanılmıyordu.
+- **Pencere (`AgencyReportDialog`):** yıl ve ajans adı, "45 yıl · N kampanya · ortalama puan"; ofis, ekip, itibar, kasa; en iyi 3 kampanya; "efsaneler" (en çok kampanyada çalışan 3 kişi, ayrılanlar dahil); ödül sayıları ve ilk ödül yılı; yıllık gelir grafiği. Ölçüler `ui_layout.json` (`dialogs.agency_report`, `agency_report`).
+- **Düğmeler:** "Devam et" (oyun sürer) ve "Karneyi kaydet" (pencerenin resmini başlıkla birlikte, düğmeler olmadan `Resimler/Ajans Tycoon/ajans_karnesi_<yıl>.png` olarak yazar).
+- **Yeni kayıtlar (`AgencyRecord`):**
+  - `state.year_history`: her yıl sonu bir satır (gelir, kâr, kasa, ekip, ofis, itibar, kampanya ve ödül sayısı). Kampanyalar `history`de zaten vardı; yıllık gelir ise yalnızca son 24 ay tutuluyordu.
+  - `state.alumni`: ayrılan ya da kovulan çalışanın adı ve rolü. Kampanya geçmişi yalnızca çalışan id'si tuttuğu için, ayrılanlar karnede adsız kalacaktı.
+  - Eski kayıtlarda bu listeler boş başlar; karne yüklemeden sonraki yılları gösterir.
+- `FinanceChart` yeni `gap_ratio` alır (45 sütun için) ve sütundan geniş yazıları kesmeden ortalar.
+- **Testler:** `tests/test_agency_record.gd` (karne bitiş yılında bir kez açılır, yıl satırları, ayrılan efsane, kayıt). `dialog_shots` karneyi sahte 45 yıllık tarihçeyle çeker.

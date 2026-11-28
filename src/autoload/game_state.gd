@@ -178,6 +178,7 @@ func _attach(new_sim: Simulation) -> void:
 	sim.rankings_published.connect(_on_rankings)
 	sim.pitch_ready.connect(func() -> void: EventBus.pitch_ready.emit())
 	sim.era_started.connect(func(era: String) -> void: EventBus.era_started.emit(era))
+	sim.final_report.connect(func() -> void: EventBus.final_report.emit())
 	sim.event_started.connect(func(ev: Dictionary) -> void: EventBus.event_started.emit(ev))
 	sim.supplier_offer_received.connect(func(offer: Dictionary) -> void:
 		EventBus.notification.emit("NOTE_SUPPLIER_OFFER", [tr(DataDB.data.suppliers[offer["supplier"]]["name_key"])], "info"))

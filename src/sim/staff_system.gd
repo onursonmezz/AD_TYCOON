@@ -203,6 +203,7 @@ func fire(state: SimState, economy: Economy, emp_id: String) -> String:
 	if _on_active_team(state, emp_id):
 		return "ERR_ON_CAMPAIGN"
 	economy.pay(state, severance(state, emp), "severance", str(emp.get("name", "")))
+	AgencyRecord.remember(state, emp)
 	state.staff.erase(emp_id)
 	for other: Dictionary in state.staff.values():
 		other["morale"] = clampf(float(other["morale"]) + _r("fire_team_morale"), 0.0, 100.0)

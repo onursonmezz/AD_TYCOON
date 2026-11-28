@@ -23,6 +23,8 @@ signal rankings_published(result: Dictionary)
 signal pitch_ready()
 ## Yeni dönem başladı (GDD 5.2): kısa "yeni dönem" ekranı.
 signal era_started(era_id: String)
+## K-153: time.end_year başında bir kez (2035 ajans karnesi).
+signal final_report()
 ## Olay kararı bekliyor (M7-C, GDD 16): oyunda zaman durur.
 signal event_started(event: Dictionary)
 
@@ -408,6 +410,7 @@ func _end_year() -> void:
 	IndustryCalendar.yearly(self)
 	state.year_media = 0.0
 	var profit: float = state.year_income - state.year_expense
+	AgencyRecord.close_year(state, profit)  # K-153: karne için yıl özeti (sayaçlar sıfırlanmadan)
 	var tax: float = economy.yearly(state)
 	if tax > 0.0:  # K-149: eskiden sessizce kesiliyordu
 		staff_note.emit("NOTE_YEAR_TAX", [tax, profit], "info")
@@ -417,6 +420,9 @@ func _end_year() -> void:
 	clients.yearly(state)
 	if state.reputation > data.balf("reputation.decay_threshold"):
 		state.reputation *= 1.0 - data.balf("reputation.decay_above_50")
+	if AgencyRecord.final_due(data, state):
+		state.final_report_shown = true
+		final_report.emit()
 
 
 func _client_risk_notes() -> void:

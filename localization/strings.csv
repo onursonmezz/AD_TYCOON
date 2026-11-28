@@ -2178,3 +2178,21 @@ NOTE_CLIENT_AT_RISK,"%s memnun değil (memnuniyet %d). Memnuniyet %d sınırın�
 NOTE_CLIENT_LEAVING_SOON,"%s çok memnuniyetsiz; süren işi bitince ajansı bırakacak.","%s is very unhappy and will leave the agency once the current job is done."
 UI_LEDGER_IN,Giren,In
 UI_LEDGER_OUT,Çıkan,Out
+UI_REPORT_CARD_TITLE,Ajans karnesi · %d–%d,Agency report card · %d–%d
+UI_REPORT_CARD_SUB,"%d yıl · %d kampanya · ortalama puan %s","%d years · %d campaigns · average score %s"
+UI_REPORT_CARD_OFFICE,Ofis,Office
+UI_REPORT_CARD_TEAM,Ekip,Team
+UI_REPORT_CARD_REP,İtibar,Reputation
+UI_REPORT_CARD_CASH,Kasa,Cash
+UI_REPORT_CARD_BEST,En iyi kampanyalar,Best campaigns
+UI_REPORT_CARD_LEGENDS,Efsaneler,Legends
+UI_REPORT_CARD_LEGEND_LINE,%s · %d kampanya · ort. %s,%s · %d campaigns · avg. %s
+UI_REPORT_CARD_ALUMNI,(ayrıldı),(left)
+UI_REPORT_CARD_AWARDS,Ödüller:,Awards:
+UI_REPORT_CARD_FIRST_AWARD,(ilk ödül %d),(first award %d)
+UI_REPORT_CARD_NONE,Yok,None
+UI_REPORT_CARD_CHART,Yıllık gelir,Yearly income
+UI_REPORT_CARD_SAVE,Karneyi kaydet,Save report card
+UI_REPORT_CARD_CONTINUE,Devam et,Keep playing
+NOTE_REPORT_CARD_SAVED,Karne kaydedildi: %s,Report card saved: %s
+NOTE_REPORT_CARD_FAILED,Karne kaydedilemedi: %s,Could not save report card: %s

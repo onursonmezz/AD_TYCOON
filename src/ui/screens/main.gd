@@ -50,6 +50,7 @@ func _ready() -> void:
 	EventBus.award_ceremony.connect(func(result: Dictionary) -> void: open_modal(CeremonyDialog.new(result)))
 	EventBus.pitch_ready.connect(func() -> void: open_modal(PitchDialog.new()))
 	EventBus.era_started.connect(func(era: String) -> void: open_modal(EraDialog.new(era)))
+	EventBus.final_report.connect(func() -> void: open_modal(AgencyReportDialog.new()))
 	EventBus.event_started.connect(func(_ev: Dictionary) -> void: _open_event())
 	_tutorial = Tutorial.new(self)
 	add_child(_tutorial)

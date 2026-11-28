@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 2035 ajans karnesi (2026-11-28)
+- Oyun 2035'e gelince "Ajans karnesi" penceresi açılıyor: ajansın 45 yılı tek sayfada. En iyi 3 kampanya, en çok kampanyada çalışan 3 "efsane" (ayrılanlar dahil), ödüller, ofis, ekip, itibar, kasa ve yıllık gelir grafiği.
+- "Devam et" ile oyun sürüyor; bitmiyor.
+- "Karneyi kaydet" pencerenin resmini Resimler klasörüne () kaydediyor; paylaşmak için.
+- Nasıl test ederim:
+  1. Hızlı bakmak için:  → .
+  2. Gerçek oyunda: bir oyunu 2035'e kadar oynamak uzun sürer. Başlangıç yılı seçilebiliyorsa en geç yılı seç ve 2035'e kadar hızlı oynat; ocak 2035'te pencere açılmalı.
+  3. "Karneyi kaydet"e bas, sağda "Karne kaydedildi" bildirimi çıkmalı ve resim ResimlerAjans Tycoon klasöründe olmalı.
+  4. "Devam et"e bas, oyun sürmeli; bir yıl sonra pencere tekrar açılmamalı.
+
 ## Son hareketler ve müşteri uyarısı (2026-11-27)
 - Finans penceresinde yeni "Son hareketler" sekmesi: son 4 haftada kasaya giren ve çıkan her şey.
   - Solda türe göre toplamlar (maaş, kira, medya ödemesi, tahsilat, vergi, eşya…) ve payını gösteren ince çubuk.

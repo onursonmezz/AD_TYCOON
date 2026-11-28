@@ -121,6 +121,9 @@ func _run() -> void:
 	await _open(ConfirmDialog.new("UI_UNSAVED_TITLE", "UI_UNSAVED_TEXT", [["UI_SAVE_AND_EXIT", Callable()],
 		["UI_EXIT_NO_SAVE", Callable()], ["UI_CANCEL", Callable()]]))
 	await _shot("confirm")
+	_fake_record(sim)
+	await _open(AgencyReportDialog.new())
+	await _shot("agency_report")
 	await _open(GameOverDialog.new(func() -> void: pass))
 	await _shot("game_over")
 	var fake: Dictionary = {"award": "golden_apple", "year": sim.state.clock.year(), "rivals": [{"rival": "mavi_ok", "level": "gold"}],
@@ -133,3 +136,24 @@ func _run() -> void:
 	print("Pencere çekimleri: %s" % _out)
 	_audit.save(_out.path_join("audit.txt"))
 	get_tree().quit()
+
+
+## K-153: karne dolu görünsün diye 45 yıllık sahte tarihçe (yalnız çekim için; kayda gitmez).
+func _fake_record(sim: Simulation) -> void:
+	var s: SimState = sim.state
+	s.year_history.clear()
+	for i: int in 45:
+		var income: float = 120000.0 * pow(1.13, i) * (0.85 + 0.3 * float((i * 7) % 5) / 4.0)
+		s.year_history.append({"y": 1990 + i, "income": income, "profit": income * 0.2, "cash": income, "staff": 2 + i,
+			"office": mini(5, 1 + i / 9), "rep": 50.0, "campaigns": 4, "awards": 1})
+	var team: Array = [str(s.founder()["id"])]
+	var names: Array = [["Altın Yaprak", "Anadolu Moda"], ["Sabah Kahvesi", "Kuzey Kahve"], ["Bir Dilim Yaz", "HayalEt Köfte"]]
+	for i: int in names.size():
+		s.history.append({"campaign": "fake%d" % i, "score": 9.6 - 0.3 * i, "year": 2004 + 7 * i, "team": team,
+			"name": names[i][0], "client_name": names[i][1]})
+	s.alumni["em_fake"] = {"id": "em_fake", "name": "Selin Aydın", "role": "art_director", "gender": "f"}
+	for i: int in 30:
+		s.history.append({"campaign": "f%d" % i, "score": 7.5, "year": 2000, "team": ["em_fake"]})
+	for level: String in ["gold", "gold", "silver", "bronze", "bronze", "bronze", "grand_prix"]:
+		s.award_history.append({"year": 1997, "level": level})
+	s.clock.week_index = 45 * s.clock.weeks_per_year()

@@ -97,6 +97,7 @@ func _display_name(emp: Dictionary) -> String:
 func remove_employee(state: SimState, emp_id: String) -> Array[Dictionary]:
 	var notes: Array[Dictionary] = []
 	var gone_name: String = _display_name(state.staff.get(emp_id, {}))
+	AgencyRecord.remember(state, state.staff.get(emp_id, {}))
 	state.staff.erase(emp_id)
 	for c: Dictionary in state.campaigns:
 		(c["setup"]["team"] as Array).erase(emp_id)

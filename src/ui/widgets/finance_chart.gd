@@ -9,6 +9,7 @@ var values: Array[float] = []
 var expenses: Array[float] = []  # S8: her ayın gideri (gelirin yanında kiremit renkli ince sütun)
 var months: Array[String] = []  # values ile aynı sırada ay kısaltmaları
 var empty_text: String = ""
+var gap_ratio: float = 0.06  # K-153: karnede 45 yıllık sütun için küçük aralık
 
 
 func _draw() -> void:
@@ -16,11 +17,14 @@ func _draw() -> void:
 	var base_y: float = size.y - 2.0 - (LABEL_H if not months.is_empty() else 0.0)
 	draw_line(Vector2(0.0, base_y), Vector2(size.x, base_y), CozyTheme.BORDER, 1.0)
 	var n: int = maxi(values.size(), months.size())
-	var gap: float = size.x * 0.06
+	var gap: float = size.x * gap_ratio
 	var w: float = (size.x - gap * float(n + 1)) / float(maxi(1, n))
 	for i: int in months.size():
 		var x: float = gap + float(i) * (w + gap)
-		draw_string(font, Vector2(x, size.y - 3.0), months[i], HORIZONTAL_ALIGNMENT_CENTER, w, 11, CozyTheme.MUTED)
+		# K-153: sütundan geniş yazı (karnede yıllar) sütunun ortasına taşarak yazılır, kesilmez.
+		var tw: float = font.get_string_size(months[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var lx: float = clampf(x + (w - tw) * 0.5, 0.0, maxf(0.0, size.x - tw))
+		draw_string(font, Vector2(lx, size.y - 3.0), months[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, CozyTheme.MUTED)
 	var top: float = 0.0
 	for v: float in values + expenses:
 		top = maxf(top, v)
