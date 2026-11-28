@@ -3,11 +3,11 @@
 ## 2035 ajans karnesi (2026-11-28)
 - Oyun 2035'e gelince "Ajans karnesi" penceresi açılıyor: ajansın 45 yılı tek sayfada. En iyi 3 kampanya, en çok kampanyada çalışan 3 "efsane" (ayrılanlar dahil), ödüller, ofis, ekip, itibar, kasa ve yıllık gelir grafiği.
 - "Devam et" ile oyun sürüyor; bitmiyor.
-- "Karneyi kaydet" pencerenin resmini Resimler klasörüne () kaydediyor; paylaşmak için.
+- "Karneyi kaydet" pencerenin resmini Resimler klasörüne (`Resimler\Ajans Tycoon\ajans_karnesi_2035.png`) kaydediyor; paylaşmak için.
 - Nasıl test ederim:
-  1. Hızlı bakmak için:  → .
+  1. Hızlı bakmak için: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `agency_report.png`.
   2. Gerçek oyunda: bir oyunu 2035'e kadar oynamak uzun sürer. Başlangıç yılı seçilebiliyorsa en geç yılı seç ve 2035'e kadar hızlı oynat; ocak 2035'te pencere açılmalı.
-  3. "Karneyi kaydet"e bas, sağda "Karne kaydedildi" bildirimi çıkmalı ve resim ResimlerAjans Tycoon klasöründe olmalı.
+  3. "Karneyi kaydet"e bas, sağda "Karne kaydedildi" bildirimi çıkmalı ve resim Resimler\Ajans Tycoon klasöründe olmalı.
   4. "Devam et"e bas, oyun sürmeli; bir yıl sonra pencere tekrar açılmamalı.
 
 ## Son hareketler ve müşteri uyarısı (2026-11-27)
