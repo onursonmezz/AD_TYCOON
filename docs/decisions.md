@@ -2010,3 +2010,21 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
   - Eski kayıtlarda bu listeler boş başlar; karne yüklemeden sonraki yılları gösterir.
 - `FinanceChart` yeni `gap_ratio` alır (45 sütun için) ve sütundan geniş yazıları kesmeden ortalar.
 - **Testler:** `tests/test_agency_record.gd` (karne bitiş yılında bir kez açılır, yıl satırları, ayrılan efsane, kayıt). `dialog_shots` karneyi sahte 45 yıllık tarihçeyle çeker.
+
+## K-154 — 5. ofis (ajans binası) ulaşılabilir oldu (2026-11-29)
+2. adımın A parçası. 200×30 ölçümde 5. ofise koşuların yalnız %1'i, 29. yılda ulaşıyordu. Şartlar ₺80 M nakit, 22. yıl, 70 itibar; itibar 22. yılda ~96, yani engel nakitti. Asıl tuzak ise kiraydı.
+- **Ölçümler (60 koşu × 30 yıl, bilgili bot; iflas / 5. ofise ulaşan / ortanca yıl / Y30 puanı):**
+
+  | Nakit şartı | Kira (1990) | İflas | 5. ofis | Yıl | Y30 puan |
+  |---|---|---|---|---|---|
+  | ₺80 M (eski) | ₺250 bin | %8,3 | %1 | Y29 | 5,30 |
+  | ₺40 M | ₺250 bin | %68,3 | %68 | Y28 | 5,42 |
+  | ₺40 M | ₺120 bin | %16,7 | %80 | Y27 | 6,17 |
+  | ₺30 M | ₺100 bin | %13,3 | %88 | Y26 | 6,64 |
+  | ₺30 M | ₺70 bin | %8,3 | %88 | Y26 | 6,96 |
+  | **₺25 M** | **₺60 bin** | **%6,7** | **%91** | **Y24** | **7,40** |
+  | ₺20 M | ₺60 bin | %6,7 | %93 | Y23 | 7,28 |
+
+- **Seçilen:** nakit ₺25 M, kira ₺60 bin (1990 parasıyla; 24. yılda ayda ~₺820 bin). GDD 12.1'den sapma: eski kira (24. yılda ayda ~₺3,4 M) taşınan ajansların üçte ikisini batırıyordu.
+- **Beklenmedik kazanç:** Geç dönem puan düşüşü (A-014) büyük ölçüde duruyor; Y30 ortalama puanı 5,3 → 7,4. Geniş ofis (120 kişi) ve oda kalitesi 90, ekibin dönem beklentisine yetişmesini sağlıyor.
+- Taşınma ekranındaki K-151 uyarısı 5. ofis için de çalışıyor.

@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## 5. ofis ulaşılabilir (2026-11-29)
+- En büyük ofis (ajans binası / holding kampüsü) artık ₺25 milyonla ve daha düşük kirayla açılıyor (eskiden ₺80 milyon ve yüksek kira). İyi oynayan ajans genelde 23–25. yılda taşınabiliyor.
+- Denge ölçümünde bu değişiklik geç dönem puan düşüşünü de büyük ölçüde durdurdu (30. yılda ortalama puan 5,3 → 7,4).
+- Nasıl test ederim:
+  1. Plaza katındayken Ofis penceresinde "Sonraki ofis" kısmında taşınma bedeli ₺25.000.000 görünmeli.
+  2. Hızlı görüntü: .
+
 ## 2035 ajans karnesi (2026-11-28)
 - Oyun 2035'e gelince "Ajans karnesi" penceresi açılıyor: ajansın 45 yılı tek sayfada. En iyi 3 kampanya, en çok kampanyada çalışan 3 "efsane" (ayrılanlar dahil), ödüller, ofis, ekip, itibar, kasa ve yıllık gelir grafiği.
 - "Devam et" ile oyun sürüyor; bitmiyor.
