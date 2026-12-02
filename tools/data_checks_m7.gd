@@ -6,7 +6,7 @@ const MIN_PER_CATEGORY: int = 10
 const MAX_OPTIONS: int = 4
 const TOP_EFFECTS: Array[String] = ["cash", "reputation", "award_buzz", "research_points", "prospect_brief", "macro"]
 const PREFIX_EFFECTS: Dictionary = {
-	"client": ["satisfaction", "trust", "budget", "leave", "brief"],
+	"client": ["satisfaction", "trust", "budget", "leave", "brief", "crisis_job"],
 	"clients": ["satisfaction"],
 	"employee": ["morale", "energy", "burnout", "salary", "xp", "stat", "leave_weeks", "quit", "award_points"],
 	"employee2": ["morale", "energy", "burnout", "salary", "xp", "stat", "leave_weeks", "quit", "award_points"],

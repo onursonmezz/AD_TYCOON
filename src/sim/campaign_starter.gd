@@ -35,6 +35,9 @@ static func start(sim: Simulation, brief_id: String, choices: Dictionary) -> Dic
 		setup["commission_rate"] = sim.data.balf("media_commission.default") + float(hfx["commission_bonus"])
 	for cat: String in hfx["category_er_mult"]:
 		setup["category_er_mult"][cat] = float(setup["category_er_mult"].get(cat, 1.0)) * float(hfx["category_er_mult"][cat])
+	if brief.has("special"):  # K-156 özel iş: kural ve sonuç için kurulumda taşınır
+		setup["special"] = (brief["special"] as Dictionary).duplicate()
+		setup["target_mult"] = SpecialJobs.target_mult(sim.data, setup)
 	var team: Array = choices.get("team", [])
 	if team.is_empty():
 		team = [state.founder()["id"]] if not state.busy_staff().has(str(state.founder()["id"])) else []
@@ -45,6 +48,8 @@ static func start(sim: Simulation, brief_id: String, choices: Dictionary) -> Dic
 	for entry: Dictionary in setup["mix"]:
 		if err.is_empty() and sim.data.channels.has(str(entry.get("channel", ""))) and not sim.research.channel_unlocked(state, entry["channel"]):
 			err = "ERR_CHANNEL_LOCKED"
+	if err.is_empty():
+		err = SpecialJobs.validate_mix(sim.data, setup)
 	if err.is_empty():
 		err = sim.production.validate_team(team, state)
 	var busy: Array = state.busy_staff()

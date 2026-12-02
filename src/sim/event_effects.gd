@@ -100,6 +100,8 @@ static func _client(sim: Simulation, c: Dictionary, field: String, v: Variant, l
 					lost.append(str(c["id"]))
 		"brief":
 			sim.state.inbox.append(sim.briefs.make_brief(sim.state, c, {}))
+		"crisis_job":  # K-156: müşterinin yanında durunca acil kriz iletişimi işi gelir
+			return not SpecialJobs.offer(sim, "crisis", c).is_empty()
 		_:
 			return false
 	return true

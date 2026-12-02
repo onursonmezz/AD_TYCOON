@@ -36,6 +36,7 @@ const ID_LISTS: Dictionary = {
 	"eras.json": "era",
 	"research.json": "research",
 	"subsidiaries.json": "subsidiary",
+	"special_jobs.json": "special_job",
 }
 const FIT_FILES: Array[String] = [
 	"fit/sector_objective.json",

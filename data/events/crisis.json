@@ -51,7 +51,7 @@
 	{ "id": "client_scandal", "category": "crisis", "trigger": "weekly", "chance": 0.6,
 		"conditions": { "client.scale": ">=1" },
 		"options": [
-			{ "effects": { "reputation": -3, "client.trust": 8 } },
+			{ "effects": { "reputation": -3, "client.trust": 8, "client.crisis_job": true } },
 			{ "effects": { "client.leave": true, "reputation": 2 } },
 			{ "requires_research": "crisis_comms", "effects": { "client.trust": 10, "client.satisfaction": 5, "cash": 2000 } }
 		] },

@@ -43,6 +43,8 @@ func _ready() -> void:
 	facts.custom_minimum_size.x = 400.0
 	top.add_child(facts)
 	col.add_child(top)
+	if SpecialBand.is_special(_brief):  # K-156: özel işin kuralı sihirbazda da görünür
+		col.add_child(SpecialBand.build(_brief, str(client.get("name", "")), 560.0))
 	var advance: float = GameState.sim.economy.media_advance(client, float(_brief["media_budget"]))
 	if advance > 0.0:
 		col.add_child(UiUtil.label(tr("UI_MEDIA_ADVANCE") % UiUtil.money(advance), 13, UiUtil.SAGE_DARK))

@@ -47,6 +47,29 @@ func _open(dialog: Control) -> Control:
 	return dialog
 
 
+## K-156: özel iş (kriz iletişimi) gelen kutusunda, sihirbazda ve raporda.
+func _special_shots(sim: Simulation, done: Dictionary) -> void:
+	var brief: Dictionary = SpecialJobs.offer(sim, "crisis", sim.state.clients.values()[0])
+	if brief.is_empty():
+		return
+	_screen.call("show_panel", "inbox")
+	await _shot("special_inbox")
+	_screen.call("close_panel")
+	await _open(WizardDialog.new(brief, _screen))
+	await _shot("special_wizard")
+	await _clear()
+	for outcome: String in ["success", "fail"]:
+		var camp: Dictionary = done.duplicate(true)
+		camp["setup"]["special"] = brief["special"].duplicate()
+		camp["special_result"] = {"type": "crisis", "outcome": outcome, "bonus": float(brief["fee"])}
+		camp["satisfaction_parts"]["special"] = 12.0 if outcome == "success" else -60.0
+		var report: ReportDialog = await _open(ReportDialog.new(camp))
+		report.call("_show_tab", "income")
+		await _shot("special_report_" + outcome)
+	await _clear()
+	sim.state.inbox.erase(brief)
+
+
 func _run() -> void:
 	Settings.persist = false
 	Clock.playtime.persist = false
@@ -89,6 +112,7 @@ func _run() -> void:
 	await _open(ClientDialog.new(sim.state.clients.values()[sim.state.clients.size() - 1], _screen))
 	await _shot("client_empty")
 	await _clear()
+	await _special_shots(sim, camp)
 	_screen.call("show_panel", "industry")
 	var industry: Control = _screen.get("_panel")
 	for tab: String in ["awards", "rankings", "rivals"]:

@@ -2223,3 +2223,16 @@ UI_HOLDING_BUY,Satın al (%s),Buy (%s)
 UI_HOLDING_OWNED,Holdingde,In the group
 UI_HOLDING_SUMMARY,%d / %d şirket · aylık kâr %s,%d / %d companies · monthly profit %s
 NOTE_HOLDING_BOUGHT,%s holdinge katıldı.,%s joined the group.
+UI_SPECIAL_BADGE,Özel iş,Special job
+SPECIAL_CRISIS,Kriz iletişimi,Crisis communication
+SPECIAL_CRISIS_RULE,"Acil iş, hedef itibar. TV, radyo, sinema, açık hava, etkinlik ve sponsorluk kullanılamaz. Puan %s ve üstüyse ek ücret ve güven; %s altındaysa müşteri ajansı bırakır.","Urgent job, the objective is reputation. TV, radio, cinema, outdoor, events and sponsorship are off limits. Score %s or more earns an extra fee and trust; below %s the client leaves the agency."
+SPECIAL_CRISIS_STORY_RECALL,Ürün geri çağırma: %s hemen bir açıklama ve güven kampanyası istiyor.,Product recall: %s needs a statement and a trust campaign right away.
+SPECIAL_CRISIS_STORY_RUMOR,"Sosyal medyada yalan bir haber yayıldı; %s, söylentiyi bastıracak acil bir iş istiyor.","A false story is spreading online; %s wants an urgent job to put the rumour down."
+SPECIAL_CRISIS_STORY_STRIKE,"Grev ve boykot çağrısı: %s, müşterilerine güven verecek bir kampanya istiyor.","Strike and boycott calls: %s wants a campaign that reassures its customers."
+SPECIAL_CRISIS_STORY_FACTORY,"Fabrikada kaza haberi manşetlerde; %s, sorumlu ve hızlı bir iletişim istiyor.","An accident at the factory is in the headlines; %s wants fast, responsible communication."
+ERR_SPECIAL_CHANNEL,Bu özel işte o kanal kullanılamaz.,That channel can't be used for this special job.
+UI_SPECIAL_RESULT_SUCCESS,%s başarılı: ek ücret %s ve müşterinin güveni arttı.,%s succeeded: an extra fee of %s and more trust from the client.
+UI_SPECIAL_RESULT_NEUTRAL,"%s: kriz atlatıldı, ama ek ücret için puan %s olmalıydı.","%s: the crisis is over, but the extra fee needed a score of %s."
+UI_SPECIAL_RESULT_FAIL,%s başarısız: müşteri ajansı bırakıyor.,%s failed: the client is leaving the agency.
+SAT_SPECIAL,Özel iş sonucu,Special job result
+EFF_CLIENT_CRISIS_JOB,Müşteri acil kriz işi gönderdi,The client sent an urgent crisis job

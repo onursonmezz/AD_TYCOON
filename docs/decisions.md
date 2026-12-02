@@ -2051,3 +2051,21 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
 
   İflas farkı koşu sayısı gürültüsü içinde. Kasa birikimi üçte bir azaldı; fiyatlar şimdilik yerinde.
 - **Testler:** `tests/test_holding.gd` (kilit, satın alma, kâr, etkilerin birleşmesi, komisyon ve kanal etkisi, halkla ilişkiler, kayıt).
+
+## K-156 — Özel işler çerçevesi ve kriz iletişimi (2026-12-02)
+3. adımın ilk parçası (GDD 9.9 "Kriz iletişimi hizmeti"). Kampanya döngüsü 20. işten sonra tekrara dönüyordu; arada bir, tek bir ek kuralı olan iş gelsin.
+- **Çerçeve (`SpecialJobs`, `data/special_jobs.json`):** yılda bir kadar özel iş gelir (`balance.json` `special_jobs`: haftalık şans 0,04, en az 26 hafta ara, 40. haftadan önce yok). Aynı anda tek özel iş. Brief'te ve kurulumda `"special": { type, story }`; sonuç `camp.special_result` ve geçmişte `history[].special`. Gelen kutusunda en üstte, kiremit şeritle; sihirbazda da aynı şerit. Reddetmenin cezası yok.
+- **Kriz iletişimi:** müşterilerden birine acil iş. Hedef sabit (Sosyal Sorumluluk/İtibar), süre 2–3 hafta, kabul için 2 hafta. TV, radyo, sinema, açık hava, etkinlik ve sponsorluk kullanılamaz (`allowed_categories`). Puan 7+: fee kadar ek ücret, memnuniyet +12, güven +10. Puan 5'in altı: memnuniyet sıfırlanır, müşteri iş bitince gider. Arası: ek bir şey yok.
+- **Olay bağlantısı:** "Müşteri skandalı"nda "Müşterinin yanında dur" seçilirse kriz işi de gelir (`client.crisis_job`).
+- **Formül değişikliği (GDD 7):** kısa özel işte puan hedefi süreyle orantılı küçülür (`target_mult` = süre / aynı büyüklükteki sıradan işin ortalama süresi). Yoksa ham puan çalışılan günle büyüdüğü için 2–3 haftalık iş iyi oynansa da düşük puan alıyordu: ilk ölçümde bilgili bot kriz işlerinin %94'ünde başarısızdı. Kısa iş rekor çıtasını (`best_raw`) etkilemez. Acele işin hata çarpanı (×1,4) duruyor; risk orada.
+- **Ölçüm (200 koşu × 10 yıl):**
+
+  | | İflas 10 yıl | Ort. puan | Özel iş gelen / yapılan | Başarı / orta / başarısız |
+  |---|---|---|---|---|
+  | Bilgili, önce | %5,5 | 7,63 | — | — |
+  | Bilgili, sonra | %2,0 | 7,64 | 8,9 / 2,4 | %67 / %24 / %8 |
+  | Rastgele, önce | %52,5 | 4,76 | — | — |
+  | Rastgele, sonra | %50,5 | 4,68 | 5,9 / 2,3 | %14 / %25 / %60 |
+
+  İyi oynayana ödül, rastgele oynayana risk. Bot çoğu zaman meşgul olduğu için gelenlerin ancak dörtte birini alıyor.
+- **Testler:** `tests/test_special_jobs.gd` (tek özel iş, aralık, yasak kanal, başarı ücreti ve güven, başarısızlıkta müşteri gider, orta puan, skandal bağlantısı, kayıt, kısa iş hedefi). `test_media` artık özel iş gelmeyen veriyle çalışır (ilk brief'i kullanıyor). `dialog_shots` özel iş karelerini çeker (`special_*`).

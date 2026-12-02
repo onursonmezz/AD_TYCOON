@@ -61,6 +61,8 @@ var research: Dictionary = {}
 var research_ids: Array[String] = []
 var subsidiaries: Dictionary = {}  # K-155 holding
 var subsidiary_ids: Array[String] = []
+var special_jobs: Dictionary = {}  # K-156 özel işler
+var special_job_ids: Array[String] = []
 ## Model kaydı (M8): data/models.json (sabit eşyalar, bilgisayarlar, sokak, posterler).
 var models: Dictionary = {}
 ## Modüler karakterler (M8-B): data/characters.json.
@@ -212,6 +214,7 @@ func _index() -> void:
 	_index_list("eras.json", eras, era_ids)
 	_index_list("research.json", research, research_ids)
 	_index_list("subsidiaries.json", subsidiaries, subsidiary_ids)
+	_index_list("special_jobs.json", special_jobs, special_job_ids)
 	models = raw.get("models.json", {})
 	characters = raw.get("characters.json", {})
 	sounds = raw.get("sounds.json", {})

@@ -68,7 +68,8 @@ static func valid_channels(sim: Simulation, brief: Dictionary) -> Array[String]:
 	var infl: float = Economy.inflation(sim.data, year)
 	var out: Array[String] = []
 	for ch: String in sim.data.channels_available(year):
-		if float(brief["media_budget"]) >= float(sim.data.channels[ch]["min_budget"]) * infl and sim.research.channel_unlocked(sim.state, ch):
+		if float(brief["media_budget"]) >= float(sim.data.channels[ch]["min_budget"]) * infl and sim.research.channel_unlocked(sim.state, ch) \
+				and SpecialJobs.channel_allowed(sim.data, brief.get("special", {}), ch):
 			out.append(ch)
 	return out
 

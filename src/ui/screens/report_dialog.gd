@@ -143,6 +143,9 @@ func _footer() -> HBoxContainer:
 		CozyTheme.FOREST if delta >= 0.0 else UiUtil.TERRACOTTA)
 	sat.add_theme_font_override("font", CozyTheme.strong_font())
 	row.add_child(sat)
+	var chip: Control = SpecialBand.result_chip(_camp)  # K-156
+	if chip != null:
+		row.add_child(chip)
 	if _camp.has("ap"):
 		row.add_child(Cards.chip(tr("UI_REP_AP") % float(_camp["ap"])))
 		row.add_child(Cards.chip(tr("UI_REP_LEARNED") % int(_camp.get("learned", 0))))
@@ -244,6 +247,9 @@ func _money_block() -> VBoxContainer:
 	var late: int = int(_camp["setup"].get("late_weeks", 0))
 	if late > 0:
 		v.add_child(UiUtil.label(tr("UI_LATE_DELIVERY") % late, 15, UiUtil.TERRACOTTA))
+	var special: Array = SpecialBand.result_line(_camp)  # K-156
+	if not special.is_empty():
+		v.add_child(UiUtil.wrapped(str(special[0]), 15, special[1], 600.0))
 	if _camp.has("ap"):
 		v.add_child(UiUtil.label(tr("UI_REPORT_AP") % [float(_camp["ap"]), int(_camp.get("learned", 0))], 14, UiUtil.WOOD))
 	for focus_id: Variant in _camp.get("focus_learned", []):
@@ -264,7 +270,7 @@ func _satisfaction_parts() -> VBoxContainer:
 	if parts.is_empty():
 		return box
 	var score: float = float(_camp["report"]["score"])
-	for key: String in ["quality", "kpi", "timing", "budget", "revisions", "account", "bold_match", "risks", "scandal", "office", "event"]:
+	for key: String in ["quality", "kpi", "timing", "budget", "revisions", "account", "bold_match", "risks", "scandal", "office", "event", "special"]:
 		var value: float = float(parts.get(key, 0.0))
 		if absf(value) < 0.05:
 			continue

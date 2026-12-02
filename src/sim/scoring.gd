@@ -235,8 +235,10 @@ func error_penalty(errors: int) -> float:
 
 
 ## Ham puandan 1–10 puan. best: bu büyüklükteki rekor ham puan (yoksa 0).
-func final_score(raw: float, errors: int, year: int, size: String, best: float, rng: RandomNumberGenerator) -> Dictionary:
-	var target: float = maxf(best * data.balf("score.beat_best_factor"), era_base(year, size))
+## target_mult: kısa süreli özel işte hedef de kısalır (K-156; süre oranı).
+func final_score(raw: float, errors: int, year: int, size: String, best: float, rng: RandomNumberGenerator,
+		target_mult: float = 1.0) -> Dictionary:
+	var target: float = maxf(best * data.balf("score.beat_best_factor"), era_base(year, size)) * target_mult
 	var r: float = raw / target
 	var noise: float = data.balf("score.noise")
 	var score: float = 10.0 * pow(r, data.balf("score.exponent")) + data.balf("score.offset") + rng.randf_range(-noise, noise)
@@ -247,7 +249,7 @@ func final_score(raw: float, errors: int, year: int, size: String, best: float, 
 		score = data.balf("scoring.max_score")
 		perfect = true
 	var new_best: float = best
-	if raw > best:
+	if raw > best and target_mult >= 1.0:  # kısa özel iş rekoru etkilemez
 		new_best = best + data.balf("score.best_update_lerp") * (raw - best)
 	return {"score": score, "r": r, "target": target, "perfect": perfect, "new_best": new_best}
 
@@ -278,7 +280,7 @@ func evaluate(campaign: Dictionary, client: Dictionary, history: Array[Dictionar
 	var errors: int = int(campaign["errors"])
 	var raw: float = (s + k + t) * float(comb["m"]) * float(foc["f"]) * float(bal_sk["b"]) * float(nov["n"]) \
 		* float(syn["synergy"]) * (1.0 - error_penalty(errors)) * Minigames.mult(data, campaign)
-	var fin: Dictionary = final_score(raw, errors, year, setup["size"], best, rng)
+	var fin: Dictionary = final_score(raw, errors, year, setup["size"], best, rng, float(setup.get("target_mult", 1.0)))
 	# Mini oyun bonusu (K-120): en çok +%5, raporda gösterilir.
 	return {"minigame": Minigames.mult(data, campaign), "s": s, "k": k, "t": t, "errors": errors, "combination": comb, "focus": foc, "balance": bal_sk,
 		"novelty": nov, "synergy": syn, "raw": raw, "score": fin["score"], "r": fin["r"], "target": fin["target"],

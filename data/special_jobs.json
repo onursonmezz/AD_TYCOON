@@ -1,0 +1,9 @@
+[
+	{ "id": "crisis", "name_key": "SPECIAL_CRISIS", "rule_key": "SPECIAL_CRISIS_RULE", "icon": "alert-triangle",
+		"available_from": 1990, "weight": 1.0, "objective": "csr",
+		"allowed_categories": ["print", "digital", "social", "pr", "influencer"],
+		"deadline_weeks": [2, 3], "expiry_weeks": 2,
+		"stories": ["SPECIAL_CRISIS_STORY_RECALL", "SPECIAL_CRISIS_STORY_RUMOR", "SPECIAL_CRISIS_STORY_STRIKE", "SPECIAL_CRISIS_STORY_FACTORY"],
+		"success_score": 7.0, "fail_score": 5.0,
+		"success_fee_mult": 1.0, "success_satisfaction": 12.0, "success_trust": 10.0, "fail_client_leaves": true }
+]

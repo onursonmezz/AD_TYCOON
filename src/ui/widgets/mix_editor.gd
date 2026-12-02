@@ -21,7 +21,8 @@ func _init(brief: Dictionary, limit: int, main_screen: Control) -> void:
 	var year: int = GameState.sim.state.clock.year()
 	for id: String in data.channels_available(year):
 		if float(brief["media_budget"]) >= float(data.channels[id]["min_budget"]) * Economy.inflation(data, year) \
-				and GameState.sim.research.channel_unlocked(GameState.sim.state, id):
+				and GameState.sim.research.channel_unlocked(GameState.sim.state, id) \
+				and SpecialJobs.channel_allowed(data, brief.get("special", {}), id):
 			_channel_ids.append(id)
 	var head: HBoxContainer = UiUtil.hbox()
 	var title: PanelContainer = Cards.section(tr("UI_MEDIA_PLAN"), tr("UI_CHANNEL_LIMIT") % _limit)

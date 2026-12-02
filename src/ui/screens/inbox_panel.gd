@@ -60,9 +60,11 @@ func refresh() -> void:
 	if _tab != "offers":
 		if not s.inbox.is_empty() and not s.has_free_staff():  # S3D: boşta kimse yoksa
 			_list.add_child(UiUtil.wrapped(tr("UI_BUSY_HINT"), 13, UiUtil.WOOD, 400.0))
-		for brief: Dictionary in s.inbox:
-			_list.add_child(_brief_card(brief, s))
-			shown += 1
+		for special_first: bool in [true, false]:  # K-156: acil özel iş listenin başında
+			for brief: Dictionary in s.inbox:
+				if SpecialBand.is_special(brief) == special_first:
+					_list.add_child(_brief_card(brief, s))
+					shown += 1
 	if shown == 0:
 		_list.add_child(Cards.empty_state("inbox", tr("UI_INBOX_EMPTY")))
 
@@ -110,6 +112,8 @@ func _brief_card(brief: Dictionary, s: SimState) -> PanelContainer:
 	var col: VBoxContainer = UiUtil.vbox(CozyTheme.SPACE_S)
 	card.add_child(col)
 	var tags: Array = []
+	if SpecialBand.is_special(brief):
+		tags.append(Cards.chip(tr("UI_SPECIAL_BADGE"), CozyTheme.TERRA, CozyTheme.CREAM))
 	if not (brief["prospect"] as Dictionary).is_empty():
 		tags.append(Cards.chip(tr("UI_NEW_CLIENT"), CozyTheme.TERRA_SOFT, CozyTheme.TERRA))
 	tags.append(Cards.chip(tr("UI_EXPIRES") % (int(brief["expires_week"]) - s.clock.week_index), CozyTheme.CREAM, CozyTheme.TEXT))
@@ -119,6 +123,8 @@ func _brief_card(brief: Dictionary, s: SimState) -> PanelContainer:
 	var objective: String = tr("UI_OBJECTIVE_FREE") if str(brief["objective"]).is_empty() \
 		else UiUtil.name_of(data.objectives, brief["objective"])
 	col.add_child(HSeparator.new())
+	if SpecialBand.is_special(brief):  # K-156
+		col.add_child(SpecialBand.build(brief, str(client.get("name", "")), 380.0))
 	col.add_child(Cards.facts([
 		Cards.fact("coins", tr("UI_FACT_FEE"), UiUtil.money(brief["fee"])),
 		Cards.fact("speakerphone", tr("UI_FACT_MEDIA"), UiUtil.money(brief["media_budget"])),

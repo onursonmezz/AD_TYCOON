@@ -155,6 +155,7 @@ func step_day() -> void:
 	if ended["week"]:
 		var inbox_before: int = state.inbox.size()
 		briefs.weekly(state)
+		SpecialJobs.weekly(self)  # K-156
 		_update_airing()
 		for note: Dictionary in staff_life.weekly(state):
 			staff_note.emit(note["key"], note["args"], note["kind"])
@@ -353,6 +354,7 @@ func _finish(camp: Dictionary) -> void:
 		for key: String in parts:
 			if key != "expectation":
 				delta += float(parts[key])
+		delta += SpecialJobs.settle(self, camp, client, parts, delta)
 		camp["satisfaction_parts"] = parts
 		camp["satisfaction_delta"] = delta
 		clients.apply_result(client, camp["id"], score, setup["objective"], year, delta)

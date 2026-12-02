@@ -6,6 +6,7 @@ var data: GameData
 
 func before_all() -> void:
 	data = GameData.load_from()
+	data.bal("special_jobs")["first_week"] = 1000000  # K-156: bu testler gelen kutusundaki ilk (sıradan) brief'i kullanır
 
 
 func _job(qty: int, extra: Dictionary = {}) -> Dictionary:

@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## Özel işler: kriz iletişimi (2026-12-02)
+- Yılda bir kadar "Özel iş" geliyor: gelen kutusunda en üstte, kiremit renkli bir şeritle. Şeritte ne olduğu ve tek ek kuralı yazıyor. Reddetmenin cezası yok.
+- İlk özel iş **kriz iletişimi**: müşterinin başı dertte (ürün geri çağırma, yalan haber, boykot, fabrika kazası).
+  - 2 hafta içinde kabul etmelisin; iş 2–3 haftada bitmeli. Hedef itibar; TV, radyo, sinema, açık hava, etkinlik ve sponsorluk kullanılamaz.
+  - Puan 7 ve üstü: ücret kadar ek ödeme, müşteri çok memnun. Puan 5'in altı: müşteri ajansı bırakır.
+- "Müşteri skandalı" olayında "Müşterinin yanında dur" dersen de kriz işi geliyor.
+- Raporun altında özel işin sonucu (✓ / ✗), "Gelir ve kazanımlar" sekmesinde ayrıntısı.
+- Nasıl test ederim:
+  1. Hızlı bakış: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `special_inbox.png`, `special_wizard.png`, `special_report_success.png`, `special_report_fail.png`.
+  2. Oyunda: ilk yıldan sonra birkaç yıl oynat. Gelen kutusunda "Özel iş" etiketli bir brief çıkmalı (ya da bir müşteri skandalında "yanında dur" de).
+  3. Kabul et: sihirbazda aynı kiremit şerit görünmeli, kanal listesinde TV ve billboard olmamalı.
+  4. İyi bir puan al: rapor altında "Kriz iletişimi ✓", gelir sekmesinde ek ücret satırı. Kötü puan alırsan müşteri listesinden çıkmalı.
+
 ## Holding: yan şirketler (2026-11-29)
 - Plaza katına (4. ofis) taşınınca Ofis penceresinin sağ altında "Holding" düğmesi açılıyor. Altı yan şirket satın alınabiliyor: prodüksiyon evi, halkla ilişkiler, medya, etkinlik, dijital ve influencer yönetimi.
 - Her biri her ay kâr getiriyor ve oyunu biraz değiştiriyor: daha yüksek prodüksiyon marjı, yarı itibar kaybı, fazladan komisyon, bazı kanallarda daha güçlü etki, daha ucuz influencer.
