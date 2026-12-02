@@ -2231,8 +2231,8 @@ SPECIAL_CRISIS_STORY_RUMOR,"Sosyal medyada yalan bir haber yayıldı; %s, söyle
 SPECIAL_CRISIS_STORY_STRIKE,"Grev ve boykot çağrısı: %s, müşterilerine güven verecek bir kampanya istiyor.","Strike and boycott calls: %s wants a campaign that reassures its customers."
 SPECIAL_CRISIS_STORY_FACTORY,"Fabrikada kaza haberi manşetlerde; %s, sorumlu ve hızlı bir iletişim istiyor.","An accident at the factory is in the headlines; %s wants fast, responsible communication."
 ERR_SPECIAL_CHANNEL,Bu özel işte o kanal kullanılamaz.,That channel can't be used for this special job.
-UI_SPECIAL_RESULT_SUCCESS,%s başarılı: ek ücret %s ve müşterinin güveni arttı.,%s succeeded: an extra fee of %s and more trust from the client.
-UI_SPECIAL_RESULT_NEUTRAL,"%s: kriz atlatıldı, ama ek ücret için puan %s olmalıydı.","%s: the crisis is over, but the extra fee needed a score of %s."
+UI_SPECIAL_RESULT_SUCCESS,"%s başarılı: ek ücret %s, müşteri çok memnun.","%s succeeded: an extra fee of %s and a very happy client."
+UI_SPECIAL_RESULT_NEUTRAL,"%s: iş tamam, ama ek ücret için puan %s olmalıydı.","%s: the job is done, but the extra fee needed a score of %s."
 UI_SPECIAL_RESULT_FAIL,%s başarısız: müşteri ajansı bırakıyor.,%s failed: the client is leaving the agency.
 SAT_SPECIAL,Özel iş sonucu,Special job result
 EFF_CLIENT_CRISIS_JOB,Müşteri acil kriz işi gönderdi,The client sent an urgent crisis job
@@ -2243,3 +2243,12 @@ SPECIAL_LAUNCH_RACE_STORY_COPYCAT,"Rakip marka %s ürününün kopyasını hazı
 SPECIAL_LAUNCH_RACE_STORY_SHELF,"Marketlerde tek raf kaldı: ya %s ya rakibi. Rakibin kampanyasını %s yapıyor.","There's one shelf left in the stores: %s or its rival. %s is running the rival's campaign."
 UI_SPECIAL_RACE_WON,"Lansman yarışını kazandın: %s %s puan aldı, sen %s. Ek ücret %s.","You won the launch race: %s scored %s, you scored %s. Extra fee %s."
 UI_SPECIAL_RACE_LOST,"Lansman yarışını kaybettin: %s %s puan aldı, sen %s.","You lost the launch race: %s scored %s, you scored %s."
+SPECIAL_BIG_EVENT,Büyük olay kampanyası,Big event campaign
+SPECIAL_BIG_EVENT_RULE,"Kampanya %s başlamadan yayında olmalı; baskı ya da yapım gecikirse iş başarısız olur. Sponsorluk, etkinlik ve yayın kanalları bu işte daha etkili. Zamanında ve puan %s ve üstüyse ek ücret ve itibar.","The campaign must be on air before the %s starts; if printing or production runs late, the job fails. Sponsorship, events and broadcast work better here. On time with a score of %s or more earns an extra fee and reputation."
+SPECIAL_EVENT_WORLD_CUP,Dünya Kupası,World Cup
+SPECIAL_EVENT_EURO,Avrupa Şampiyonası,European Championship
+SPECIAL_EVENT_OLYMPICS,Yaz Olimpiyatları,Summer Olympics
+SPECIAL_BIG_EVENT_STORY_WORLD_CUP,"Dünya Kupası yaklaşıyor ve bütün ülke ekran başında olacak. %s, %s heyecanına ortak olan bir kampanya istiyor.","The World Cup is coming and the whole country will be watching. %s wants a campaign that rides the %s buzz."
+SPECIAL_BIG_EVENT_STORY_EURO,"Avrupa Şampiyonası başlamak üzere. %s, maç akşamlarında akılda kalacak bir %s kampanyası istiyor.","The European Championship is about to start. %s wants a %s campaign people remember on match nights."
+SPECIAL_BIG_EVENT_STORY_OLYMPICS,"Yaz Olimpiyatları geliyor. %s, %s boyunca ekranlarda olmak istiyor.","The Summer Olympics are coming. %s wants to be on screens throughout the %s."
+UI_SPECIAL_EVENT_LATE,"%s: kampanya %s başlamadan yetişmedi, iş başarısız.","%s: the campaign wasn't ready before the %s started; the job failed."

@@ -249,7 +249,7 @@ func final_score(raw: float, errors: int, year: int, size: String, best: float, 
 		score = data.balf("scoring.max_score")
 		perfect = true
 	var new_best: float = best
-	if raw > best and target_mult >= 1.0:  # kısa özel iş rekoru etkilemez
+	if raw > best and is_equal_approx(target_mult, 1.0):  # süresi oranlanan özel iş rekoru etkilemez
 		new_best = best + data.balf("score.best_update_lerp") * (raw - best)
 	return {"score": score, "r": r, "target": target, "perfect": perfect, "new_best": new_best}
 

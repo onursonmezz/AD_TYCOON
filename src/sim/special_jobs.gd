@@ -11,6 +11,9 @@ static func weekly(sim: Simulation) -> void:
 	var data: GameData = sim.data
 	var bal: Dictionary = data.bal("special_jobs")
 	var week: int = state.clock.week_index
+	_refresh_event_briefs(state)
+	if _event_offer(sim):
+		return
 	if week < int(bal["first_week"]) or week - int(state.special.get("last_week", -9999)) < int(bal["min_gap_weeks"]):
 		return
 	if has_open(state) or not state.rng.chance("special", float(bal["weekly_chance"])):
@@ -19,13 +22,36 @@ static func weekly(sim: Simulation) -> void:
 	var weights: Array = []
 	for id: String in data.special_job_ids:
 		var rec: Dictionary = data.special_jobs[id]
-		if state.clock.year() >= int(rec["available_from"]) and not _pick_client(sim, id).is_empty():
+		if state.clock.year() >= int(rec["available_from"]) and not _pick_client(sim, id).is_empty() 				and not rec.has("events"):  # olay işleri kendi takvimiyle gelir (_event_offer)
 			types.append(id)
 			weights.append(float(rec["weight"]))
 	if types.is_empty():
 		return
 	var type_id: String = types[state.rng.pick_weighted_index("special", weights)]
 	offer(sim, type_id, _pick_client(sim, type_id))
+
+
+## Büyük olay işleri genel zara bağlı değil: her olay için pencere açılınca bir kez "offer_chance" ile gelir
+## (ilk ölçümde genel zarla 10 yılda koşu başına 0,1 iş geliyordu). Dönüş: iş geldi mi.
+static func _event_offer(sim: Simulation) -> bool:
+	var state: SimState = sim.state
+	if has_open(state):
+		return false
+	for id: String in sim.data.special_job_ids:
+		var rec: Dictionary = sim.data.special_jobs[id]
+		if not rec.has("events") or state.clock.year() < int(rec["available_from"]):
+			continue
+		var ev: Dictionary = upcoming_event(sim, rec)
+		if ev.is_empty():
+			continue
+		var key: String = "%s_%d" % [ev["id"], int(ev["week"])]
+		var seen: Array = state.special.get_or_add("events_seen", [])
+		if seen.has(key):
+			continue
+		seen.append(key)
+		if state.rng.chance("special", float(rec["offer_chance"])):
+			return not offer(sim, id, _pick_client(sim, id)).is_empty()
+	return false
 
 
 ## Gelen kutusunda ya da üretimde/yayında özel iş var mı (aynı anda bir tane).
@@ -67,7 +93,8 @@ static func offer(sim: Simulation, type_id: String, client: Dictionary) -> Dicti
 	if client.is_empty() or has_open(state):
 		return {}
 	var brief: Dictionary = sim.briefs.make_brief(state, client, {})
-	brief["special"] = {"type": type_id, "story": state.rng.pick("special", rec["stories"])}
+	var stories: Array = rec["stories"]
+	brief["special"] = {"type": type_id, "story": state.rng.pick("special", stories) if not stories.is_empty() else ""}
 	if str(rec["outcome"]) == "rival":
 		var rival: String = _pick_rival(sim, str(client["sector"]))
 		if rival.is_empty():
@@ -79,7 +106,17 @@ static func offer(sim: Simulation, type_id: String, client: Dictionary) -> Dicti
 		var span: Array = rec["deadline_weeks"]
 		brief["deadline_weeks"] = state.rng.range_i("special", int(span[0]), int(span[1]))
 	brief["fee"] = roundf(float(brief["fee"]) * float(rec.get("fee_mult", 1.0)))
+	brief["media_budget"] = roundf(float(brief["media_budget"]) * float(rec.get("media_mult", 1.0)))
 	brief["expires_week"] = state.clock.week_index + int(rec["expiry_weeks"])
+	if rec.has("events"):  # büyük olay: süre olayın başlangıcına kadar; kabul gecikirse süre kısalır
+		var ev: Dictionary = upcoming_event(sim, rec)
+		if ev.is_empty():
+			return {}
+		brief["special"]["story"] = ev["story"]
+		brief["special"]["event_key"] = ev["name_key"]
+		brief["special"]["event_week"] = ev["week"]
+		brief["deadline_weeks"] = int(ev["week"]) - state.clock.week_index
+		brief["expires_week"] = mini(int(brief["expires_week"]), int(ev["week"]) - int(rec["min_weeks"]))
 	state.inbox.append(brief)
 	state.special["last_week"] = state.clock.week_index
 	state.special["offered"] = int(state.special.get("offered", 0)) + 1
@@ -116,13 +153,44 @@ static func validate_mix(data: GameData, setup: Dictionary) -> String:
 	return ""
 
 
-## Kurulum (CampaignStarter): özel işi taşır; kısa işte puan hedefini küçültür.
-static func prepare(data: GameData, brief: Dictionary, setup: Dictionary) -> void:
+## Kurulum (CampaignStarter): özel işi taşır; olay işinde süre olaya kadar kalan hafta; kanal çarpanları;
+## kısa işte puan hedefini küçültür.
+static func prepare(data: GameData, brief: Dictionary, setup: Dictionary, week: int) -> void:
 	if not brief.has("special"):
 		return
+	var rec: Dictionary = data.special_jobs[str(brief["special"]["type"])]
 	setup["special"] = (brief["special"] as Dictionary).duplicate()
-	if bool(data.special_jobs[str(brief["special"]["type"])].get("short_job", false)):
+	if brief["special"].has("event_week"):
+		setup["deadline_weeks"] = maxi(1, int(brief["special"]["event_week"]) - week)
+	var mults: Dictionary = rec.get("channel_mult", {})
+	for cat: String in mults:
+		setup["category_er_mult"][cat] = float(setup["category_er_mult"].get(cat, 1.0)) * float(mults[cat])
+	if bool(rec.get("short_job", false)):
 		setup["target_mult"] = target_mult(data, setup)
+
+
+## Sıradaki büyük olay: başlangıcı "lead_weeks" aralığında olan ilk olay. Dönüş: olay kaydı + "week" ya da {}.
+static func upcoming_event(sim: Simulation, rec: Dictionary) -> Dictionary:
+	var clock: SimClock = sim.state.clock
+	var span: Array = rec["lead_weeks"]
+	var best: Dictionary = {}
+	for ev: Dictionary in rec["events"]:
+		for year: int in [clock.year(), clock.year() + 1]:
+			if year < int(ev["first_year"]) or (year - int(ev["first_year"])) % int(ev["every"]) != 0:
+				continue
+			var w: int = (year - clock.start_year) * clock.weeks_per_year() + (int(ev["month"]) - 1) * clock.weeks_per_month
+			var ahead: int = w - clock.week_index
+			if ahead >= int(span[0]) and ahead <= int(span[1]) and (best.is_empty() or w < int(best["week"])):
+				best = ev.duplicate()
+				best["week"] = w
+	return best
+
+
+## Gelen kutusundaki olay işinin süresi her hafta kısalır (kartta doğru kalan hafta görünsün).
+static func _refresh_event_briefs(state: SimState) -> void:
+	for b: Dictionary in state.inbox:
+		if b.has("special") and (b["special"] as Dictionary).has("event_week"):
+			b["deadline_weeks"] = maxi(1, int(b["special"]["event_week"]) - state.clock.week_index)
 
 
 ## Rakip ajansın bu işteki puanı (1–10): itibarla artar, sektör uzmanına ek, biraz şans.
@@ -156,6 +224,12 @@ static func settle(sim: Simulation, camp: Dictionary, client: Dictionary, parts:
 			result["rival"] = rid
 			result["rival_score"] = rival_score(sim, rec, rid, str(setup["sector"]))
 			result["outcome"] = "success" if score > float(result["rival_score"]) else "fail"
+		"deadline":
+			if int(setup.get("late_weeks", 0)) > 0:
+				result["outcome"] = "fail"
+				result["late"] = true
+			elif score >= float(rec["success_score"]):
+				result["outcome"] = "success"
 	var extra: float = _apply(sim, rec, result, setup, client, delta)
 	camp["special_result"] = result
 	for i: int in range(sim.state.history.size() - 1, -1, -1):  # geçmişte de görünsün (karne, denge ölçümü)
@@ -192,7 +266,8 @@ static func _apply(sim: Simulation, rec: Dictionary, result: Dictionary, setup: 
 	return 0.0
 
 
-## Kısa süreli özel işte puan hedefi süreyle orantılı küçülür: aynı büyüklükteki sıradan işin ortalama süresine oranı.
+## Özel işte puan hedefi süreyle orantılı: aynı büyüklükteki sıradan işin ortalama süresine oranı (kısa işte küçülür,
+## uzun olay işinde büyür; yoksa uzun süre bedava puan verirdi: K-158 ölçümünde rastgele bot olay işlerinin %74ünü başarıyordu).
 ## Yoksa 2–3 haftalık kriz işi, iyi oynansa da yarı emekle yarı puan alırdı (K-156 ölçümü: bilgili botta %94 başarısız).
 static func target_mult(data: GameData, setup: Dictionary) -> float:
 	var spans: Dictionary = data.bal("briefs.deadline_weeks")
@@ -200,4 +275,4 @@ static func target_mult(data: GameData, setup: Dictionary) -> float:
 	if span.is_empty():
 		return 1.0
 	var normal: float = (float(span[0]) + float(span[1])) / 2.0
-	return clampf(float(setup["deadline_weeks"]) / normal, 0.1, 1.0)
+	return clampf(float(setup["deadline_weeks"]) / normal, 0.1, 3.0)  # uzun olay işinde hedef büyür (K-158)

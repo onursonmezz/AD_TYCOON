@@ -49,7 +49,10 @@ func _open(dialog: Control) -> Control:
 
 ## K-156: özel iş (kriz iletişimi) gelen kutusunda, sihirbazda ve raporda.
 func _special_shots(sim: Simulation, done: Dictionary) -> void:
+	var week: int = sim.state.clock.week_index
 	for type_id: String in DataDB.data.special_job_ids:
+		if DataDB.data.special_jobs[type_id].has("events"):  # büyük olay: saati Haziran 1992 (Avrupa Şampiyonası) öncesine al
+			sim.state.clock.week_index = 2 * sim.state.clock.weeks_per_year() + 5 * sim.state.clock.weeks_per_month - 10
 		var brief: Dictionary = SpecialJobs.offer(sim, type_id, sim.state.clients.values()[0])
 		if brief.is_empty():
 			continue
@@ -65,6 +68,8 @@ func _special_shots(sim: Simulation, done: Dictionary) -> void:
 			camp["setup"]["special"] = brief["special"].duplicate()
 			camp["special_result"] = {"type": type_id, "outcome": outcome, "bonus": float(brief["fee"]),
 				"score": float(camp["report"]["score"])}
+			if brief["special"].has("event_week") and outcome == "fail":
+				camp["special_result"]["late"] = true
 			if brief["special"].has("rival"):
 				camp["special_result"]["rival"] = brief["special"]["rival"]
 				camp["special_result"]["rival_score"] = float(camp["report"]["score"]) + (-0.8 if outcome == "success" else 0.9)
@@ -75,6 +80,7 @@ func _special_shots(sim: Simulation, done: Dictionary) -> void:
 		await _clear()
 		sim.state.inbox.erase(brief)
 		sim.state.special.erase("last_week")
+		sim.state.clock.week_index = week
 
 
 func _run() -> void:

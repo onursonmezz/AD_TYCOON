@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## Özel işler: büyük olay kampanyası (2026-12-03)
+- Dünya Kupası, Avrupa Şampiyonası ve Yaz Olimpiyatları'ndan 2–3 ay önce bir müşteri "olay kampanyası" isteyebiliyor. İlki 1992'de.
+- Kampanya olay başlamadan yayında olmalı. Kartta kalan süre her hafta kısalıyor, yani erken kabul etmek avantaj. Baskı gecikirse iş başarısız olur.
+- Medya bütçesi büyük; sponsorluk ve etkinlik kanalları bu işte daha etkili.
+- Zamanında ve iyi puanla bitirirsen ek ödeme ve itibar.
+- Nasıl test ederim:
+  1. Hızlı bakış: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `special_big_event_*.png`.
+  2. Oyunda: 1992 baharına kadar oynat (ya da 2000 başlangıcıyla yeni oyun açıp ilk bahara gel). Mart–Nisan civarı "Özel iş · Büyük olay kampanyası" gelebilir (her olayda %60 ihtimal).
+  3. Kartı birkaç hafta bekletirsen "Süre" kısalmalı.
+  4. Uzun baskı süreli bir basılı kanal seçersen raporda "yetişmedi, iş başarısız" satırı görmelisin.
+
 ## Özel işler: lansman yarışı (2026-12-02)
 - Yeni özel iş **lansman yarışı**: müşterin yeni ürün çıkarıyor, ama rakip marka da aynı anda piyasaya giriyor ve onun kampanyasını bir rakip ajans yapıyor.
 - Puanın rakip ajansın puanından yüksekse kazanırsın: ücret kadar ek ödeme, itibar, rakibin itibarı düşer. Kaybedersen müşteri biraz kırılır.

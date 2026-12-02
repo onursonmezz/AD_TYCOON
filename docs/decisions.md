@@ -2078,3 +2078,14 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
 - **Çerçeve genelleşti:** sonuç türü veride (`outcome`: `score` kriz, `rival` yarış); metin değişkenleri `story_args` / `rule_args`; kısa iş hedefi yalnız `short_job` türlerde. Geçmişte `special_type` da tutulur; denge aracı özel işleri türe göre yazar.
 - **Ölçüm (200 koşu × 10 yıl, yapılan işlerin başarı oranı):** bilgili bot yarışların %78'ini, rastgele bot %41'ini kazanıyor; kriz işinde %67 / %14. İflas 10 yıl: bilgili %4,5, rastgele %48,5 (önce %5,5 ve %52,5; koşu gürültüsü içinde).
 - **Testler:** `test_special_jobs.gd`'ye yarış brief'i (rakip seçili, hedef lansman) ve kazanma/kaybetme etkileri.
+
+## K-158 — Özel iş: büyük olay kampanyası (2026-12-03)
+3. adımın üçüncü parçası. Tarihten geriye plan yapmak yeni bir karar türü olsun; dönem ve takvim duygusu güçlensin.
+- **Olaylar (`data/special_jobs.json` `big_event.events`):** Dünya Kupası (1994'ten 4 yılda bir, Haziran), Avrupa Şampiyonası (1992'den 4 yılda bir, Haziran), Yaz Olimpiyatları (1992'den 4 yılda bir, Temmuz).
+- **Ne zaman gelir:** olaydan 8–14 hafta önce, her olay için bir kez %60 olasılıkla (`offer_chance`). Genel özel iş zarına ve aradaki boşluğa bağlı değil: ilk denemede genel zarla 10 yılda koşu başına 0,1 iş geliyordu. Aynı anda tek özel iş kuralı geçerli.
+- **Kural:** süre olayın başlangıcına kadar kalan hafta; gelen kutusunda her hafta kısalır, geç kabul edilirse kalan süre az olur (kabul için en geç olaydan 4 hafta önce). Baskı ya da yapım gecikirse (`late_weeks` > 0) iş başarısız: memnuniyet −10.
+- **Kolaylık:** medya bütçesi ×1,5; bu işte sponsorluk ve etkinlik kanalları ×1,3, yayın ×1,1 etkili (`channel_mult` → `category_er_mult`).
+- **Ödül:** zamanında ve puan 6,5+ ise ücretin yarısı kadar ek ödeme, memnuniyet +6, itibar +1. Zamanında ama puan düşükse ek bir şey yok.
+- **Formül (K-156'nın genişletilmesi):** özel işte puan hedefi süreyle iki yönde orantılı (0,1–3 kat). Uzun olay işi normal işin iki katı sürüyorsa iki kat emek beklenir. Önce yalnız kısaltıyordu; rastgele bot olay işlerinin %74'ünü başarıyordu. Süresi oranlanan iş rekor çıtasını etkilemez.
+- **Ölçüm (200 koşu × 10 yıl, yapılan işler):** olay işi koşu başına ~1 yapılıyor; başarı bilgili %74, rastgele %8. İflas 10 yıl: bilgili %3,0, rastgele %51,5 (önceki ölçümlerle aynı aralıkta). Kriz %69 / %14, yarış %78 / %39.
+- **Testler:** olay penceresi, sürenin olaya kadar sayılması ve geç kabulde kısalması, geç teslimde başarısızlık, olay başına bir kez gelme, iki yönlü hedef.

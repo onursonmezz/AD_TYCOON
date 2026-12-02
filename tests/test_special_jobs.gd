@@ -131,7 +131,8 @@ func test_short_job_target_scales_with_duration() -> void:
 	var span: Array = data.bal("briefs.deadline_weeks")["small"]
 	var normal: float = (float(span[0]) + float(span[1])) / 2.0
 	assert_almost_eq(SpecialJobs.target_mult(data, {"size": "small", "deadline_weeks": 2}), 2.0 / normal, 0.0001)
-	assert_almost_eq(SpecialJobs.target_mult(data, {"size": "small", "deadline_weeks": 40}), 1.0, 0.0001, "uzun iş hedefi büyütmez")
+	assert_almost_eq(SpecialJobs.target_mult(data, {"size": "small", "deadline_weeks": 11}), 11.0 / normal, 0.0001, "uzun iş hedefi büyür")
+	assert_almost_eq(SpecialJobs.target_mult(data, {"size": "small", "deadline_weeks": 400}), 3.0, 0.0001, "üst sınır")
 	var scoring: Scoring = Scoring.new(data)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var full: Dictionary = scoring.final_score(100.0, 0, 1990, "small", 0.0, rng)
@@ -169,3 +170,65 @@ func test_launch_race_win_and_loss() -> void:
 	camp["report"]["score"] = 2.0
 	assert_almost_eq(SpecialJobs.settle(sim, camp, c, {}, 0.0), float(data.special_jobs["launch_race"]["fail_satisfaction"]), 0.001)
 	assert_eq(str(camp["special_result"]["outcome"]), "fail")
+
+
+## Haziran 1994 (Dünya Kupası) başlangıç haftası.
+func _cup_week(sim: Simulation) -> int:
+	var clock: SimClock = sim.state.clock
+	return (1994 - clock.start_year) * clock.weeks_per_year() + 5 * clock.weeks_per_month
+
+
+func test_big_event_found_only_in_lead_window() -> void:
+	var sim: Simulation = _sim(1120)
+	var rec: Dictionary = data.special_jobs["big_event"]
+	sim.state.clock.week_index = _cup_week(sim) - 10
+	var ev: Dictionary = SpecialJobs.upcoming_event(sim, rec)
+	assert_eq(str(ev.get("id", "")), "world_cup")
+	sim.state.clock.week_index = _cup_week(sim) - 2
+	assert_true(SpecialJobs.upcoming_event(sim, rec).is_empty(), "olaya çok az kala gelmez")
+
+
+func test_big_event_deadline_counts_down_to_the_event() -> void:
+	var sim: Simulation = _sim(1121)
+	var cup: int = _cup_week(sim)
+	sim.state.clock.week_index = cup - 10
+	var b: Dictionary = SpecialJobs.offer(sim, "big_event", _client(sim))
+	assert_eq(int(b["deadline_weeks"]), 10)
+	assert_lte(int(b["expires_week"]), cup - int(data.special_jobs["big_event"]["min_weeks"]))
+	sim.state.clock.week_index += 2
+	var setup: Dictionary = {"size": b["size"], "deadline_weeks": b["deadline_weeks"], "category_er_mult": {}}
+	SpecialJobs.prepare(data, b, setup, sim.state.clock.week_index)
+	assert_eq(int(setup["deadline_weeks"]), 8, "geç kabul edilen işin süresi kısalır")
+	assert_almost_eq(float(setup["category_er_mult"]["sponsorship"]), 1.3, 0.0001)
+
+
+func test_big_event_late_fails_on_time_succeeds() -> void:
+	var sim: Simulation = _sim(1122)
+	sim.state.clock.week_index = _cup_week(sim) - 10
+	var b: Dictionary = SpecialJobs.offer(sim, "big_event", _client(sim))
+	var c: Dictionary = _client(sim)
+	var camp: Dictionary = {"id": "cp_e", "report": {"score": 8.0},
+		"setup": {"special": b["special"].duplicate(), "fee": 5000.0, "client_id": c["id"], "sector": c["sector"], "late_weeks": 1}}
+	SpecialJobs.settle(sim, camp, c, {}, 0.0)
+	assert_eq(str(camp["special_result"]["outcome"]), "fail")
+	assert_true(bool(camp["special_result"]["late"]))
+	camp["setup"]["late_weeks"] = 0
+	SpecialJobs.settle(sim, camp, c, {}, 0.0)
+	assert_eq(str(camp["special_result"]["outcome"]), "success")
+
+
+func test_big_event_comes_once_per_event_on_its_own_calendar() -> void:
+	var rec: Dictionary = data.special_jobs["big_event"]
+	var saved: float = float(rec["offer_chance"])
+	rec["offer_chance"] = 1.0
+	var sim: Simulation = _sim(1123)
+	sim.state.clock.week_index = _cup_week(sim) - 12
+	sim.state.special["last_week"] = sim.state.clock.week_index  # genel aralık dolmamış olsa da gelir
+	SpecialJobs.weekly(sim)
+	assert_true(SpecialJobs.has_open(sim.state))
+	assert_eq(str(sim.state.inbox[-1]["special"]["type"]), "big_event")
+	sim.state.inbox.clear()
+	sim.state.clock.week_index += 1
+	SpecialJobs.weekly(sim)
+	assert_false(SpecialJobs.has_open(sim.state), "aynı olay için ikinci kez gelmez")
+	rec["offer_chance"] = saved

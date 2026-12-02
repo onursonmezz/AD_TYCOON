@@ -22,6 +22,8 @@ static func _args(brief: Dictionary, names: Array, client_name: String) -> Array
 				out.append(client_name)
 			"rival":
 				out.append(rival_name(str(brief["special"].get("rival", ""))))
+			"event":
+				out.append(TranslationServer.translate(str(brief["special"].get("event_key", ""))))
 			_:
 				out.append(UiUtil.score_text(float(rec[str(n)])))
 	return out
@@ -76,6 +78,9 @@ static func result_line(camp: Dictionary) -> Array:
 		if str(r["outcome"]) == "success":
 			args.append(UiUtil.money(float(r["bonus"])))
 		return [TranslationServer.translate(key) % args, UiUtil.SAGE_DARK if str(r["outcome"]) == "success" else UiUtil.TERRACOTTA]
+	if bool(r.get("late", false)):  # büyük olay: yetişmedi
+		return [TranslationServer.translate("UI_SPECIAL_EVENT_LATE") % [name, TranslationServer.translate(str(camp["setup"]["special"].get("event_key", "")))],
+			UiUtil.TERRACOTTA]
 	match str(r["outcome"]):
 		"success":
 			return [TranslationServer.translate("UI_SPECIAL_RESULT_SUCCESS") % [name, UiUtil.money(float(r["bonus"]))], UiUtil.SAGE_DARK]
