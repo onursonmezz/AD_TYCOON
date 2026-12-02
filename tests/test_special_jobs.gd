@@ -137,3 +137,35 @@ func test_short_job_target_scales_with_duration() -> void:
 	var full: Dictionary = scoring.final_score(100.0, 0, 1990, "small", 0.0, rng)
 	var half: Dictionary = scoring.final_score(100.0, 0, 1990, "small", 0.0, rng, 0.5)
 	assert_almost_eq(float(half["target"]), float(full["target"]) * 0.5, 0.0001)
+
+
+func _race(sim: Simulation, rival_rep: float) -> Dictionary:
+	var b: Dictionary = SpecialJobs.offer(sim, "launch_race", _client(sim))
+	sim.state.rivals[str(b["special"]["rival"])]["reputation"] = rival_rep
+	return b
+
+
+func test_launch_race_brief_names_a_rival() -> void:
+	var sim: Simulation = _sim(1110)
+	var b: Dictionary = _race(sim, 30.0)
+	assert_eq(str(b["objective"]), "launch")
+	assert_true(sim.rivals.alive_ids(sim.state).has(str(b["special"]["rival"])))
+	assert_false(SpecialBand.story_text(b, "X").is_empty())
+
+
+func test_launch_race_win_and_loss() -> void:
+	var sim: Simulation = _sim(1111)
+	var b: Dictionary = _race(sim, 0.0)  # rakip en çok 6,0 alabilir
+	var c: Dictionary = _client(sim)
+	var rid: String = str(b["special"]["rival"])
+	var rep: float = sim.state.reputation
+	var camp: Dictionary = {"id": "cp_r", "report": {"score": 8.0},
+		"setup": {"special": b["special"].duplicate(), "fee": 5000.0, "client_id": c["id"], "sector": c["sector"]}}
+	var extra: float = SpecialJobs.settle(sim, camp, c, {}, 0.0)
+	assert_eq(str(camp["special_result"]["outcome"]), "success")
+	assert_almost_eq(extra, float(data.special_jobs["launch_race"]["success_satisfaction"]), 0.001)
+	assert_gt(sim.state.reputation, rep, "kazanınca itibar")
+	assert_lt(float(sim.state.rivals[rid]["reputation"]), 0.001, "rakibin itibarı düşer (sıfırın altına inmez)")
+	camp["report"]["score"] = 2.0
+	assert_almost_eq(SpecialJobs.settle(sim, camp, c, {}, 0.0), float(data.special_jobs["launch_race"]["fail_satisfaction"]), 0.001)
+	assert_eq(str(camp["special_result"]["outcome"]), "fail")

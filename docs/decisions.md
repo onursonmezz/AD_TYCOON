@@ -2069,3 +2069,12 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
 
   İyi oynayana ödül, rastgele oynayana risk. Bot çoğu zaman meşgul olduğu için gelenlerin ancak dörtte birini alıyor.
 - **Testler:** `tests/test_special_jobs.gd` (tek özel iş, aralık, yasak kanal, başarı ücreti ve güven, başarısızlıkta müşteri gider, orta puan, skandal bağlantısı, kayıt, kısa iş hedefi). `test_media` artık özel iş gelmeyen veriyle çalışır (ilk brief'i kullanıyor). `dialog_shots` özel iş karelerini çeker (`special_*`).
+
+## K-157 — Özel iş: lansman yarışı (2026-12-02)
+3. adımın ikinci parçası. Rakip ajanslar şimdiye dek yalnız ihalede ve ödüllerde görünüyordu; bu iş onları kampanya döngüsüne sokar.
+- **İş:** portföydeki bir müşteri yeni ürün çıkarıyor, rakip marka da aynı anda. Rakip markanın kampanyasını bir rakip ajans yapıyor: müşterinin sektöründe uzman bir açık rakip, yoksa güce göre seçilen biri. Hedef sabit (Lansman), süre normal.
+- **Kural:** rakibin puanı = 4,5 + itibar × 0,05 (+0,5 sektör uzmanıysa) ± 1 şans; 1–10 arası. Puanın rakibinkinden yüksekse kazanırsın. Değerler `data/special_jobs.json` `rival_score`.
+- **Kazanırsan:** ücret kadar ek ödeme, itibar +2, rakibin itibarı −3, memnuniyet +8. **Kaybedersen:** memnuniyet −6 (ücretin yine ödenir).
+- **Çerçeve genelleşti:** sonuç türü veride (`outcome`: `score` kriz, `rival` yarış); metin değişkenleri `story_args` / `rule_args`; kısa iş hedefi yalnız `short_job` türlerde. Geçmişte `special_type` da tutulur; denge aracı özel işleri türe göre yazar.
+- **Ölçüm (200 koşu × 10 yıl, yapılan işlerin başarı oranı):** bilgili bot yarışların %78'ini, rastgele bot %41'ini kazanıyor; kriz işinde %67 / %14. İflas 10 yıl: bilgili %4,5, rastgele %48,5 (önce %5,5 ve %52,5; koşu gürültüsü içinde).
+- **Testler:** `test_special_jobs.gd`'ye yarış brief'i (rakip seçili, hedef lansman) ve kazanma/kaybetme etkileri.

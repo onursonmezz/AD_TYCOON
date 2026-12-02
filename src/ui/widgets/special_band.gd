@@ -12,15 +12,35 @@ static func title(brief: Dictionary) -> String:
 	return TranslationServer.translate(str(rec["name_key"]))
 
 
-## Kural metni; puan sınırları veriden yazılır.
+## Metin değişkenleri veriden ("story_args" / "rule_args"): client, rival, puan sınırları.
+static func _args(brief: Dictionary, names: Array, client_name: String) -> Array:
+	var rec: Dictionary = DataDB.data.special_jobs[str(brief["special"]["type"])]
+	var out: Array = []
+	for n: Variant in names:
+		match str(n):
+			"client":
+				out.append(client_name)
+			"rival":
+				out.append(rival_name(str(brief["special"].get("rival", ""))))
+			_:
+				out.append(UiUtil.score_text(float(rec[str(n)])))
+	return out
+
+
+static func rival_name(rival_id: String) -> String:
+	var rec: Dictionary = DataDB.data.rivals.get(rival_id, {})
+	return TranslationServer.translate(str(rec.get("name_key", "UI_EVENT_A_RIVAL")))
+
+
+## Kural metni; puan sınırları ve rakip adı veriden yazılır.
 static func rule_text(brief: Dictionary) -> String:
 	var rec: Dictionary = DataDB.data.special_jobs[str(brief["special"]["type"])]
-	return TranslationServer.translate(str(rec["rule_key"])) % [UiUtil.score_text(float(rec["success_score"])),
-		UiUtil.score_text(float(rec["fail_score"]))]
+	return TranslationServer.translate(str(rec["rule_key"])) % _args(brief, rec.get("rule_args", []), "")
 
 
 static func story_text(brief: Dictionary, client_name: String) -> String:
-	return TranslationServer.translate(str(brief["special"]["story"])) % client_name
+	var rec: Dictionary = DataDB.data.special_jobs[str(brief["special"]["type"])]
+	return TranslationServer.translate(str(brief["special"]["story"])) % _args(brief, rec.get("story_args", ["client"]), client_name)
 
 
 ## width: metnin sarılacağı en küçük genişlik.
@@ -50,6 +70,12 @@ static func result_line(camp: Dictionary) -> Array:
 		return []
 	var rec: Dictionary = DataDB.data.special_jobs[str(r["type"])]
 	var name: String = TranslationServer.translate(str(rec["name_key"]))
+	if r.has("rival"):  # lansman yarışı: iki puan yan yana
+		var key: String = "UI_SPECIAL_RACE_WON" if str(r["outcome"]) == "success" else "UI_SPECIAL_RACE_LOST"
+		var args: Array = [rival_name(str(r["rival"])), UiUtil.score_text(float(r["rival_score"])), UiUtil.score_text(float(r["score"]))]
+		if str(r["outcome"]) == "success":
+			args.append(UiUtil.money(float(r["bonus"])))
+		return [TranslationServer.translate(key) % args, UiUtil.SAGE_DARK if str(r["outcome"]) == "success" else UiUtil.TERRACOTTA]
 	match str(r["outcome"]):
 		"success":
 			return [TranslationServer.translate("UI_SPECIAL_RESULT_SUCCESS") % [name, UiUtil.money(float(r["bonus"]))], UiUtil.SAGE_DARK]

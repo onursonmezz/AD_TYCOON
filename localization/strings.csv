@@ -2236,3 +2236,10 @@ UI_SPECIAL_RESULT_NEUTRAL,"%s: kriz atlatıldı, ama ek ücret için puan %s olm
 UI_SPECIAL_RESULT_FAIL,%s başarısız: müşteri ajansı bırakıyor.,%s failed: the client is leaving the agency.
 SAT_SPECIAL,Özel iş sonucu,Special job result
 EFF_CLIENT_CRISIS_JOB,Müşteri acil kriz işi gönderdi,The client sent an urgent crisis job
+SPECIAL_LAUNCH_RACE,Lansman yarışı,Launch race
+SPECIAL_LAUNCH_RACE_RULE,"Rakip markanın lansmanını %s yapıyor. Puanın onunkinden yüksekse ek ücret, itibar ve rakibe darbe; düşükse müşteri kırılır.","%s is running the rival brand's launch. Beat their score for an extra fee, reputation and a blow to the rival; fall short and the client is let down."
+SPECIAL_LAUNCH_RACE_STORY_SAME_WEEK,"%s yeni ürününü çıkarıyor, ama rakip marka da aynı hafta piyasaya giriyor. Karşı tarafta %s var.","%s is launching a new product, but a rival brand hits the shelves the same week. %s is on the other side."
+SPECIAL_LAUNCH_RACE_STORY_COPYCAT,"Rakip marka %s ürününün kopyasını hazırlamış ve %s ile çalışıyor. İlk akılda kalan kazanır.","A rival brand has copied the %s product and hired %s. Whoever sticks in minds first wins."
+SPECIAL_LAUNCH_RACE_STORY_SHELF,"Marketlerde tek raf kaldı: ya %s ya rakibi. Rakibin kampanyasını %s yapıyor.","There's one shelf left in the stores: %s or its rival. %s is running the rival's campaign."
+UI_SPECIAL_RACE_WON,"Lansman yarışını kazandın: %s %s puan aldı, sen %s. Ek ücret %s.","You won the launch race: %s scored %s, you scored %s. Extra fee %s."
+UI_SPECIAL_RACE_LOST,"Lansman yarışını kaybettin: %s %s puan aldı, sen %s.","You lost the launch race: %s scored %s, you scored %s."

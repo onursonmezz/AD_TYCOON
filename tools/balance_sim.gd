@@ -90,7 +90,7 @@ func _run_many(data: GameData, kind: String, runs: int, years: int, seed_base: i
 	var loans_taken: int = 0
 	var holding_owned: int = 0  # K-155: koşu sonunda sahip olunan yan şirket
 	var holding_first: Array = []  # ilk yan şirketin alındığı oyun yılı
-	var special: Dictionary = {"offered": 0, "success": 0, "neutral": 0, "fail": 0}  # K-156 özel işler
+	var special: Dictionary = {"offered": 0}  # K-156 özel işler: tür → { success, neutral, fail }
 	for y: int in years:
 		scores_by_year.append([])
 		cash_by_year.append([])
@@ -130,7 +130,8 @@ func _run_many(data: GameData, kind: String, runs: int, years: int, seed_base: i
 		special["offered"] = int(special["offered"]) + int(sim.state.special.get("offered", 0))
 		for h: Dictionary in sim.state.history:
 			if h.has("special"):
-				special[str(h["special"])] = int(special[str(h["special"])]) + 1
+				var per: Dictionary = special.get_or_add(str(h.get("special_type", "?")), {"success": 0, "neutral": 0, "fail": 0})
+				per[str(h["special"])] = int(per[str(h["special"])]) + 1
 		holding_owned += sim.state.holding.size()
 		var first_week: int = -1
 		for h: Dictionary in sim.state.holding.values():
@@ -202,9 +203,14 @@ func _print_report(results: Dictionary, runs: int, years: int) -> void:
 	print("Özel işler (koşu başına gelen; yapılanların sonucu başarı / orta / başarısız):")
 	for kind: String in results:
 		var sp: Dictionary = results[kind]["special"]
-		var done: float = maxf(1.0, float(int(sp["success"]) + int(sp["neutral"]) + int(sp["fail"])))
-		print("  %-9s %.1f geldi · %.1f yapıldı · %%%d / %%%d / %%%d" % [_label(kind), float(sp["offered"]) / runs, done / runs,
-			int(100.0 * int(sp["success"]) / done), int(100.0 * int(sp["neutral"]) / done), int(100.0 * int(sp["fail"]) / done)])
+		print("  %-9s %.1f geldi" % [_label(kind), float(sp["offered"]) / runs])
+		for t: String in sp:
+			if t == "offered":
+				continue
+			var per: Dictionary = sp[t]
+			var done: float = maxf(1.0, float(int(per["success"]) + int(per["neutral"]) + int(per["fail"])))
+			print("    %-12s %.1f yapıldı · %%%d / %%%d / %%%d" % [t, done / runs, int(100.0 * int(per["success"]) / done),
+				int(100.0 * int(per["neutral"]) / done), int(100.0 * int(per["fail"]) / done)])
 	print("Pitch (koşu başına, kazanma oranı):")
 	for kind: String in results:
 		print("  %-9s %.1f pitch · %%%d kazanma" % [_label(kind), float(results[kind]["pitches_per_run"]),

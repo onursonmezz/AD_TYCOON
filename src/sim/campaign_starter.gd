@@ -35,9 +35,7 @@ static func start(sim: Simulation, brief_id: String, choices: Dictionary) -> Dic
 		setup["commission_rate"] = sim.data.balf("media_commission.default") + float(hfx["commission_bonus"])
 	for cat: String in hfx["category_er_mult"]:
 		setup["category_er_mult"][cat] = float(setup["category_er_mult"].get(cat, 1.0)) * float(hfx["category_er_mult"][cat])
-	if brief.has("special"):  # K-156 özel iş: kural ve sonuç için kurulumda taşınır
-		setup["special"] = (brief["special"] as Dictionary).duplicate()
-		setup["target_mult"] = SpecialJobs.target_mult(sim.data, setup)
+	SpecialJobs.prepare(sim.data, brief, setup)  # K-156 özel iş: kural ve sonuç için kurulumda taşınır
 	var team: Array = choices.get("team", [])
 	if team.is_empty():
 		team = [state.founder()["id"]] if not state.busy_staff().has(str(state.founder()["id"])) else []

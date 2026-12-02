@@ -1,7 +1,8 @@
 class_name SpecialJobs
 extends RefCounted
 ## Özel işler (K-156..): arada bir gelen, tek bir ek kuralı olan brief'ler. Türler data/special_jobs.json'da.
-## Brief'te ve kampanya kurulumunda "special": { "type", "story" } olarak taşınır; sonuç camp["special_result"].
+## Brief'te ve kampanya kurulumunda "special": { "type", "story", ["rival"] } olarak taşınır; sonuç camp["special_result"].
+## Sonucu belirleyen "outcome": "score" (puan eşikleri, kriz), "rival" (rakip ajansın puanıyla yarış, lansman yarışı).
 
 
 ## Hafta sonu: aralık dolduysa ve sırada özel iş yoksa, şansa bağlı olarak bir özel iş gelir.
@@ -18,26 +19,13 @@ static func weekly(sim: Simulation) -> void:
 	var weights: Array = []
 	for id: String in data.special_job_ids:
 		var rec: Dictionary = data.special_jobs[id]
-		if state.clock.year() >= int(rec["available_from"]) and _possible(sim, id):
+		if state.clock.year() >= int(rec["available_from"]) and not _pick_client(sim, id).is_empty():
 			types.append(id)
 			weights.append(float(rec["weight"]))
 	if types.is_empty():
 		return
 	var type_id: String = types[state.rng.pick_weighted_index("special", weights)]
 	offer(sim, type_id, _pick_client(sim, type_id))
-
-
-static func _possible(sim: Simulation, type_id: String) -> bool:
-	for c: Dictionary in sim.state.clients.values():
-		if _client_ok(sim, type_id, c):
-			return true
-	return false
-
-
-static func _client_ok(sim: Simulation, type_id: String, c: Dictionary) -> bool:
-	if type_id == "crisis":
-		return not sim.clients.is_leaving(c) and not _in_inbox(sim.state, str(c["id"]))
-	return false
 
 
 ## Gelen kutusunda ya da üretimde/yayında özel iş var mı (aynı anda bir tane).
@@ -51,11 +39,13 @@ static func has_open(state: SimState) -> bool:
 	return false
 
 
-## Türün müşterisi. Kriz: portföydeki, ayrılmak üzere olmayan, beklemede brief'i olmayan bir müşteri.
+## Türün müşterisi: portföyde, ayrılmak üzere olmayan, beklemede brief'i olmayan (tür "sectors" verdiyse o sektörlerden).
 static func _pick_client(sim: Simulation, type_id: String) -> Dictionary:
+	var sectors: Array = sim.data.special_jobs[type_id].get("sectors", [])
 	var pool: Array = []
 	for c: Dictionary in sim.state.clients.values():
-		if _client_ok(sim, type_id, c):
+		if not sim.clients.is_leaving(c) and not _in_inbox(sim.state, str(c["id"])) \
+				and (sectors.is_empty() or sectors.has(c["sector"])):
 			pool.append(c)
 	if pool.is_empty():
 		return {}
@@ -77,16 +67,35 @@ static func offer(sim: Simulation, type_id: String, client: Dictionary) -> Dicti
 	if client.is_empty() or has_open(state):
 		return {}
 	var brief: Dictionary = sim.briefs.make_brief(state, client, {})
-	var story: String = state.rng.pick("special", rec["stories"])
-	brief["special"] = {"type": type_id, "story": story}
-	brief["objective"] = str(rec["objective"])
-	var span: Array = rec["deadline_weeks"]
-	brief["deadline_weeks"] = state.rng.range_i("special", int(span[0]), int(span[1]))
+	brief["special"] = {"type": type_id, "story": state.rng.pick("special", rec["stories"])}
+	if str(rec["outcome"]) == "rival":
+		var rival: String = _pick_rival(sim, str(client["sector"]))
+		if rival.is_empty():
+			return {}
+		brief["special"]["rival"] = rival
+	if rec.has("objective"):
+		brief["objective"] = str(rec["objective"])
+	if rec.has("deadline_weeks"):
+		var span: Array = rec["deadline_weeks"]
+		brief["deadline_weeks"] = state.rng.range_i("special", int(span[0]), int(span[1]))
+	brief["fee"] = roundf(float(brief["fee"]) * float(rec.get("fee_mult", 1.0)))
 	brief["expires_week"] = state.clock.week_index + int(rec["expiry_weeks"])
 	state.inbox.append(brief)
 	state.special["last_week"] = state.clock.week_index
 	state.special["offered"] = int(state.special.get("offered", 0)) + 1
 	return brief
+
+
+## Yarışılacak rakip ajans: müşterinin sektöründe uzman olan açık rakiplerden biri, yoksa güce göre.
+static func _pick_rival(sim: Simulation, sector: String) -> String:
+	var experts: Array = []
+	for id: String in sim.rivals.alive_ids(sim.state):
+		if (sim.data.rivals[id]["sectors"] as Array).has(sector):
+			experts.append(id)
+	if not experts.is_empty():
+		experts.sort()
+		return sim.state.rng.pick("special", experts)
+	return sim.rivals.pick_by_power(sim.state)
 
 
 ## Kanal bu özel işte kullanılabilir mi (kriz: yavaş kanallar yasak). special: brief ya da kurulumdaki sözlük.
@@ -107,8 +116,27 @@ static func validate_mix(data: GameData, setup: Dictionary) -> String:
 	return ""
 
 
+## Kurulum (CampaignStarter): özel işi taşır; kısa işte puan hedefini küçültür.
+static func prepare(data: GameData, brief: Dictionary, setup: Dictionary) -> void:
+	if not brief.has("special"):
+		return
+	setup["special"] = (brief["special"] as Dictionary).duplicate()
+	if bool(data.special_jobs[str(brief["special"]["type"])].get("short_job", false)):
+		setup["target_mult"] = target_mult(data, setup)
+
+
+## Rakip ajansın bu işteki puanı (1–10): itibarla artar, sektör uzmanına ek, biraz şans.
+static func rival_score(sim: Simulation, rec: Dictionary, rival_id: String, sector: String) -> float:
+	var cfg: Dictionary = rec["rival_score"]
+	var rep: float = float(sim.state.rivals.get(rival_id, {}).get("reputation", 0.0))
+	var v: float = float(cfg["base"]) + rep * float(cfg["per_reputation"])
+	if (sim.data.rivals[rival_id]["sectors"] as Array).has(sector):
+		v += float(cfg["specialist_bonus"])
+	v += sim.state.rng.range_f("special", -float(cfg["noise"]), float(cfg["noise"]))
+	return snappedf(clampf(v, sim.data.balf("scoring.min_score"), sim.data.balf("scoring.max_score")), 0.1)
+
+
 ## Yayın bitti (Simulation._finish): sonucu yazar, memnuniyete eklenecek farkı döndürür (parts["special"]).
-## Başarı: ek ücret faturası + güven. Başarısızlık (kriz): memnuniyet sıfırlanır, müşteri ajansı bırakır.
 static func settle(sim: Simulation, camp: Dictionary, client: Dictionary, parts: Dictionary, delta: float) -> float:
 	var setup: Dictionary = camp["setup"]
 	var special: Dictionary = setup.get("special", {})
@@ -116,27 +144,52 @@ static func settle(sim: Simulation, camp: Dictionary, client: Dictionary, parts:
 		return 0.0
 	var rec: Dictionary = sim.data.special_jobs[str(special["type"])]
 	var score: float = float(camp["report"]["score"])
-	var result: Dictionary = {"type": special["type"], "outcome": "neutral", "bonus": 0.0}
-	var extra: float = 0.0
-	if score >= float(rec["success_score"]):
-		result["outcome"] = "success"
-		var bonus: float = roundf(float(setup["fee"]) * float(rec.get("success_fee_mult", 0.0)))
-		if bonus > 0.0:
-			sim.economy.invoice(sim.state, client, bonus, bonus)
-		result["bonus"] = bonus
-		extra = float(rec.get("success_satisfaction", 0.0))
-		client["trust"] = clampf(float(client.get("trust", 0.0)) + float(rec.get("success_trust", 0.0)), 0.0, 100.0)
-	elif score < float(rec["fail_score"]):
-		result["outcome"] = "fail"
-		if bool(rec.get("fail_client_leaves", false)):
-			extra = -(float(client["satisfaction"]) + delta)  # sonuç tam sıfır: müşteri iş bitince gider
+	var result: Dictionary = {"type": special["type"], "outcome": "neutral", "bonus": 0.0, "score": score}
+	match str(rec["outcome"]):
+		"score":
+			if score >= float(rec["success_score"]):
+				result["outcome"] = "success"
+			elif score < float(rec["fail_score"]):
+				result["outcome"] = "fail"
+		"rival":
+			var rid: String = str(special["rival"])
+			result["rival"] = rid
+			result["rival_score"] = rival_score(sim, rec, rid, str(setup["sector"]))
+			result["outcome"] = "success" if score > float(result["rival_score"]) else "fail"
+	var extra: float = _apply(sim, rec, result, setup, client, delta)
 	camp["special_result"] = result
 	for i: int in range(sim.state.history.size() - 1, -1, -1):  # geçmişte de görünsün (karne, denge ölçümü)
 		if sim.state.history[i]["campaign"] == camp["id"]:
 			sim.state.history[i]["special"] = result["outcome"]
+			sim.state.history[i]["special_type"] = result["type"]
 			break
 	parts["special"] = extra
 	return extra
+
+
+## Sonucun etkileri (veriden): başarıda ek ücret, memnuniyet, güven, itibar, rakibin itibarı;
+## başarısızlıkta memnuniyet ya da müşterinin gitmesi. Dönüş: memnuniyete eklenecek fark.
+static func _apply(sim: Simulation, rec: Dictionary, result: Dictionary, setup: Dictionary, client: Dictionary,
+		delta: float) -> float:
+	var state: SimState = sim.state
+	match str(result["outcome"]):
+		"success":
+			var bonus: float = roundf(float(setup["fee"]) * float(rec.get("success_fee_mult", 0.0)))
+			if bonus > 0.0:
+				sim.economy.invoice(state, client, bonus, bonus)
+			result["bonus"] = bonus
+			client["trust"] = clampf(float(client.get("trust", 0.0)) + float(rec.get("success_trust", 0.0)), 0.0, 100.0)
+			state.reputation = clampf(state.reputation + float(rec.get("success_reputation", 0.0)),
+				sim.data.balf("reputation.min"), sim.data.balf("reputation.max"))
+			if result.has("rival") and state.rivals.has(result["rival"]):
+				var r: Dictionary = state.rivals[result["rival"]]
+				r["reputation"] = clampf(float(r["reputation"]) + float(rec.get("success_rival_reputation", 0.0)), 0.0, 100.0)
+			return float(rec.get("success_satisfaction", 0.0))
+		"fail":
+			if bool(rec.get("fail_client_leaves", false)):
+				return -(float(client["satisfaction"]) + delta)  # sonuç tam sıfır: müşteri iş bitince gider
+			return float(rec.get("fail_satisfaction", 0.0))
+	return 0.0
 
 
 ## Kısa süreli özel işte puan hedefi süreyle orantılı küçülür: aynı büyüklükteki sıradan işin ortalama süresine oranı.

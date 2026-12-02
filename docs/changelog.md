@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## Özel işler: lansman yarışı (2026-12-02)
+- Yeni özel iş **lansman yarışı**: müşterin yeni ürün çıkarıyor, ama rakip marka da aynı anda piyasaya giriyor ve onun kampanyasını bir rakip ajans yapıyor.
+- Puanın rakip ajansın puanından yüksekse kazanırsın: ücret kadar ek ödeme, itibar, rakibin itibarı düşer. Kaybedersen müşteri biraz kırılır.
+- Rakip ajans güçlüyse ve müşterinin sektöründe uzmansa yenmek daha zor.
+- Raporda iki puan yan yana yazıyor ("Kıvılcım Kreatif 6,2 puan aldı, sen 7,4").
+- Nasıl test ederim:
+  1. Hızlı bakış: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `special_launch_race_*.png`.
+  2. Oyunda: birkaç yıl oynat; "Özel iş · Lansman yarışı" etiketli brief gelmeli. Şeritte rakip ajansın adı yazmalı.
+  3. Kabul edip bitir: raporun "Gelir ve kazanımlar" sekmesinde kazandın/kaybettin satırı ve iki puan olmalı. Kazandıysan Sektör → Rakipler'de o ajansın itibarı biraz düşmüş olmalı.
+
 ## Özel işler: kriz iletişimi (2026-12-02)
 - Yılda bir kadar "Özel iş" geliyor: gelen kutusunda en üstte, kiremit renkli bir şeritle. Şeritte ne olduğu ve tek ek kuralı yazıyor. Reddetmenin cezası yok.
 - İlk özel iş **kriz iletişimi**: müşterinin başı dertte (ürün geri çağırma, yalan haber, boykot, fabrika kazası).
@@ -8,7 +18,7 @@
 - "Müşteri skandalı" olayında "Müşterinin yanında dur" dersen de kriz işi geliyor.
 - Raporun altında özel işin sonucu (✓ / ✗), "Gelir ve kazanımlar" sekmesinde ayrıntısı.
 - Nasıl test ederim:
-  1. Hızlı bakış: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `special_inbox.png`, `special_wizard.png`, `special_report_success.png`, `special_report_fail.png`.
+  1. Hızlı bakış: `godot --path . res://tools/dialog_shots.tscn --resolution 1672x941 -- --out=<klasör>` → `special_crisis_inbox.png`, `special_crisis_wizard.png`, `special_crisis_report_success.png`, `special_crisis_report_fail.png`.
   2. Oyunda: ilk yıldan sonra birkaç yıl oynat. Gelen kutusunda "Özel iş" etiketli bir brief çıkmalı (ya da bir müşteri skandalında "yanında dur" de).
   3. Kabul et: sihirbazda aynı kiremit şerit görünmeli, kanal listesinde TV ve billboard olmamalı.
   4. İyi bir puan al: rapor altında "Kriz iletişimi ✓", gelir sekmesinde ek ücret satırı. Kötü puan alırsan müşteri listesinden çıkmalı.
