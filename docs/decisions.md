@@ -2089,3 +2089,26 @@ Orgo'yla konuşulan 2. adımın B parçası (GDD 18 "Final raporu"). Oyunun bir 
 - **Formül (K-156'nın genişletilmesi):** özel işte puan hedefi süreyle iki yönde orantılı (0,1–3 kat). Uzun olay işi normal işin iki katı sürüyorsa iki kat emek beklenir. Önce yalnız kısaltıyordu; rastgele bot olay işlerinin %74'ünü başarıyordu. Süresi oranlanan iş rekor çıtasını etkilemez.
 - **Ölçüm (200 koşu × 10 yıl, yapılan işler):** olay işi koşu başına ~1 yapılıyor; başarı bilgili %74, rastgele %8. İflas 10 yıl: bilgili %3,0, rastgele %51,5 (önceki ölçümlerle aynı aralıkta). Kriz %69 / %14, yarış %78 / %39.
 - **Testler:** olay penceresi, sürenin olaya kadar sayılması ve geç kabulde kısalması, geç teslimde başarısızlık, olay başına bir kez gelme, iki yönlü hedef.
+
+## K-159 — Köşeli duvarlar, ayrı dış cephe ve kapı kasaları (2026-12-03)
+Orgo oynarken fark etti: "dış duvarlar iç duvarların rengini almamalı. köşeli olmalı duvarlar. Kapı çerçeveleri de
+olmalı. kapı olduğu belli olmuyor". K-077'deki yuvarlak köşe ve yuvarlak uçlu pervaz kararı bununla değişti; K-148'in
+iki sınırı ("dış yüzde iç duvar kâğıdı", "kapı üstünde lento yok") kapandı.
+- **Kod:** duvar ve kapı kurma `src/world/wall_builder.gd` (`WallBuilder`); `OfficeWorld` yalnız çağırıyor.
+  `WorldLook.wall_segments` kaldırıldı.
+- **Dış cephe:** dış duvar iki yarım kalınlıkta katman. İçe bakan katman odanın rengini/duvar kâğıdını alır, dışa
+  bakan katman `look.json walls.facade_color` (sıcak kum sıvası). İstenirse `walls.facade` ile doku takılabilir
+  (wallpapers gibi `texture`/`tile`/`tint`); şimdilik yok. Kullanılmayan `outer_color` kaldırıldı.
+- **Köşeler:** köşe yayları ve pervazın silindir uçları kalktı (`corner_radius` silindi). Bina köşesinde kuzey/güney
+  duvarının cephe katmanı yarım kalınlık uzar; köşe boşluksuz ve üst üste binmeden dik kapanır. Pervaz duvardan her
+  yana ve uçlarda aynı kadar ((pervaz − duvar)/2) taşar; uçlar kare.
+- **Kapı kasası (`look.json door_frame`):** aynı çizgideki iki duvar parçası arasında 0,6–2,2 m boşluk kapı sayılır:
+  giriş, hazır oda kapıları ve oyuncunun açtığı kapılar (K-116) kendiliğinden kasalanır. Boşluğun içinden başka bir
+  duvar geçiyorsa kapı değildir. Daha geniş açıklık (ör. iki kapı yan yana birleşip 2,9 m olunca) kasasız kalır.
+  - Orgo'nun seçimi: **tam boy kasa** (2,1 m). Yarım boy bölme duvarlarda kasa duvarın üstüne taşar; kapı uzaktan seçilir.
+  - Koyu ahşap (#6B4A30 civarı), 12 cm dikme, 14 cm başlık, duvardan her yana 4 cm taşar. Dikmeler duvarın ucuna oturur,
+    boşluğa yalnız 2 cm girer (duvar ucuyla aynı düzlemde titremesin); yürüme ve çarpışma hesabı değişmedi.
+  - Dış duvardaki kapının (giriş) üstü duvar boyuna kadar lentoyla kapanır: içi odanın, dışı cephenin renginde.
+  - Kuşbakışında kesilen dış duvardaki kasanın dikmeleri kesik boya iner, başlık ve lento gizlenir.
+- **Testler:** `tests/test_wall_builder.gd` (yay parçası yok ve dört köşe kapanıyor; her ofiste girişin ve kapalı
+  odaların kasası var; oyuncu kapısı kasalanıyor; dış duvarın cephesi cephe renginde ve 3D'de kasalar kuruluyor).

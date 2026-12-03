@@ -1,5 +1,20 @@
 # Değişiklik günlüğü
 
+## Duvarlar: ayrı dış cephe, keskin köşeler, kapı kasaları (2026-12-03)
+- Binanın dışı artık içerideki duvar kâğıdını göstermiyor; dış cephe kendi sıva renginde. Odanın rengi yalnız içeride.
+- Duvar köşeleri yuvarlak değil, dik ve keskin. Duvar üstündeki ahşap pervazın uçları da kare.
+- Her kapı boşluğunda koyu ahşap kasa var (iki yan dikme + üst başlık). Giriş kapısı, hazır odaların kapıları ve
+  inşa modunda kendi açtığın kapılar kasalı. Yarım boy bölme duvarlarda kasa duvardan yüksek, kapı uzaktan belli.
+- Giriş kapısının üstü artık duvarla kapalı (gezintide tavan kenarı görünmüyor).
+- Nasıl test ederim:
+  1. Oyunu aç, ofise kuşbakışı bak: oda kapılarında kahverengi kasalar olmalı; bina köşeleri dik olmalı.
+  2. Kamerayı döndür: kesik dış duvarın dış yüzü kum renginde olmalı, yapraklı/noktalı kâğıt değil.
+     Kesik duvardaki giriş kasası da diz hizasına inmeli.
+  3. İnşa modunda Duvarlar → Kapı ile bir iç duvara kapı aç: yeni kapının kasası hemen gelmeli.
+     Kapıyı kapatınca kasa kaybolmalı.
+  4. Gezinti modunda dışarı, sokağa yürü: cephe düz kum rengi, girişte kasa ve üstünde duvar olmalı.
+  5. Hızlı bakış: `godot --path . res://tools/screenshot.tscn -- --tag=duvar` ve `... --tag=duvar --tour`.
+
 ## Özel işler: büyük olay kampanyası (2026-12-03)
 - Dünya Kupası, Avrupa Şampiyonası ve Yaz Olimpiyatları'ndan 2–3 ay önce bir müşteri "olay kampanyası" isteyebiliyor. İlki 1992'de.
 - Kampanya olay başlamadan yayında olmalı. Kartta kalan süre her hafta kısalıyor, yani erken kabul etmek avantaj. Baskı gecikirse iş başarısız olur.

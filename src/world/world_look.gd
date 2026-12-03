@@ -230,46 +230,7 @@ static func _pattern(kind: String) -> ImageTexture:
 
 # --- duvarlar ---------------------------------------------------------------------
 
-## Duvar parçaları: dış duvarlar bina köşelerinde corner_radius kadar kısalır, köşeler çeyrek yaylarla birleşir.
-## Dönüş: [{ a, b, side, outer, height }]. Yay parçaları en yakın kenarın "side"ını alır (kesik duvar için).
-static func wall_segments(layout: OfficeLayout) -> Array[Dictionary]:
-	var w: Dictionary = cfg()["walls"]
-	var r: float = float(w["corner_radius"])
-	var out: Array[Dictionary] = []
-	var size: Vector2 = layout.size
-	var corners: Array[Vector2] = [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]
-	for wall: Dictionary in layout.walls:
-		var a: Vector2 = wall["a"]
-		var b: Vector2 = wall["b"]
-		if bool(wall["outer"]):
-			for c: Vector2 in corners:
-				if a.distance_to(c) < 0.01:
-					a = a.move_toward(b, r)
-				if b.distance_to(c) < 0.01:
-					b = b.move_toward(a, r)
-		if a.distance_to(b) > 0.02:
-			out.append({"a": a, "b": b, "side": wall["side"], "outer": wall["outer"],
-				"height": float(w["outer_height"]) if bool(wall["outer"]) else float(w["partition_height"])})
-	# Dört bina köşesi: merkez köşeden içeri (r, r); çeyrek yay 6 parça.
-	var sides: Array = [["n", "w"], ["n", "e"], ["s", "e"], ["s", "w"]]
-	var starts: Array[float] = [PI, 1.5 * PI, 0.0, 0.5 * PI]
-	for i: int in 4:
-		var c: Vector2 = corners[i]
-		var center: Vector2 = c + Vector2(r if c.x < 0.01 else -r, r if c.y < 0.01 else -r)
-		var steps: int = 6
-		for k: int in steps:
-			var t0: float = starts[i] + 0.5 * PI * k / steps
-			var t1: float = starts[i] + 0.5 * PI * (k + 1) / steps
-			var p0: Vector2 = center + Vector2(cos(t0), sin(t0)) * r
-			var p1: Vector2 = center + Vector2(cos(t1), sin(t1)) * r
-			var horizontal_side: String = sides[i][0]
-			var vertical_side: String = sides[i][1]
-			# Yayın yatay kenara yakın yarısı o kenarın, dikey kenara yakın yarısı diğerinin.
-			var near_h: bool = absf(p0.y - c.y) + absf(p1.y - c.y) < absf(p0.x - c.x) + absf(p1.x - c.x)
-			out.append({"a": p0, "b": p1, "side": horizontal_side if near_h else vertical_side, "outer": true,
-				"height": float(w["outer_height"])})
-	return out
-
+## Duvar parçaları ve kapı kasaları: WallBuilder (K-159).
 
 ## Duvar kâğıdı: dış duvarın yanındaki odanın türüne göre look.json "wallpapers" (yoksa boş sözlük, düz renk kalır).
 static func wallpaper(layout: OfficeLayout, seg: Dictionary) -> Dictionary:

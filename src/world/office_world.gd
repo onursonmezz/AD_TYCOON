@@ -19,6 +19,8 @@ var _dressing: OfficeDressing
 ## Görünüşü değiştiren ama düzeni değiştirmeyen durum (bilgisayar kuşağı, kuru bitkiler): değişince yeniden çizilir.
 var _look_sig: String = ""
 var _walls: Array[Dictionary] = []
+## Kapı kasaları (K-159, WallBuilder.build_door): kesik dış duvarda onlar da alçalır.
+var _doors: Array[Dictionary] = []
 var _chars: Dictionary = {}
 var _desk_of: Dictionary = {}
 var _place_of: Dictionary = {}
@@ -64,6 +66,7 @@ func _build(level: int) -> void:
 		_desk_of.clear()
 	_place_of.clear()
 	_walls.clear()
+	_doors.clear()
 	_building = Node3D.new()
 	add_child(_building)
 	layout = GameState.sim.build.layout(GameState.sim.state)
@@ -76,8 +79,10 @@ func _build(level: int) -> void:
 		var r: Rect2 = room["rect"]
 		var floor: MeshInstance3D = _box(Vector3(r.get_center().x, 0.0, r.get_center().y), Vector3(r.size.x, 0.04, r.size.y), Color.WHITE)
 		floor.material_override = WorldLook.floor_material(room["type"])
-	for seg: Dictionary in WorldLook.wall_segments(layout):
-		_walls.append(_wall(seg))
+	for seg: Dictionary in WallBuilder.wall_segments(layout):
+		_walls.append(WallBuilder.build_wall(_building, layout, seg))
+	for door: Dictionary in WallBuilder.doorways(layout):
+		_doors.append(WallBuilder.build_door(_building, layout, door))
 	_dressing = OfficeDressing.new()
 	_dressing.build(_building, layout, GameState.sim.state, _walls)
 	if moved:
@@ -85,63 +90,23 @@ func _build(level: int) -> void:
 	_update_cut()
 
 
-## Bir duvar parçası: gövde (odanın rengi) + üstte yuvarlak uçlu ahşap pervaz; kesilince ikisi birlikte alçalır.
-func _wall(seg: Dictionary) -> Dictionary:
-	var w: Dictionary = WorldLook.cfg()["walls"]
-	var a: Vector2 = seg["a"]
-	var b: Vector2 = seg["b"]
-	var mid: Vector2 = (a + b) * 0.5
-	var length: float = a.distance_to(b)
-	var height: float = float(seg["height"])
-	var holder: Node3D = Node3D.new()
-	holder.position = Vector3(mid.x, 0.0, mid.y)
-	holder.rotation.y = -atan2(b.y - a.y, b.x - a.x)
-	_building.add_child(holder)
-	var body: MeshInstance3D = OfficeDressing.box(holder, Vector3(0, height * 0.5, 0), Vector3(length + 0.02, height, WALL_THICKNESS),
-		WorldLook.wall_color(layout, seg))
-	var paper: Dictionary = WorldLook.wallpaper(layout, seg)
-	if not paper.is_empty():
-		body.material_override = WorldLook.surface_material(paper)
-	var trim: Node3D = Node3D.new()
-	holder.add_child(trim)
-	var tw: float = float(w["trim_width"])
-	var th: float = float(w["trim_height"])
-	var trim_color: Color = WorldLook.col(w["trim_color"])
-	OfficeDressing.box(trim, Vector3(0, th * 0.5, 0), Vector3(length, th, tw), trim_color)
-	for end: float in [-0.5, 0.5]:
-		var cap: MeshInstance3D = MeshInstance3D.new()
-		var cyl: CylinderMesh = CylinderMesh.new()
-		cyl.top_radius = tw * 0.5
-		cyl.bottom_radius = tw * 0.5
-		cyl.height = th
-		cyl.radial_segments = 16
-		cap.mesh = cyl
-		cap.material_override = (trim.get_child(0) as MeshInstance3D).material_override
-		cap.position = Vector3(length * end, th * 0.5, 0)
-		trim.add_child(cap)
-	trim.position.y = height
-	return {"mesh": body, "trim": trim, "side": seg["side"], "outer": seg["outer"], "height": height, "mid": mid,
-		"length": length}
-
-
 func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	return OfficeDressing.box(_building, pos, size, color)
 
 
-## Dollhouse görünümü (21.1): kameraya bakan dış duvarlar diz hizasına iner, pervaz da onlarla iner.
+## Dollhouse görünümü (21.1): kameraya bakan dış duvarlar diz hizasına iner; pervaz ve kapı kasası da onlarla iner.
 func _update_cut() -> void:
 	if rig == null:
 		return
 	var cut_h: float = float(WorldLook.cfg()["walls"]["cut_height"])
 	var view: Vector2 = rig.view_dir()
 	var normals: Dictionary = {"n": Vector2(0, -1), "s": Vector2(0, 1), "w": Vector2(-1, 0), "e": Vector2(1, 0)}
+	for d: Dictionary in _doors:
+		WallBuilder.apply_door_cut(d, tour == null and bool(d["outer"]) and (normals[d["side"]] as Vector2).dot(view) > 0.1,
+			cut_h)
 	for w: Dictionary in _walls:
-		var mesh: MeshInstance3D = w["mesh"]
 		var cut: bool = tour == null and bool(w["outer"]) and (normals[w["side"]] as Vector2).dot(view) > 0.1
-		var h: float = cut_h if cut else float(w["height"])
-		(mesh.mesh as BoxMesh).size.y = h
-		mesh.position.y = h * 0.5
-		(w["trim"] as Node3D).position.y = h
+		WallBuilder.apply_height(w, cut_h if cut else float(w["height"]))
 		if w.has("poster") and is_instance_valid(w["poster"]):
 			(w["poster"] as Node3D).visible = not cut
 		if w.has("decor") and is_instance_valid(w["decor"]):
