@@ -105,6 +105,12 @@ func _edge_shots() -> void:
 		rig.pan(dirs[i] * 1000.0)
 		await _wait(1.5)
 		await _shot("edge_%d" % i)
+	# Ofisin arkası (ekranın yukarısı): yan yollar ve park (K-161).
+	rig.frame(view.world.layout.size)
+	rig.zoom(40.0)
+	rig.pan(Vector2(0.0, -1000.0))
+	await _wait(1.5)
+	await _shot("edge_back")
 	view.queue_free()
 
 

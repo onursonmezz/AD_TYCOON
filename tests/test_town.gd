@@ -46,6 +46,39 @@ func test_neighbours_stay_out_of_office_roads_and_each_other() -> void:
 			for j: int in range(i + 1, lots.size()):
 				bad += int(r.intersects(lots[j]["rect"]))
 		assert_eq(bad, 0, "bina ofise, yola, başka binaya girmiyor ve parselinde (ofis %d)" % level)
+		# K-161: parklar da yola, ofise ve binalara girmez; ofisin arkasında bir park var.
+		var parks: Array = plan["parks"]
+		assert_gt(parks.size(), 0, "mahallede park var (ofis %d)" % level)
+		var behind: bool = false
+		for pk: Rect2 in parks:
+			bad += int(pk.intersects(plan["plot"]))
+			for b: Rect2 in bands:
+				bad += int(pk.grow(-0.05).intersects(b))
+			for lot: Dictionary in lots:
+				bad += int(pk.grow(-0.05).intersects(lot["lot"]))
+			behind = behind or pk.has_point(_behind_point(layout))
+		assert_eq(bad, 0, "park yola, ofise ve parsellere girmiyor (ofis %d)" % level)
+		assert_true(behind, "ofisin arkası park (ofis %d)" % level)
+
+
+## Ofisin arkasında, parselin 10 m ötesinde bir nokta (giriş güneyde: arkası kuzey).
+func _behind_point(layout: OfficeLayout) -> Vector2:
+	var n: Vector2 = OfficeDressing.OUTWARD[OfficeOutdoor.entrance_side(layout)]
+	var back_edge: Vector2 = layout.size * 0.5 - n * (layout.size * 0.5).dot(n.abs())
+	return back_edge - n * (float(data.models["neighborhood"]["plot_margin"]) + 10.0)
+
+
+func test_side_road_runs_past_the_office() -> void:
+	var layout: OfficeLayout = _layout(2)
+	var plan: Dictionary = OfficeTown.plan(layout, 2)
+	var n: Vector2 = OfficeDressing.OUTWARD[OfficeOutdoor.entrance_side(layout)]
+	var nearest: float = INF
+	for road: Dictionary in plan["roads"]:
+		if (road["along"] as Vector2).is_equal_approx(n.abs()):
+			var t: Vector2 = Vector2(-n.y, n.x).abs()
+			nearest = minf(nearest, absf(((road["mid"] as Vector2) - layout.size * 0.5).dot(t)))
+	var half: float = layout.size.x * 0.5 if absf(n.y) > 0.5 else layout.size.y * 0.5
+	assert_lt(nearest - half, 12.0, "ofisin yanından arkaya giden yol binaya yakın")
 
 
 func test_streets_reach_past_the_view() -> void:

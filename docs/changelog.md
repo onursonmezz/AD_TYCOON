@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## Mahalle doldu: yan yol, parklar, bahçeler (2026-12-03)
+- Ofisin iki yanından arkaya giden yol var; ofisin arkası çeşmeli, oyun alanlı, çiçek tarhlı bir park.
+- Mahallenin başka yerlerinde de parklar çıkıyor; yollar arasında kalan boş şeritler ağaçlık.
+- Evlerin önünde kapıya giden taş yol, çiçek tarhı ve çalı; arka bahçelerde ağaç ve çit.
+- Kalabalıklaşmasına rağmen oyun aynı hızda (aynı modeller tek seferde çiziliyor).
+- Nasıl test ederim:
+  1. Oyunu aç, en uzağa çık, kamerayı yukarı (ofisin arkasına) kaydır: iki yanda yol, arkada park görmelisin.
+  2. Parka yakınlaş: çeşme, banklar, çiçek tarhları, kaydırak ve salıncak olmalı.
+  3. Komşu evlere yakınlaş: kapıya giden taş yol, önde çiçek tarhı, arkada çit ve ağaçlar olmalı.
+  4. Hızlı bakış: `godot --path . res://tools/screenshot.tscn -- --edge --level=2` → `edge_back.png`.
+
 ## Ofisin çevresinde mahalle (2026-12-03)
 - Ofis artık bir mahallenin içinde: önündeki yol ekranın ötesine uzanıyor, karşısında ve yanlarında komşu evler,
   dükkânlar, apartmanlar var; ara sokaklar, yaya geçitleri, park etmiş arabalar, çitler, ağaçlar, lambalar.

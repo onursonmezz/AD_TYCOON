@@ -35,21 +35,27 @@
 		"office_block": { "model": "town/office_block.glb", "size": [14.3, 14.2], "height": 22.7, "color": [0.75, 0.82, 0.86] },
 		"car_red": { "model": "town/car_red.glb", "size": [3.9, 1.7], "height": 1.45, "color": [0.82, 0.34, 0.29] },
 		"car_blue": { "model": "town/car_blue.glb", "size": [3.9, 1.7], "height": 1.45, "color": [0.31, 0.5, 0.66] },
-		"car_yellow": { "model": "town/car_yellow.glb", "size": [3.9, 1.7], "height": 1.45, "color": [0.89, 0.71, 0.28] }
+		"car_yellow": { "model": "town/car_yellow.glb", "size": [3.9, 1.7], "height": 1.45, "color": [0.89, 0.71, 0.28] },
+		"fountain": { "model": "town/fountain.glb", "size": [3.0, 3.0], "height": 1.94, "color": [0.66, 0.68, 0.7] },
+		"playground": { "model": "town/playground.glb", "size": [6.1, 4.36], "height": 2.28, "color": [0.85, 0.4, 0.3] },
+		"flower_bed": { "model": "town/flower_bed.glb", "size": [2.0, 0.8], "height": 0.55, "color": [0.89, 0.64, 0.63] }
 	},
-	"_neighborhood": "Ofisin çevresindeki mahalle (K-160, OfficeTown). Uzanım = bina köşegeni × reach_factor + reach_add (m). Ana yola paralel yollar arasında sırt sırta iki parsel sırası (lot_depth); ara sokaklar ofisin first_cross ötesinde, sonra block_length aralıkla. mix: ofis seviyesine göre bina ağırlıkları. Her N parselde bir ağaç/araba (tree_every, car_every).",
+	"_neighborhood": "Ofisin çevresindeki mahalle (K-160, OfficeTown). Uzanım = bina köşegeni × reach_factor + reach_add (m). Ana yola paralel yollar arasında sırt sırta iki parsel sırası (lot_depth); ara sokaklar ofis parselinin first_cross ötesinde (ofisin yanından arkaya giden yol), sonra block_length aralıkla. mix: ofis seviyesine göre bina ağırlıkları (park: park parseli, park.width genişliğinde). pocket: parsele sığmayan artık şeritlere ağaçlık; yard: binanın önündeki yürüme yolu genişliği. Her N parselde bir ağaç/araba (tree_every, car_every).",
 	"neighborhood": { "reach_factor": 1.8, "reach_add": 50.0, "plot_margin": 6.0, "lot_depth": 19.0, "setback": 4.0, "side_gap": [2.5, 5.0],
-		"first_cross": 12.0, "block_length": 46.0, "fence_reach": 40.0, "fence_inset": 0.5, "fence_step": 1.8, "path_gap": 1.6,
-		"tree_every": 2, "yard_tree_inset": 1.3, "yard_tree_depth": 2.2, "back_tree_room": 3.0, "car_every": 3, "car_offset": 1.0, "cars": ["car_red", "car_blue", "car_yellow"],
+		"first_cross": 1.0, "block_length": 46.0, "fence_reach": 40.0, "fence_inset": 0.5, "fence_step": 1.8, "path_gap": 1.6,
+		"tree_every": 2, "yard_tree_inset": 1.3, "yard_tree_depth": 2.2, "back_tree_room": 3.0, "side_bush_gap": 3.5, "car_every": 3, "car_offset": 1.0, "cars": ["car_red", "car_blue", "car_yellow"],
 		"street_tree_step": 6.0, "street_keep": 6.5, "lane_dash": [1.6, 1.6], "lane_color": [0.93, 0.91, 0.84],
+		"park": { "width": 24.0, "path_width": 1.6, "bench_offset": 4.0, "lamp_offset": 4.5, "tree_inset": 1.8, "edge_step": 4.5, "ring_radius": 3.0, "bed_offset": 3.5, "play_gap": 2.2, "scatter_step": 3.2 },
+		"pocket": { "min_width": 3.0, "step": 3.4, "jitter": 1.4 },
+		"yard": { "path": 2.4, "house_path": 1.2 },
 		"zebra_offset": 1.3, "zebra_step": 0.7, "zebra_width": 0.4, "zebra_length": 2.0,
 		"mix": {
-			"1": { "house_small_a": 3, "house_small_b": 3, "house_two_a": 2, "house_two_b": 2, "shop": 1 },
-			"2": { "house_small_a": 2, "house_small_b": 2, "house_two_a": 3, "house_two_b": 3, "shop": 2 },
-			"3": { "house_two_a": 2, "house_two_b": 2, "shop": 3, "apartment_a": 2, "apartment_b": 2 },
-			"4": { "shop": 2, "apartment_a": 3, "apartment_b": 3, "office_block": 2 },
-			"5": { "shop": 1, "apartment_a": 2, "apartment_b": 2, "office_block": 4 },
-			"default": { "house_two_a": 1, "shop": 1, "apartment_a": 1 }
+			"1": { "park": 1.5, "house_small_a": 3, "house_small_b": 3, "house_two_a": 2, "house_two_b": 2, "shop": 1 },
+			"2": { "park": 1.5, "house_small_a": 2, "house_small_b": 2, "house_two_a": 3, "house_two_b": 3, "shop": 2 },
+			"3": { "park": 1.5, "house_two_a": 2, "house_two_b": 2, "shop": 3, "apartment_a": 2, "apartment_b": 2 },
+			"4": { "park": 1.2, "shop": 2, "apartment_a": 3, "apartment_b": 3, "office_block": 2 },
+			"5": { "park": 1.2, "shop": 1, "apartment_a": 2, "apartment_b": 2, "office_block": 4 },
+			"default": { "park": 0.5, "house_two_a": 1, "shop": 1, "apartment_a": 1 }
 		} },
 	"decor": {
 		"plant_medium": { "model": "decor/plant_medium.glb", "size": [0.8, 0.8], "height": 1.1, "color": [0.36, 0.55, 0.36] },

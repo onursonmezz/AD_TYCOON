@@ -26,7 +26,9 @@ static func reach(layout: OfficeLayout) -> float:
 
 ## Mahallenin planı (saf hesap, test edilir), dünya koordinatında:
 ## { roads: [{mid, along, length, cuts}], lots: [{id, center, size, yaw, rect, lot}], cars: [{id, center, yaw}],
-##   trees: [Vector2], lamps: [{center, yaw}], fences: [{center, yaw}], plot: Rect2 }.
+##   trees: [Vector2], lamps: [{center, yaw}], fences: [{center, yaw}], parks: [Rect2],
+##   props: [{group, id, center, yaw}] (models.json grubu: çeşme, bank, çalı…), paths: [{center, along, length, width}],
+##   plot: Rect2 }.
 ## cuts: yolu dik kesen yolların bu yol boyunca yerleri (kaldırım orada kesilir, şerit çizgisi çizilmez).
 static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 	var c: Dictionary = _n()
@@ -45,7 +47,8 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 	var period: float = band + ld * 2.0
 	var back: float = maxf(ld * 2.0, depth + pm + ld)
 	var at := func(u: float, v: float) -> Vector2: return origin + t * u + n * v
-	var out: Dictionary = {"roads": [], "lots": [], "cars": [], "trees": [], "lamps": [], "fences": []}
+	var out: Dictionary = {"roads": [], "lots": [], "cars": [], "trees": [], "lamps": [], "fences": [], "parks": [],
+		"props": [], "paths": []}
 	# Paralel yollar (bandın başladığı v): ana yol 0, öne doğru period aralıkla; arkada ofisin arkasından sonra.
 	var roads_v: Array[float] = []
 	var v: float = 0.0
@@ -79,44 +82,76 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 		total += float(mix[id])
 	var gaps: Array = c["side_gap"]
 	var setback: float = float(c["setback"])
+	var park_w: float = float(c["park"]["width"])
 	for a: float in roads_v:
 		for face: float in [1.0, -1.0]:
 			var front: float = a if face > 0.0 else a + band
 			var v_far: float = front - face * ld
 			var f: Vector2 = n * face
 			var yaw: float = rad_to_deg(atan2(f.x, f.y))
+			# Engeller (u aralığı): ara sokak bantları ve sıra ofis parselinin hizasındaysa parsel.
+			var blocks: Array[Vector2] = []
+			for cu2: float in cross_u:
+				blocks.append(Vector2(cu2 - band * 0.5, cu2 + band * 0.5))
+			if minf(front, v_far) < -0.01 and maxf(front, v_far) > -depth - pm + 0.01:
+				blocks.append(Vector2(-half_len - pm, half_len + pm))
+			# Ofisin hemen arkasındaki sıra: iki yan yolun arasındaki blok bütünüyle park (ofisten bakınca arka boş kalmasın).
+			var behind: bool = face < 0.0 and is_equal_approx(front, -back)
+			var park_block: Vector2 = Vector2(-cross_u[0] + band * 0.5, cross_u[0] - band * 0.5) if not cross_u.is_empty() 				else Vector2(-half_len - pm, half_len + pm)
 			var u: float = -r
 			while u < r:
+				if behind and absf(u - park_block.x) < 0.01:
+					TownParks.park(out, at, c, park_block.x, park_block.y, front, face, ld, t, f, 1)
+					out["parks"].append(_rect(at.call(park_block.x, front), at.call(park_block.y, v_far)))
+					u = park_block.y
+					continue
 				var h: int = absi(hash(Vector3i(roundi(u * 10.0), roundi(front * 10.0), 7)))
 				var id: String = _pick(mix, total, float(h % 10000) / 10000.0)
-				var def: Dictionary = town[id]
-				var bsize: Vector2 = OfficeDressing._v2(def["size"])
-				var gap: float = lerpf(float(gaps[0]), float(gaps[1]), float((h / 10000) % 100) / 100.0)
+				var is_park: bool = id == "park"
+				var def: Dictionary = {} if is_park else town[id]
+				var bsize: Vector2 = Vector2(park_w, ld) if is_park else OfficeDressing._v2(def["size"])
+				var gap: float = 0.0 if is_park else lerpf(float(gaps[0]), float(gaps[1]), float((h / 10000) % 100) / 100.0)
 				var u0: float = u
 				var u1: float = u + bsize.x + gap
-				var hit: float = _cross_hit(cross_u, u0, u1, band)
-				if hit > -INF:
-					u = hit + band * 0.5
+				# Sığmıyorsa engele kadarki artık şerit ağaçlık olur, engelin ötesinden devam.
+				var stop: Vector2 = _next_block(blocks, u0)
+				if u1 > stop.x:
+					TownParks.pocket(out, at, c, u0, stop.x, front, face, ld)
+					u = stop.y
 					continue
 				var lot: Rect2 = _rect(at.call(u0, front), at.call(u1, v_far))
-				if lot.intersects(plot):
-					u = maxf(u1, half_len + pm)
+				if is_park:
+					TownParks.park(out, at, c, u0, u1, front, face, ld, t, f, h)
+					out["parks"].append(lot)
+					u = u1
 					continue
 				var bu: float = (u0 + u1) * 0.5
 				var bv: float = front - face * (setback + bsize.y * 0.5)
 				out["lots"].append({"id": id, "center": at.call(bu, bv), "size": bsize, "yaw": yaw, "lot": lot,
 					"rect": _rect(at.call(bu - bsize.x * 0.5, bv - bsize.y * 0.5), at.call(bu + bsize.x * 0.5, bv + bsize.y * 0.5))})
+				var house: bool = bool(def.get("house", false))
+				TownParks.yard(out, at, c, bu, bsize, front, face, setback, f, house, h)
 				var near: float = maxf(absf(bu) - half_len, 0.0) + maxf(absf(bv) - depth, 0.0)
-				if bool(def.get("house", false)) and near < float(c["fence_reach"]):
+				if house and near < float(c["fence_reach"]):
 					_fence(out, at, c, u0, u1, bu, front - face * float(c["fence_inset"]), yaw)
+					# Arka bahçe çiti: sırt sırta iki sıranın ortak sınırına yalnız bir sıra koyar (+v'ye bakan ve ofisin
+					# arkasındaki sıra), çitler üst üste binmesin.
+					if face > 0.0 or behind:
+						_fence(out, at, c, u0, u1, INF, v_far + face * float(c["fence_inset"]), yaw)
 				if (h / 1000000) % int(c["tree_every"]) == 0:
 					var tu: float = u0 + float(c["yard_tree_inset"]) if h % 2 == 0 else u1 - float(c["yard_tree_inset"])
 					out["trees"].append(at.call(tu, front - face * float(c["yard_tree_depth"])))
 				# Arka bahçe: binanın arkasında yer varsa bir ağaç daha (arka sıradan bakınca da bahçe dolu görünsün).
 				var back_room: float = ld - setback - bsize.y
 				if back_room >= float(c["back_tree_room"]):
-					var bu2: float = bu + (bsize.x * 0.25 if h % 3 == 0 else -bsize.x * 0.25)
-					out["trees"].append(at.call(bu2, v_far + face * back_room * 0.5))
+					var bd: float = v_far + face * back_room * 0.5
+					out["trees"].append(at.call(bu - bsize.x * 0.28, bd))
+					out["trees"].append(at.call(bu + bsize.x * 0.28, bd))
+					out["props"].append({"group": "street", "id": "bush", "center": at.call(bu, bd), "yaw": float(h % 360)})
+				# Geniş yan boşlukta çalı (binaya değmesin diye ağaç değil).
+				if gap >= float(c["side_bush_gap"]):
+					for sx: float in [u0 + gap * 0.25, u1 - gap * 0.25]:
+						out["props"].append({"group": "street", "id": "bush", "center": at.call(sx, bv), "yaw": float((h / 7) % 360)})
 				if (h / 100) % int(c["car_every"]) == 0:
 					var cars: Array = c["cars"]
 					out["cars"].append({"id": str(cars[h % cars.size()]), "center": at.call(bu, front + face * (sw + float(c["car_offset"]))),
@@ -158,6 +193,15 @@ static func _fence(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: 
 		if absf(fu - bu) > float(c["path_gap"]):
 			out["fences"].append({"center": at.call(fu, fv), "yaw": yaw})
 		fu += fs
+
+
+## u'dan sonraki ilk engel (başı, sonu); yoksa (INF, INF).
+static func _next_block(blocks: Array[Vector2], u: float) -> Vector2:
+	var best: Vector2 = Vector2(INF, INF)
+	for b: Vector2 in blocks:
+		if b.y > u + 0.01 and b.x < best.x:
+			best = b
+	return best
 
 
 ## u0–u1 aralığı bir ara sokağın bandına değiyorsa o sokağın ortası; değmiyorsa −INF.
@@ -224,26 +268,30 @@ static func build(parent: Node3D, layout: OfficeLayout, level: int) -> Array[Rec
 	var lane: Color = OfficeDressing.color_of(c["lane_color"])
 	_multi_box(parent, dashes, Vector3(0.14, 0.01, dash.x), lane)
 	_multi_box(parent, zebra, Vector3(float(c["zebra_width"]), 0.01, float(c["zebra_length"])), lane)
+	# Binalar, arabalar, ağaçlar, çalılar, çitler, lambalar: aynı model tek çizimle (ModelBatch).
+	var batch: ModelBatch = ModelBatch.new()
 	for lot: Dictionary in p["lots"]:
 		var def: Dictionary = town[lot["id"]]
-		OfficeDressing.thing(parent, str(def["model"]), lot["center"], lot["size"], float(def["height"]),
-			OfficeDressing.color_of(def["color"]), float(lot["yaw"]))
+		batch.add(str(def["model"]), lot["center"], lot["size"], float(def["height"]), OfficeDressing.color_of(def["color"]),
+			float(lot["yaw"]))
 		blocked.append(lot["lot"])
+	for path: Dictionary in p["paths"]:
+		OfficeOutdoor.strip(parent, path["center"], path["along"], float(path["length"]), float(path["width"]), 0.02,
+			walk_color, "sidewalk")
+	for prop: Dictionary in p["props"]:
+		batch.add_def(DataDB.data.models[prop["group"]][prop["id"]], prop["center"], float(prop["yaw"]))
+	for park: Rect2 in p["parks"]:
+		blocked.append(park)
 	for car: Dictionary in p["cars"]:
-		var def: Dictionary = town[car["id"]]
-		OfficeDressing.thing(parent, str(def["model"]), car["center"], OfficeDressing._v2(def["size"]), float(def["height"]),
-			OfficeDressing.color_of(def["color"]), float(car["yaw"]))
-	var tree: Dictionary = street["tree"]
+		batch.add_def(town[car["id"]], car["center"], float(car["yaw"]))
 	for pos: Vector2 in p["trees"]:
 		var h: int = absi(hash(Vector2i(roundi(pos.x * 10.0), roundi(pos.y * 10.0))))
-		var s: float = 0.85 + float(h % 40) / 100.0
-		OfficeDressing.thing(parent, str(tree["model"]), pos, OfficeDressing._v2(tree["size"]) * s, float(tree["height"]) * s,
-			OfficeDressing.color_of(tree["color"]), float(h % 360))
-	for kind: String in ["lamps", "fences"]:
-		var d: Dictionary = street["lamp" if kind == "lamps" else "fence"]
-		for f: Dictionary in p[kind]:
-			OfficeDressing.thing(parent, str(d["model"]), f["center"], OfficeDressing._v2(d["size"]), float(d["height"]),
-				OfficeDressing.color_of(d["color"]), float(f["yaw"]))
+		batch.add_def(street["tree"], pos, float(h % 360), 0.85 + float(h % 40) / 100.0)
+	for f: Dictionary in p["lamps"]:
+		batch.add_def(street["lamp"], f["center"], float(f["yaw"]))
+	for f: Dictionary in p["fences"]:
+		batch.add_def(street["fence"], f["center"], float(f["yaw"]))
+	batch.flush(parent)
 	return blocked
 
 

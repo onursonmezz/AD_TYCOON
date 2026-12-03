@@ -1,0 +1,70 @@
+class_name ModelBatch
+extends RefCounted
+## Aynı modelin çok kopyası (mahalledeki ağaç, çalı, çit, tarh, lamba…) tek çizimle (K-161): her model için bir kez
+## sığdırılmış örnek kurulur, içindeki her mesh bir MultiMesh olur. Yüzlerce ağaç ayrı ayrı çizilince çizim çağrısı
+## patlıyordu. Model dosyası yoksa her kopya için gri kutu (OfficeDressing.thing gibi).
+
+## anahtar → { rel, footprint, height, color, items: [{ center, yaw, scale }] }
+var _groups: Dictionary = {}
+
+
+func add(rel: String, center: Vector2, footprint: Vector2, height: float, color: Color, yaw_deg: float,
+		scale: float = 1.0) -> void:
+	var key: String = "%s|%s|%s" % [rel, footprint, height]
+	if not _groups.has(key):
+		_groups[key] = {"rel": rel, "footprint": footprint, "height": height, "color": color, "items": []}
+	(_groups[key]["items"] as Array).append({"center": center, "yaw": yaw_deg, "scale": scale})
+
+
+## models.json grubundaki bir tanımı ekler (model, size, height, color).
+func add_def(def: Dictionary, center: Vector2, yaw_deg: float, scale: float = 1.0) -> void:
+	add(str(def["model"]), center, OfficeDressing._v2(def["size"]), float(def["height"]), OfficeDressing.color_of(def["color"]),
+		yaw_deg, scale)
+
+
+func count() -> int:
+	var n: int = 0
+	for g: Dictionary in _groups.values():
+		n += (g["items"] as Array).size()
+	return n
+
+
+## Hepsini sahneye kurar.
+func flush(parent: Node3D) -> void:
+	for g: Dictionary in _groups.values():
+		var items: Array = g["items"]
+		var proto: Node3D = ModelLibrary.instance(str(g["rel"]), g["footprint"], float(g["height"]), 0.0)
+		if proto == null:
+			for it: Dictionary in items:
+				var fp: Vector2 = (g["footprint"] as Vector2) * float(it["scale"])
+				OfficeDressing.thing(parent, "", it["center"], fp, float(g["height"]) * float(it["scale"]), g["color"],
+					float(it["yaw"]))
+			continue
+		var parts: Array[Dictionary] = []
+		_collect(proto, Transform3D.IDENTITY, parts)
+		for part: Dictionary in parts:
+			var mi: MeshInstance3D = part["node"]
+			var mm: MultiMesh = MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mi.mesh
+			mm.instance_count = items.size()
+			for i: int in items.size():
+				var it: Dictionary = items[i]
+				var c: Vector2 = it["center"]
+				var basis: Basis = Basis(Vector3.UP, deg_to_rad(float(it["yaw"]))).scaled(Vector3.ONE * float(it["scale"]))
+				mm.set_instance_transform(i, Transform3D(basis, Vector3(c.x, 0.0, c.y)) * (part["xform"] as Transform3D))
+			var inst: MultiMeshInstance3D = MultiMeshInstance3D.new()
+			inst.multimesh = mm
+			inst.material_override = mi.material_override
+			parent.add_child(inst)
+		proto.free()
+	_groups.clear()
+
+
+## Kökten itibaren her MeshInstance3D ve kökün koordinatındaki dönüşümü.
+static func _collect(node: Node, xform: Transform3D, out: Array[Dictionary]) -> void:
+	for child: Node in node.get_children():
+		var t: Transform3D = xform * (child as Node3D).transform if child is Node3D else xform
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh != null:
+			out.append({"node": child, "xform": t})
+		_collect(child, t, out)

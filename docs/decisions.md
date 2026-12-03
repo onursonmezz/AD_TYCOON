@@ -2144,3 +2144,26 @@ giren her yer dolu. Orgo'nun seçimi: komşu binalar **Blender modeli**.
   görüş alanının ötesine uzanır, iki yanda ara sokak, araba ve ağaç var; aynı plan her seferinde aynı; küçük ofis
   çevresi çoğunlukla ev, büyük ofis çevresi çoğunlukla apartman/iş binası; model dosyaları var. `test_models` model
   sayısına mahalleyi katıyor.
+
+## K-161 — Mahalleyi doldurma: yan yol, parklar, bahçeler (2026-12-03)
+Orgo: "etraf çok boş ofisin yanından bir yol daha arkaya gidebilir orada da binalar olabilir. belki bir park olabilir
+vb. dünyayı doldur biraz."
+- **Yan yol:** ilk ara sokak artık ofis parselinin hemen yanından geçiyor (`neighborhood.first_cross` 12 → 1 m); ofisin
+  iki yanından arkaya giden yol var, arkasında da komşu sıralar.
+- **Ofisin arkası park:** iki yan yolun arasındaki arka sıra her zaman park (`TownParks.park`). Ayrıca parsel karışımına
+  `park` eklendi (her seviyede ~%10–12 ağırlık, `park.width` 24 m).
+- **Park içi:** artı biçimli taş yollar, ortada çeşme, çevresinde çiçek tarhları ve çalılar, yolun iki yanında tarhlar,
+  çeşmeye bakan banklar, lambalar, kenarda ağaç sırası, çeyreklerde dağınık ağaç ve çalı, bir çeyrekte oyun alanı
+  (kum havuzu, kaydırak, salıncak).
+- **Artık şeritler:** parsele sığmayan, ara sokak ya da ofis parseli önünde kalan şeritler boş kalmıyor; seyrek ağaç ve
+  çalıyla dolduruluyor (`pocket`).
+- **Bahçeler:** her binanın önünde kaldırımdan kapıya taş yürüme yolu (evlerde dar, apartman/dükkânda geniş); evlerde
+  kapının bir yanında çalı, öbür yanında çiçek tarhı; arka bahçede iki ağaç ve çalı; geniş yan boşlukta çalı; evlerin
+  arka bahçe çiti (sırt sırta iki sıranın ortak sınırına tek sıra çit).
+- **Yeni Blender modelleri (`models_town.py`):** çeşme, oyun alanı, çiçek tarhı.
+- **Toplu çizim (`ModelBatch`):** mahalledeki binalar, arabalar, ağaçlar, çalılar, tarhlar, çitler ve lambalar aynı
+  model başına tek MultiMesh. Mahalle birkaç kat daha kalabalık olduğu hâlde çizim çağrısı aynı kaldı.
+  Performans (60 çalışan, ofis 5): ort. 8,2 ms (122 FPS), %99 8,3 ms, çizim çağrısı ~1040. Hedef 16,7 ms.
+- **Araç:** `screenshot.tscn -- --edge` artık ofisin arkasını da çekiyor (`edge_back`).
+- **Testler (`test_town.gd`):** her ofiste en az bir park var ve parklar yola, ofise, parsellere girmiyor; ofisin
+  arkası park; ofisin yanından arkaya giden yol binaya yakın.

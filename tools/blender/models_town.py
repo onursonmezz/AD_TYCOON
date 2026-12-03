@@ -232,3 +232,74 @@ TARGETS = {
     "car_blue": ("town/car_blue.glb", lambda: car("car_blue")),
     "car_yellow": ("town/car_yellow.glb", lambda: car("car_yellow")),
 }
+
+
+# --- park ----------------------------------------------------------------------------
+
+def fountain() -> None:
+    """Park çeşmesi: alçak yuvarlak havuz, su, ortada iki katlı kâse. Çap 3 m."""
+    b = Builder("fountain")
+    b.cylinder(1.5, 1.5, 0.45, (0, 0, 0), "steel", segments=24, bevel=0.06)
+    b.cylinder(1.3, 1.3, 0.05, (0, 0, 0.36), "water_blue", segments=24, bevel=0.0)
+    b.cylinder(0.18, 0.14, 1.1, (0, 0, 0.4), "steel", segments=12, bevel=0.02)
+    b.cylinder(0.25, 0.7, 0.18, (0, 0, 1.0), "steel", segments=16, bevel=0.03)
+    b.cylinder(0.62, 0.62, 0.04, (0, 0, 1.15), "water_blue", segments=16, bevel=0.0)
+    b.cylinder(0.1, 0.08, 0.5, (0, 0, 1.18), "steel", segments=10, bevel=0.01)
+    b.cylinder(0.12, 0.35, 0.12, (0, 0, 1.6), "steel", segments=12, bevel=0.02)
+    b.blob(0.12, (0, 0, 1.82), "water_blue", subdiv=1, wobble=0.05)
+    _centered(b)
+
+
+def playground() -> None:
+    """Oyun alanı: kum havuzu zemini, kaydırak (merdiven + eğik yüzey), iki salıncaklı çerçeve. 6 × 4 m."""
+    b = Builder("playground")
+    b.box((6.0, 4.0, 0.08), (0, 0, 0.04), "pastel_yellow", bevel=0.03, segments=1)
+    b.box((6.1, 4.1, 0.14), (0, 0, 0.07), "wood_dark", bevel=0.03, segments=1)
+    b.box((5.9, 3.9, 0.15), (0, 0, 0.08), "pastel_yellow", bevel=0.02, segments=1)
+    # Kaydırak: kule, merdiven, eğik yüzey
+    x0 = -1.6
+    for dx in (-0.45, 0.45):
+        for dy in (-0.45, 0.45):
+            b.box((0.1, 0.1, 1.9), (x0 + dx, dy, 0.95), "red", bevel=0.02, segments=1)
+    b.box((1.0, 1.0, 0.1), (x0, 0, 1.3), "wood", bevel=0.02, segments=1)
+    b.box((1.1, 1.1, 0.12), (x0, 0, 1.95), "red", bevel=0.04, segments=1)
+    for k in range(5):
+        b.box((0.6, 0.06, 0.05), (x0, -0.6 - k * 0.18, 0.25 + k * 0.25), "wood_dark", bevel=0.01, segments=1, rot_x=0.0)
+    b.box((0.06, 0.06, 1.6), (x0 - 0.3, -0.95, 0.75), "wood_dark", bevel=0.01, segments=1, rot_x=-0.55)
+    b.box((0.06, 0.06, 1.6), (x0 + 0.3, -0.95, 0.75), "wood_dark", bevel=0.01, segments=1, rot_x=-0.55)
+    b.box((0.7, 2.2, 0.06), (x0, 1.4, 0.72), "pastel_blue", bevel=0.02, segments=1, rot_x=-0.6)
+    # Salıncak: A çerçeve, üst kiriş, iki oturak ve zincirler
+    x1 = 1.4
+    for dx in (-1.2, 1.2):
+        b.box((0.08, 0.08, 2.3), (x1 + dx, -0.45, 1.05), "lamp_green", bevel=0.02, segments=1, rot_x=0.22)
+        b.box((0.08, 0.08, 2.3), (x1 + dx, 0.45, 1.05), "lamp_green", bevel=0.02, segments=1, rot_x=-0.22)
+    b.box((2.6, 0.1, 0.1), (x1, 0, 2.15), "lamp_green", bevel=0.02, segments=1)
+    for dx in (-0.5, 0.5):
+        for dy in (-0.18, 0.18):
+            b.box((0.02, 0.02, 1.6), (x1 + dx, dy, 1.35), "steel", bevel=0.0)
+        b.box((0.5, 0.45, 0.05), (x1 + dx, 0, 0.55), "terracotta", bevel=0.02, segments=1)
+    _centered(b)
+
+
+TARGETS["fountain"] = ("town/fountain.glb", fountain)
+TARGETS["playground"] = ("town/playground.glb", playground)
+
+
+def flower_bed() -> None:
+    """Çiçek tarhı: alçak taş kenarlı toprak, üstünde renkli çiçek kümeleri. 2.0 × 0.8 m."""
+    import random
+    b = Builder("flower_bed")
+    rng = random.Random(5)
+    b.box((2.0, 0.8, 0.22), (0, 0, 0.11), "steel", bevel=0.04, segments=1)
+    b.box((1.86, 0.66, 0.05), (0, 0, 0.21), "soil", bevel=0.01, segments=1)
+    colors = ["pastel_pink", "pastel_yellow", "red", "white_soft", "neon_pink", "mustard"]
+    for i in range(9):
+        x = -0.78 + i * 0.195
+        for y in (-0.15, 0.15):
+            c = colors[(i * 2 + (1 if y > 0 else 0)) % len(colors)]
+            b.blob(0.07, (x, y, 0.36), "leaf_dark", subdiv=1, rng=rng, squash=(1.3, 1.3, 1.6))
+            b.blob(0.075, (x + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03), 0.47), c, subdiv=1, rng=rng)
+    _centered(b)
+
+
+TARGETS["flower_bed"] = ("town/flower_bed.glb", flower_bed)
