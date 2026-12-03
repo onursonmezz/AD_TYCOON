@@ -6,7 +6,8 @@ extends RefCounted
 ## Bahçe (B4): binanın çevresinde, sokak tarafı hariç, iç halkada çalılar, dış halkada ağaçlar. Konumlar ızgaradan ve
 ## noktanın kendi özetinden (hash) gelir: her açılışta aynı, rastgele sayı üreteci kullanmaz (yalnızca görünüş).
 ## Ayarlar models.json "garden".
-static func garden(parent: Node3D, layout: OfficeLayout) -> void:
+## blocked: mahallenin yolları ve komşu parselleri (OfficeTown.build); oraya ağaç konmaz.
+static func garden(parent: Node3D, layout: OfficeLayout, blocked: Array[Rect2] = []) -> void:
 	var cfg: Dictionary = DataDB.data.models.get("garden", {})
 	if cfg.is_empty():
 		return
@@ -29,7 +30,7 @@ static func garden(parent: Node3D, layout: OfficeLayout) -> void:
 			var p: Vector2 = Vector2(x, z) + Vector2(float(h % 1000) / 1000.0 - 0.5, float((h / 1000) % 1000) / 1000.0 - 0.5) * jitter
 			var dist: float = _rect_distance(building, p)
 			var ahead: float = p.dot(n) - front  # binanın ön yüzünden sokağa doğru uzaklık
-			if dist >= inner and dist <= outer and not (ahead > -1.0 and ahead < street_band):
+			if dist >= inner and dist <= outer and not (ahead > -1.0 and ahead < street_band) and not _inside(blocked, p):
 				var key: String = "tree" if dist >= trees_from and h % int(cfg["tree_every"]) == 0 else "bush"
 				if key == "tree" or h % int(cfg["bush_every"]) == 0:
 					var def: Dictionary = street[key]
@@ -38,6 +39,13 @@ static func garden(parent: Node3D, layout: OfficeLayout) -> void:
 						float(h % 360))
 			z += step
 		x += step
+
+
+static func _inside(rects: Array[Rect2], p: Vector2) -> bool:
+	for r: Rect2 in rects:
+		if r.grow(0.8).has_point(p):
+			return true
+	return false
 
 
 ## Noktanın dikdörtgene uzaklığı (içindeyse 0).

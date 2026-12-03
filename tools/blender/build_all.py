@@ -15,6 +15,7 @@ import common  # noqa: E402
 import models  # noqa: E402
 import models_furniture as mf  # noqa: E402
 import models_props as mp  # noqa: E402
+import models_town as mt  # noqa: E402
 import characters as ch  # noqa: E402
 import characters_wear as ch_wear  # noqa: E402
 import import_ai  # noqa: E402
@@ -54,6 +55,7 @@ TARGETS = {
     "body_male": ("characters/body_male.glb", lambda: ch.character("male")),
     "body_neutral": ("characters/body_neutral.glb", lambda: ch.character("neutral")),
     **ch_wear.TARGETS,
+    **mt.TARGETS,
     "hand_phone": ("characters/props/hand_phone.glb", mp.hand_phone),
     "hand_cup": ("characters/props/hand_cup.glb", mp.hand_cup),
 }

@@ -1,0 +1,90 @@
+extends GutTest
+## K-160: ofisin çevresindeki mahalle (OfficeTown.plan): yollar ekranın ötesine uzanır, komşu binalar ofise, yollara
+## ve birbirine girmez, her açılışta aynı yerleşir.
+
+var data: GameData
+
+
+func before_all() -> void:
+	data = GameData.load_from()
+
+
+func _layout(level: int) -> OfficeLayout:
+	var sim: Simulation = Simulation.new(data, 4)
+	sim.state.office_level = level
+	sim.build.refresh(sim.state)
+	return sim.build.layout(sim.state)
+
+
+func _bands(plan: Dictionary) -> Array[Rect2]:
+	var band: float = float(data.models["street_layout"]["sidewalk_width"]) * 2.0 + float(data.models["street_layout"]["road_width"])
+	var out: Array[Rect2] = []
+	for road: Dictionary in plan["roads"]:
+		var along: Vector2 = road["along"]
+		var across: Vector2 = Vector2(along.y, along.x)
+		var half: Vector2 = (along * float(road["length"]) * 0.5 + across * band * 0.5).abs()
+		out.append(Rect2((road["mid"] as Vector2) - half, half * 2.0))
+	return out
+
+
+func test_neighbours_stay_out_of_office_roads_and_each_other() -> void:
+	for level: int in [1, 2, 3, 4, 5]:
+		var layout: OfficeLayout = _layout(level)
+		var plan: Dictionary = OfficeTown.plan(layout, level)
+		var lots: Array = plan["lots"]
+		assert_gt(lots.size(), 10, "mahallede komşu var (ofis %d)" % level)
+		var office: Rect2 = Rect2(Vector2.ZERO, layout.size)
+		var bands: Array[Rect2] = _bands(plan)
+		var bad: int = 0
+		for i: int in lots.size():
+			var r: Rect2 = lots[i]["rect"]
+			assert_true(data.models["town"].has(lots[i]["id"]))
+			bad += int(r.intersects(office) or r.intersects(plan["plot"]))
+			bad += int(not (lots[i]["lot"] as Rect2).grow(0.01).encloses(r))
+			for b: Rect2 in bands:
+				bad += int(r.intersects(b))
+			for j: int in range(i + 1, lots.size()):
+				bad += int(r.intersects(lots[j]["rect"]))
+		assert_eq(bad, 0, "bina ofise, yola, başka binaya girmiyor ve parselinde (ofis %d)" % level)
+
+
+func test_streets_reach_past_the_view() -> void:
+	var layout: OfficeLayout = _layout(2)
+	var plan: Dictionary = OfficeTown.plan(layout, 2)
+	var r: float = OfficeTown.reach(layout)
+	assert_gt(r, layout.size.length() * 2.0 + 6.0, "mahalle en uzak kameranın baktığı yerden öteye uzanıyor")
+	var main: Dictionary = plan["roads"][0]
+	assert_almost_eq(float(main["length"]), r * 2.0, 0.01)
+	var cross: int = 0
+	for road: Dictionary in plan["roads"]:
+		cross += int((road["along"] as Vector2).is_equal_approx(Vector2(0, 1)))
+	assert_gte(cross, 2, "ofisin iki yanında ara sokak")
+	assert_gt((plan["cars"] as Array).size(), 0)
+	assert_gt((plan["trees"] as Array).size(), 10)
+
+
+func test_same_town_every_time() -> void:
+	var layout: OfficeLayout = _layout(3)
+	var a: Dictionary = OfficeTown.plan(layout, 3)
+	var b: Dictionary = OfficeTown.plan(layout, 3)
+	assert_eq(var_to_str(a["lots"]), var_to_str(b["lots"]))
+	assert_eq(var_to_str(a["cars"]), var_to_str(b["cars"]))
+
+
+func test_bigger_office_bigger_buildings() -> void:
+	var small: Array = OfficeTown.plan(_layout(1), 1)["lots"]
+	var big: Array = OfficeTown.plan(_layout(5), 5)["lots"]
+	var houses: int = 0
+	for lot: Dictionary in small:
+		houses += int(bool(data.models["town"][lot["id"]].get("house", false)))
+	var towers: int = 0
+	for lot: Dictionary in big:
+		towers += int(str(lot["id"]).begins_with("apartment") or lot["id"] == "office_block")
+	assert_gt(float(houses) / small.size(), 0.6, "garaj çevresi çoğunlukla ev")
+	assert_gt(float(towers) / big.size(), 0.6, "plaza çevresi çoğunlukla apartman ve iş binası")
+
+
+func test_town_models_exist() -> void:
+	var root: String = str(data.models["root"])
+	for id: String in data.models["town"]:
+		assert_true(ResourceLoader.exists(root + str(data.models["town"][id]["model"])), id)

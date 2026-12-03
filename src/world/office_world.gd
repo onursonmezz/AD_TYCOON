@@ -72,8 +72,10 @@ func _build(level: int) -> void:
 	layout = GameState.sim.build.layout(GameState.sim.state)
 	var look: Dictionary = WorldLook.cfg()
 	var margin: Array = look["ground"]["margin"]
+	# Çimen mahallenin sonuna kadar (K-160): kamera sınırında da kenar görünmesin.
+	var town: float = OfficeTown.reach(layout) * 2.0 + float(look["ground"]["town_pad"])
 	var ground: MeshInstance3D = _box(Vector3(layout.size.x * 0.5, -0.06, layout.size.y * 0.5),
-		Vector3(layout.size.x + float(margin[0]), 0.1, layout.size.y + float(margin[1])), Color.WHITE)
+		Vector3(layout.size.x + maxf(float(margin[0]), town), 0.1, layout.size.y + maxf(float(margin[1]), town)), Color.WHITE)
 	ground.material_override = WorldLook.ground_material()
 	for room: Dictionary in layout.rooms:
 		var r: Rect2 = room["rect"]

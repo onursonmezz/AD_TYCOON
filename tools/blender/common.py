@@ -66,6 +66,13 @@ PALETTE = [
     ("red", "#D2574A"),
     ("lamp_green", "#2C4A3A"),
     ("denim", "#46566E"),
+    # Mahalle (K-160): çatı, tuğla, sıva, cam, araba.
+    ("roof_slate", "#5D6671"),
+    ("brick", "#B0644C"),
+    ("plaster", "#E8D3AE"),
+    ("glass", "#9CC7D6"),
+    ("car_blue", "#4E7FA8"),
+    ("car_yellow", "#E3B648"),
 ]
 _INDEX = {name: i for i, (name, _) in enumerate(PALETTE)}
 

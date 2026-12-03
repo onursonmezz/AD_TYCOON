@@ -2112,3 +2112,35 @@ iki sınırı ("dış yüzde iç duvar kâğıdı", "kapı üstünde lento yok")
   - Kuşbakışında kesilen dış duvardaki kasanın dikmeleri kesik boya iner, başlık ve lento gizlenir.
 - **Testler:** `tests/test_wall_builder.gd` (yay parçası yok ve dört köşe kapanıyor; her ofiste girişin ve kapalı
   odaların kasası var; oyuncu kapısı kasalanıyor; dış duvarın cephesi cephe renginde ve 3D'de kasalar kuruluyor).
+
+## K-160 — Ofisin çevresinde mahalle (2026-12-03)
+Orgo: "çevre de çok boş. kamerayı sınıra kadar ittiğimizde boşluğu görüyoruz … kameranın mevcut kamera sınırına
+geldiğimizde yine durur ama boş kesilmiş bir şey görmeyiz. sims oyunlarındaki gibi". Kamera sınırı değişmedi; ekrana
+giren her yer dolu. Orgo'nun seçimi: komşu binalar **Blender modeli**.
+- **Modeller (`tools/blender/models_town.py`, `assets/models/town/`):** iki tek katlı ev, iki iki katlı ev (renk
+  çeşitleri), köşe dükkânı (tenteli vitrin), iki dört katlı apartman, altı katlı iş binası, üç renkte park etmiş araba.
+  Ortak palet tarzında, dört yüzde pencere (arka sıradaki evlerin arkası ofisten görünür). Palete 6 renk eklendi
+  (sona; eski modellerin renkleri kaymaz). Önde taşan saçak/tente modeli kaydırmasın diye taban ortalanıyor.
+  Üretim: `blender --background --python tools/blender/build_all.py -- --only=house_small_a,...` (adlar `models_town.TARGETS`).
+- **Yerleşim (`src/world/office_town.gd`, `OfficeTown`; ayarlar `models.json neighborhood` ve `town`):**
+  - Binanın önündeki yol iki yöne `reach` kadar uzar (bina köşegeni × 1,8 + 50 m; ofis büyüdükçe kamera da
+    uzaklaştığı için). Ana yola paralel yollar ve aralarında sırt sırta iki parsel sırası (19 m); ofisin iki yanında
+    12 m ötede, sonra 46 m'de bir ara sokak. Kaldırım kesişen yolun şeridinde kesilir; şerit çizgileri ve yaya
+    geçitleri tek çizimle (MultiMesh).
+  - Her parselde yola bakan bir bina; karışım ofis seviyesine göre (1–2 ev ağırlıklı, 3 karışık, 4–5 apartman ve iş
+    binası). Evlerin önünde çit (ofise 40 m'den yakınsa), bahçede ağaç, bazı kaldırım kenarlarında araba. Ana yolun iki
+    kaldırımında ağaç ve lamba sırası.
+  - Seçimler noktanın kendi özetinden (hash): her açılışta aynı, oyunun zarına (`state.rng`) dokunmaz. Yalnız görünüş.
+  - Ofis parseli (bina + 6 m) boş kalır; mevcut bahçe ağaçları yollara ve komşu parsellere konmaz.
+- **Çimen** mahallenin sonuna kadar (`look.json ground.town_pad`).
+- **Sis kamerayla uzaklaşır** (`look.json environment.fog.follow_begin/follow_end`: kamera uzaklığı × 1,1 / × 2,1, en az
+  eski 34 / 70 m). Önceden en büyük ofiste en uzaktan bakınca her şey sisin içinde kayboluyordu; küçük ofiste görünüş
+  aynı.
+- **Kapsam dışı:** hareket eden araba ve yayalar, gece ışıkları, döneme göre farklı araba modelleri.
+- **Performans (perf_check, 60 çalışan, ofis 5):** ort. 6,0 ms (167 FPS), %99 9,2 ms; çizim çağrısı ~1000 (mahalle
+  yokken 966). Hedef 16,7 ms.
+- **Araç:** `screenshot.tscn -- --edge [--level=N]` en uzak yakınlıkta kaydırma sınırının dört köşesini çeker.
+- **Testler (`tests/test_town.gd`):** her ofiste komşular ofise, yollara ve birbirine girmez ve parselinde; yol
+  görüş alanının ötesine uzanır, iki yanda ara sokak, araba ve ağaç var; aynı plan her seferinde aynı; küçük ofis
+  çevresi çoğunlukla ev, büyük ofis çevresi çoğunlukla apartman/iş binası; model dosyaları var. `test_models` model
+  sayısına mahalleyi katıyor.

@@ -10,7 +10,7 @@ static func slots(data: GameData) -> Array[Dictionary]:
 		var f: Dictionary = data.furniture[id]
 		out.append({"name": "furniture." + id, "rel": str(f["model"]),
 			"size": Vector2(float(f["size"][0]), float(f["size"][1])), "height": float(f["height"])})
-	for group: String in ["props", "equipment", "street", "decor"]:
+	for group: String in ["props", "equipment", "street", "decor", "town"]:
 		var g: Dictionary = data.models[group]
 		for id: String in g:
 			out.append({"name": "%s.%s" % [group, id], "rel": str(g[id]["model"]),

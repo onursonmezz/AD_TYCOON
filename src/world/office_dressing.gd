@@ -63,7 +63,7 @@ func build(parent: Node3D, layout: OfficeLayout, state: SimState, walls: Array[D
 	_room_decor(parent)
 	OfficeLights.rooms(parent, layout)
 	_street(parent, layout)
-	OfficeOutdoor.garden(parent, layout)
+	OfficeOutdoor.garden(parent, layout, OfficeTown.build(parent, layout, state.office_level))
 	_visual_root = Node3D.new()
 	_visual_root.name = "KeyVisuals"
 	parent.add_child(_visual_root)
@@ -235,7 +235,7 @@ static func _v2(a: Array) -> Vector2:
 	return Vector2(float(a[0]), float(a[1]))
 
 
-## Girişin önünde kaldırım ve yol; kaldırımda ağaçlar, lambalar, bank; köşede billboard (GDD 21.1, 21.4).
+## Girişin önündeki kaldırımda ağaçlar, lambalar, bank; köşede billboard (GDD 21.1, 21.4).
 func _street(parent: Node3D, layout: OfficeLayout) -> void:
 	var cfg: Dictionary = _m()["street_layout"]
 	var street: Dictionary = _m()["street"]
@@ -245,11 +245,9 @@ func _street(parent: Node3D, layout: OfficeLayout) -> void:
 	var edge_len: float = layout.size.x if t.x > 0.5 else layout.size.y
 	var mid: Vector2 = layout.size * 0.5 + n * (layout.size * 0.5).dot(n.abs())
 	var sw: float = float(cfg["sidewalk_width"])
-	var road: float = float(cfg["road_width"])
 	var length: float = edge_len + 12.0
 	var yaw: float = rad_to_deg(atan2(n.x, n.y))
-	OfficeOutdoor.strip(parent, mid + n * (sw * 0.5), t, length, sw, 0.03, color_of(cfg["sidewalk_color"]), "sidewalk")
-	OfficeOutdoor.strip(parent, mid + n * (sw + road * 0.5), t, length, road, 0.01, color_of(cfg["road_color"]), "road")
+	# Kaldırım ve yol şeritlerini mahalle (OfficeTown, K-160) çizer; burada binanın önündeki ağaç, lamba ve bank.
 	var step: float = float(cfg["tree_step"])
 	var k: int = 0
 	var x: float = -length * 0.5 + step * 0.5

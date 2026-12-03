@@ -105,6 +105,13 @@ static func apply_camera(camera: Camera3D, distance: float) -> void:
 	# Yakın bulanıklık kamera mesafesine göre (maket hissi: ekranın alt kenarı da hafif yumuşar).
 	attrs.dof_blur_near_distance = distance * float(near["distance_factor"]) if near.has("distance_factor") else float(near["distance"])
 	attrs.dof_blur_near_transition = distance * float(near["transition_factor"]) if near.has("transition_factor") else float(near["transition"])
+	# Sis kamerayla uzaklaşır (K-160): büyük ofiste en uzaktan bakınca da ofis ve mahalle sisin içinde kaybolmasın.
+	var f: Dictionary = cfg()["environment"]["fog"]
+	if f.has("follow_begin") and camera.is_inside_tree():
+		var env: Environment = camera.get_world_3d().environment
+		if env != null:
+			env.fog_depth_begin = maxf(float(f["begin"]), distance * float(f["follow_begin"]))
+			env.fog_depth_end = maxf(float(f["end"]), distance * float(f["follow_end"]))
 
 
 ## Kenar kararması (vinyet): 3D görüntünün üstüne yarı saydam radyal katman.

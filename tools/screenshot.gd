@@ -5,6 +5,7 @@ extends Node
 ## Çalıştırma (pencere açılır): godot --path . res://tools/screenshot.tscn -- [--out=docs/screenshots] [--tag=ad]
 ##   [--samples] (deneme modelleriyle) [--level=2] [--year=2020] [--no-era-lock] (kadro her dönemden)
 ##   [--tour] (yalnızca gezinti modu, K-148: giriş, dönüş, çalışma alanı, canlılık, sokak)
+##   [--edge] (yalnızca kamera sınırı: en uzak yakınlıkta dört köşeye kaydırılmış kuşbakışı)
 
 const W: int = 1920
 const H: int = 1080
@@ -14,6 +15,7 @@ var _tag: String = ""
 var _samples: bool = false
 var _level: int = 2
 var _tour: bool = false
+var _edge: bool = false
 var _year: int = 2000  # başlangıç yılı (--year=2020: kadro karakterlerini görmek için)
 
 
@@ -31,6 +33,8 @@ func _ready() -> void:
 			_year = int(arg.trim_prefix("--year="))
 		elif arg == "--tour":
 			_tour = true
+		elif arg == "--edge":
+			_edge = true
 		elif arg == "--no-era-lock":
 			StaffSystem.era_lock = false
 	if not _out.begins_with("res://") and not _out.begins_with("user://") and not _out.is_absolute_path():
@@ -53,6 +57,10 @@ func _run() -> void:
 	_make_agency()
 	if _tour:
 		await _tour_shots()
+		get_tree().quit()
+		return
+	if _edge:
+		await _edge_shots()
 		get_tree().quit()
 		return
 	# 1) Yalnızca dünya (referanslar gibi tam ekran 3D).
@@ -80,6 +88,24 @@ func _run() -> void:
 	print("Ekran görüntüleri: %s" % ProjectSettings.globalize_path(_out))
 	get_tree().quit()
 
+
+
+## Kamera sınırı: en uzaktan, bakılan nokta kaydırma sınırının dört köşesinde (çevre boş kalıyor mu).
+func _edge_shots() -> void:
+	var view: OfficeView = OfficeView.new()
+	add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await _wait(2.0)
+	var rig: CameraRig = view.world.rig
+	rig.zoom(40.0)
+	await _wait(1.5)
+	await _shot("edge_far")
+	var dirs: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for i: int in dirs.size():
+		rig.pan(dirs[i] * 1000.0)
+		await _wait(1.5)
+		await _shot("edge_%d" % i)
+	view.queue_free()
 
 
 ## Gezinti modu (K-148): ana ekrandan F ile girilmiş gibi; bakış ve konum elle verilir.

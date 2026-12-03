@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## Ofisin çevresinde mahalle (2026-12-03)
+- Ofis artık bir mahallenin içinde: önündeki yol ekranın ötesine uzanıyor, karşısında ve yanlarında komşu evler,
+  dükkânlar, apartmanlar var; ara sokaklar, yaya geçitleri, park etmiş arabalar, çitler, ağaçlar, lambalar.
+- Kamerayı sınırına kadar kaydırıp en uzaktan baksan da kesik kenar ya da boş çimen görmezsin; uzaktakiler sise karışır.
+- Mahalle ofisle büyür: garaj ve küçük ofisin çevresi evler, büyük ofislerin çevresi apartman ve iş binaları.
+- Büyük ofiste en uzaktan bakınca her şey sisin içinde kayboluyordu; sis artık kamerayla uzaklaşıyor.
+- Nasıl test ederim:
+  1. Oyunu aç, fare tekerleğiyle en uzağa çık, kamerayı dört yöne sonuna kadar kaydır: her yerde yol, bina, ağaç olmalı.
+  2. Kamerayı döndür: ofisin arkasında da evler (arka yüzleri) ve arka sokak görünmeli.
+  3. Büyük ofise taşın: çevredeki binalar apartman ve iş binasına dönmeli; en uzaktan bakınca ofis sisin içinde
+     kaybolmamalı.
+  4. Hızlı bakış: `godot --path . res://tools/screenshot.tscn -- --edge --level=5` (dört köşe + en uzak).
+
 ## Duvarlar: ayrı dış cephe, keskin köşeler, kapı kasaları (2026-12-03)
 - Binanın dışı artık içerideki duvar kâğıdını göstermiyor; dış cephe kendi sıva renginde. Odanın rengi yalnız içeride.
 - Duvar köşeleri yuvarlak değil, dik ve keskin. Duvar üstündeki ahşap pervazın uçları da kare.
