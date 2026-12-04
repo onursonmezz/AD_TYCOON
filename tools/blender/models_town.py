@@ -97,6 +97,48 @@ def _door(b: Builder, x: float, front_y: float, color: str, w: float = 1.0, h: f
     b.box((w + 0.6, 0.6, 0.14), (x, front_y - 0.3, 0.07), "steel", bevel=0.03, segments=1)
 
 
+def _window_box(b: Builder, x: float, front_y: float, z: float) -> None:
+    """Pencere altında çiçek kutusu (K-163): ahşap kutu, yeşillik ve renkli çiçekler."""
+    import random
+    rng = random.Random(int(x * 10) + int(z * 10))
+    b.box((1.1, 0.26, 0.22), (x, front_y - 0.16, z), "wood", bevel=0.02, segments=1)
+    for i in range(4):
+        px = x - 0.39 + i * 0.26
+        b.blob(0.1, (px, front_y - 0.16, z + 0.17), "leaf_dark", subdiv=1, rng=rng)
+        b.blob(0.07, (px, front_y - 0.2, z + 0.26), ("pastel_pink", "red", "pastel_yellow", "white_soft")[i % 4], subdiv=1, rng=rng)
+
+
+def _door_lamp(b: Builder, x: float, front_y: float, z: float) -> None:
+    """Kapı lambası: duvar ayağı ve sarı fener."""
+    b.box((0.06, 0.12, 0.06), (x, front_y - 0.06, z), "charcoal", bevel=0.0)
+    b.box((0.16, 0.16, 0.24), (x, front_y - 0.16, z - 0.05), "pastel_yellow", bevel=0.02, segments=1)
+    b.box((0.2, 0.2, 0.04), (x, front_y - 0.16, z + 0.09), "charcoal", bevel=0.01, segments=1)
+
+
+def _shop_icon(b: Builder, kind: str, y: float, z: float) -> None:
+    """Dükkân tabelasının ortasında yazısız ikon: fırında ekmek, berberde makas ve direk, çiçekçide çiçek."""
+    if kind == "bakery":
+        b.blob(0.28, (0, y, z), "wood", subdiv=2, squash=(1.6, 0.5, 0.7))
+        for dx in (-0.2, 0.0, 0.2):
+            b.box((0.04, 0.05, 0.2), (dx, y - 0.12, z + 0.02), "wood_light", bevel=0.0, rot_y=0.4)
+    elif kind == "barber":
+        for s in (-1.0, 1.0):
+            b.box((0.05, 0.04, 0.42), (0, y, z), "white_soft", bevel=0.0, rot_y=0.5 * s)
+            b.prism(10, 0.08, 0.04, (0.12 * s, y, z - 0.2), "white_soft", rot_x=math.pi * 0.5, bevel=0.0)
+        for i in range(6):
+            b.cylinder(0.07, 0.07, 0.2, (-4.9, y + 0.15, 0.9 + i * 0.2), "red" if i % 2 == 0 else "white_soft", segments=10, bevel=0.0)
+        b.blob(0.09, (-4.9, y + 0.15, 2.15), "car_blue", subdiv=1)
+    elif kind == "florist":
+        for i, c in enumerate(("red", "pastel_yellow", "neon_pink")):
+            px = -0.3 + i * 0.3
+            b.box((0.03, 0.03, 0.3), (px, y, z - 0.1), "leaf_dark", bevel=0.0)
+            b.blob(0.11, (px, y - 0.03, z + 0.08), c, subdiv=1)
+        # Kapı önünde çiçek kovaları
+        for i, x in enumerate((-4.2, -3.6, 3.6, 4.2)):
+            b.cylinder(0.18, 0.16, 0.35, (x, y - 0.3, 0.0), "steel", segments=10, bevel=0.0)
+            b.blob(0.24, (x, y - 0.3, 0.55), ("pastel_pink", "red", "pastel_yellow", "white_soft")[i], subdiv=1)
+
+
 # --- binalar -----------------------------------------------------------------------
 
 def house_small(wall: str = "cream", roof: str = "terracotta", door: str = "sage") -> None:
@@ -109,6 +151,11 @@ def house_small(wall: str = "cream", roof: str = "terracotta", door: str = "sage
     _windows_around(b, W, D, 1.75, front_skip=2.0)
     top = _roof(b, W, D, H + 0.2, 32.0, roof)
     b.box((0.6, 0.6, 1.4), (W * 0.25, D * 0.15, top - 0.3), "brick", bevel=0.04, segments=1)
+    # K-163 cephe: ön pencerelerin altında çiçek kutusu, kapının yanında lamba, basamakta paspas
+    for x in (-W / 3.0, W / 3.0):
+        _window_box(b, x, -D * 0.5, 1.0)
+    _door_lamp(b, 0.85, -D * 0.5, 2.3)
+    b.box((0.9, 0.42, 0.02), (0, -D * 0.5 - 0.35, 0.15), "terracotta", bevel=0.0)
     _centered(b)
 
 
@@ -124,12 +171,19 @@ def house_two(wall: str = "pastel_blue", roof: str = "roof_slate", door: str = "
     _windows_around(b, W, D, 1.75, front_skip=0.0, step=2.6)
     _windows_around(b, W, D, F + 1.65, step=2.6)
     _roof(b, W, D, F * 2 + 0.2, 30.0, roof)
+    # K-163 cephe: üst kat pencerelerinin altında çiçek kutusu, kapı yanında lamba, paspas
+    for x in (-2.0, 2.0):
+        _window_box(b, x, -D * 0.5, F + 0.9)
+    _door_lamp(b, -0.75, -D * 0.5, 2.3)
+    b.box((0.9, 0.42, 0.02), (-1.6, -D * 0.5 - 0.35, 0.15), "terracotta", bevel=0.0)
     _centered(b)
 
 
-def shop() -> None:
-    """Köşe dükkânı: zemin katta geniş vitrin ve tenteli giriş, üstte bir kat konut, düz çatı ve korkuluk. 10 × 8 m."""
+def shop(kind: str = "") -> None:
+    """Köşe dükkânı: zemin katta geniş vitrin ve tenteli giriş, üstte bir kat konut, düz çatı ve korkuluk. 10 × 8 m.
+    kind (K-163): "bakery" fırın, "barber" berber, "florist" çiçekçi — tabela rengi, tente rengi ve ikonu; boş: eski düz dükkân."""
     b = Builder("shop")
+    sign, stripe = {"bakery": ("mustard", "red"), "barber": ("car_blue", "car_blue"), "florist": ("pastel_pink", "sage")}.get(kind, ("cream", "red"))
     W, D, F = 10.0, 8.0, 3.2
     b.box((W, D, F * 2 + 0.4), (0, 0, F + 0.2), "plaster", bevel=0.06, segments=1)
     b.box((W + 0.2, D + 0.2, 0.5), (0, 0, F * 2 + 0.6), "white_soft", bevel=0.05, segments=1)  # korkuluk
@@ -140,10 +194,15 @@ def shop() -> None:
         b.box((3.4, 0.1, 1.9), (x, -D * 0.5 - 0.08, 1.45), "glass", bevel=0.01, segments=1)
     b.box((1.2, 0.1, 2.1), (0, -D * 0.5 - 0.08, 1.25), "wood_dark", bevel=0.02, segments=1)
     # Tabela ve tente
-    b.box((W - 1.0, 0.16, 0.6), (0, -D * 0.5 - 0.08, F + 0.05), "cream", bevel=0.03, segments=1)
+    b.box((W - 1.0, 0.16, 0.6), (0, -D * 0.5 - 0.08, F + 0.05), sign, bevel=0.03, segments=1)
+    _shop_icon(b, kind, -D * 0.5 - 0.2, F + 0.05)
+    # Vitrinin arkasında ürünler (renkli kutular), K-163
+    for i, x in enumerate((-3.8, -3.0, -2.2, -1.5, 1.5, 2.2, 3.0, 3.8)):
+        c = ("mustard", "pastel_pink", "pastel_mint", "terracotta")[i % 4]
+        b.box((0.5, 0.4, 0.35 + 0.15 * (i % 2)), (x, -D * 0.5 + 0.35, 0.75), c, bevel=0.02, segments=1)
     for i in range(7):
         x = -W * 0.5 + 0.6 + (i + 0.5) * (W - 1.2) / 7
-        b.box(((W - 1.2) / 7, 1.2, 0.08), (x, -D * 0.5 - 0.6, 2.75), "red" if i % 2 == 0 else "white_soft",
+        b.box(((W - 1.2) / 7, 1.2, 0.08), (x, -D * 0.5 - 0.6, 2.75), stripe if i % 2 == 0 else "white_soft",
               bevel=0.01, segments=1, rot_x=-0.35)
     # Üst kat: dört yüzde pencere; zemin katın yanlarında ve arkasında da
     _windows_around(b, W, D, F + 1.8, step=2.4)
@@ -176,6 +235,21 @@ def apartment(wall: str = "pastel_yellow") -> None:
                 b.box((2.4, 1.0, 0.12), (x, -D * 0.5 - 0.5, 0.3 + k * F + 0.1), "white_soft", bevel=0.03, segments=1)
                 b.box((2.4, 0.06, 0.9), (x, -D * 0.5 - 0.98, 0.3 + k * F + 0.6), "charcoal", bevel=0.01, segments=1)
     b.box((1.6, 1.6, 1.2), (W * 0.25, D * 0.2, H + 1.2), "steel", bevel=0.05, segments=1)  # çatı kulübesi
+    # K-163 cephe: balkonlarda saksılar, yan duvarda klima dış üniteleri
+    import random
+    rng = random.Random(3)
+    for k in range(1, N):
+        for x in (-3.6, 3.6):
+            for dx in (-0.8, 0.0, 0.8):
+                if rng.random() < 0.6:
+                    zb = 0.3 + k * F + 0.16
+                    b.cylinder(0.14, 0.11, 0.25, (x + dx, -D * 0.5 - 0.75, zb), "terracotta", segments=8, bevel=0.0)
+                    b.blob(0.2, (x + dx, -D * 0.5 - 0.75, zb + 0.4), "leaf", subdiv=1, rng=rng)
+    for k in range(N):
+        for y in (-2.0, 2.0):
+            if (k + int(y)) % 2 == 0:
+                b.box((0.3, 0.8, 0.55), (W * 0.5 + 0.15, y, 0.3 + k * F + 0.8), "white_soft", bevel=0.03, segments=1)
+                b.prism(12, 0.2, 0.04, (W * 0.5 + 0.31, y, 0.3 + k * F + 0.8), "charcoal", bevel=0.0)
     _centered(b)
 
 
@@ -225,6 +299,9 @@ TARGETS = {
     "house_two_a": ("town/house_two_a.glb", lambda: house_two("pastel_blue", "roof_slate", "terracotta")),
     "house_two_b": ("town/house_two_b.glb", lambda: house_two("pastel_mint", "terracotta_dark", "wood_dark")),
     "shop": ("town/shop.glb", shop),
+    "shop_bakery": ("town/shop_bakery.glb", lambda: shop("bakery")),
+    "shop_barber": ("town/shop_barber.glb", lambda: shop("barber")),
+    "shop_florist": ("town/shop_florist.glb", lambda: shop("florist")),
     "apartment_a": ("town/apartment_a.glb", lambda: apartment("pastel_yellow")),
     "apartment_b": ("town/apartment_b.glb", lambda: apartment("brick")),
     "office_block": ("town/office_block.glb", office_block),
@@ -285,14 +362,13 @@ TARGETS["fountain"] = ("town/fountain.glb", fountain)
 TARGETS["playground"] = ("town/playground.glb", playground)
 
 
-def flower_bed() -> None:
+def flower_bed(colors: tuple = ("pastel_pink", "pastel_yellow", "red", "white_soft", "neon_pink", "mustard")) -> None:
     """Çiçek tarhı: alçak taş kenarlı toprak, üstünde renkli çiçek kümeleri. 2.0 × 0.8 m."""
     import random
     b = Builder("flower_bed")
     rng = random.Random(5)
     b.box((2.0, 0.8, 0.22), (0, 0, 0.11), "steel", bevel=0.04, segments=1)
     b.box((1.86, 0.66, 0.05), (0, 0, 0.21), "soil", bevel=0.01, segments=1)
-    colors = ["pastel_pink", "pastel_yellow", "red", "white_soft", "neon_pink", "mustard"]
     for i in range(9):
         x = -0.78 + i * 0.195
         for y in (-0.15, 0.15):
@@ -303,6 +379,7 @@ def flower_bed() -> None:
 
 
 TARGETS["flower_bed"] = ("town/flower_bed.glb", flower_bed)
+TARGETS["flower_bed_b"] = ("town/flower_bed_b.glb", lambda: flower_bed(("pastel_blue", "white_soft", "car_blue", "pastel_mint", "pastel_yellow", "white_soft")))
 
 
 # --- sokak donanımı (K-162) ------------------------------------------------------------
@@ -338,3 +415,130 @@ def crossing_sign() -> None:
 
 TARGETS["traffic_light"] = ("town/traffic_light.glb", traffic_light)
 TARGETS["crossing_sign"] = ("town/crossing_sign.glb", crossing_sign)
+
+
+
+# --- sokak eşyaları ve park ayrıntıları (K-163) -------------------------------------------
+
+def trash_bin() -> None:
+    """Çöp kutusu: koyu yeşil gövde, kapak, ayak. Çap 0.5 m."""
+    b = Builder("trash_bin")
+    b.cylinder(0.22, 0.25, 0.8, (0, 0, 0.05), "lamp_green", segments=14, bevel=0.02)
+    b.cylinder(0.27, 0.27, 0.06, (0, 0, 0.85), "charcoal", segments=14, bevel=0.02)
+    b.cylinder(0.12, 0.12, 0.05, (0, 0, 0.0), "charcoal", segments=10, bevel=0.0)
+    b.box((0.2, 0.04, 0.12), (0, -0.24, 0.6), "white_soft", bevel=0.01, segments=1)
+    _centered(b)
+
+
+def planter() -> None:
+    """Büyük beton saksı: kare saksı, toprak, tombul çalı ve çiçekler. 1.0 × 1.0 m."""
+    import random
+    rng = random.Random(9)
+    b = Builder("planter")
+    b.box((1.0, 1.0, 0.55), (0, 0, 0.275), "steel", bevel=0.05, segments=1)
+    b.box((0.86, 0.86, 0.05), (0, 0, 0.53), "soil", bevel=0.0)
+    b.blob(0.38, (0, 0, 0.85), "leaf", subdiv=2, rng=rng)
+    for k in range(5):
+        a = math.tau * k / 5
+        b.blob(0.1, (math.cos(a) * 0.3, math.sin(a) * 0.3, 0.98), ("pastel_pink", "pastel_yellow", "red", "white_soft", "neon_pink")[k], subdiv=1, rng=rng)
+    _centered(b)
+
+
+def hydrant() -> None:
+    """Yangın musluğu: kırmızı gövde, kubbe başlık, iki yan ağız."""
+    b = Builder("hydrant")
+    b.cylinder(0.16, 0.16, 0.06, (0, 0, 0), "red", segments=12, bevel=0.01)
+    b.cylinder(0.12, 0.11, 0.55, (0, 0, 0.06), "red", segments=12, bevel=0.0)
+    b.blob(0.13, (0, 0, 0.64), "red", subdiv=1, squash=(1, 1, 0.8), wobble=0.0)
+    for s in (-1.0, 1.0):
+        b.cylinder(0.05, 0.05, 0.1, (0, 0, 0), "brass", segments=8, bevel=0.0)
+        b.prism(8, 0.05, 0.12, (s * 0.15, 0, 0.45), "brass", rot_x=0.0, bevel=0.0)
+    _centered(b)
+
+
+def mailbox() -> None:
+    """Posta kutusu: direk üstünde sarı kutu, ağzı önde."""
+    b = Builder("mailbox")
+    b.box((0.08, 0.08, 0.8), (0, 0, 0.4), "charcoal", bevel=0.0)
+    b.box((0.45, 0.35, 0.55), (0, 0, 1.08), "mustard", bevel=0.04, segments=1)
+    b.box((0.25, 0.04, 0.05), (0, -0.18, 1.2), "charcoal", bevel=0.0)
+    b.box((0.47, 0.37, 0.05), (0, 0, 1.38), "charcoal", bevel=0.02, segments=1)
+    _centered(b)
+
+
+def bike_rack() -> None:
+    """Bisiklet park yeri: üç ters U demir. 1.3 × 0.6 m."""
+    b = Builder("bike_rack")
+    for x in (-0.6, 0.0, 0.6):
+        for y in (-0.25, 0.25):
+            b.box((0.05, 0.05, 0.7), (x, y, 0.35), "steel", bevel=0.0)
+        b.box((0.05, 0.55, 0.05), (x, 0, 0.7), "steel", bevel=0.0)
+    _centered(b)
+
+
+def bus_stop() -> None:
+    """Otobüs durağı: çatı, arka ve yan cam, arkada bank, yanında yuvarlak durak levhalı direk. Ön yüz -Y (yola).
+    3.2 × 1.4 m; bankın oturma yeri ortadan 0.3 m arkada (models.json neighborhood.bus_stop.seat_back)."""
+    b = Builder("bus_stop")
+    for x in (-1.5, 1.5):
+        for y in (-0.6, 0.6):
+            b.box((0.08, 0.08, 2.4), (x, y, 1.2), "charcoal", bevel=0.0)
+    b.box((3.3, 1.5, 0.1), (0, 0, 2.45), "lamp_green", bevel=0.03, segments=1)
+    b.box((3.0, 0.04, 1.8), (0, 0.6, 1.2), "glass", bevel=0.0)
+    for x in (-1.5, 1.5):
+        b.box((0.04, 1.1, 1.8), (x, 0.0, 1.2), "glass", bevel=0.0)
+    b.box((2.2, 0.4, 0.06), (0, 0.3, 0.45), "wood", bevel=0.01, segments=1)
+    for x in (-0.9, 0.9):
+        b.box((0.06, 0.3, 0.42), (x, 0.3, 0.21), "charcoal", bevel=0.0)
+    b.box((1.0, 0.03, 1.4), (-0.9, 0.57, 1.3), "pastel_blue", bevel=0.0)  # reklam panosu
+    b.box((0.06, 0.06, 2.6), (1.8, -0.5, 1.3), "steel", bevel=0.0)
+    b.prism(16, 0.22, 0.04, (1.8, -0.5, 2.5), "lamp_green", rot_x=math.pi * 0.5, bevel=0.0)
+    b.prism(16, 0.16, 0.05, (1.8, -0.5, 2.5), "white_soft", rot_x=math.pi * 0.5, bevel=0.0)
+    _centered(b)
+
+
+def street_sign() -> None:
+    """Sokak adı levhası: direk ve birbirine dik, direğe ortalı iki yeşil levha (üstteki yerel X, alttaki Y boyunca;
+    yazıyı oyun koyar, yükseklikler models.json neighborhood.street_sign)."""
+    b = Builder("street_sign")
+    b.cylinder(0.04, 0.04, 2.9, (0, 0, 0), "steel", segments=10, bevel=0.0)
+    b.box((1.2, 0.04, 0.22), (0, 0, 2.62), "lamp_green", bevel=0.02, segments=1)
+    b.box((0.04, 1.2, 0.22), (0, 0, 2.36), "lamp_green", bevel=0.02, segments=1)
+    b.box((0.04, 0.04, 0.04), (0, 0, 2.92), "steel", bevel=0.0)
+    _centered(b)
+
+
+def seesaw() -> None:
+    """Tahterevalli: kum zemin, orta ayak, uzun tahta, iki tutamak. 3.0 × 1.0 m."""
+    b = Builder("seesaw")
+    b.box((3.2, 1.2, 0.08), (0, 0, 0.04), "pastel_yellow", bevel=0.03, segments=1)
+    b.box((0.3, 0.4, 0.45), (0, 0, 0.3), "red", bevel=0.04, segments=1)
+    b.box((2.9, 0.3, 0.06), (0, 0, 0.55), "car_blue", bevel=0.02, segments=1, rot_y=0.15)
+    for x in (-1.2, 1.2):
+        b.box((0.04, 0.3, 0.25), (x, 0, 0.55 + (0.18 if x < 0 else -0.18) + 0.15), "charcoal", bevel=0.0)
+    _centered(b)
+
+
+def pond() -> None:
+    """Küçük göl: taş kenar, su, nilüfer yaprakları ve kamışlar. Çap 4.4 m."""
+    import random
+    rng = random.Random(4)
+    b = Builder("pond")
+    b.cylinder(2.2, 2.2, 0.22, (0, 0, 0), "steel", segments=28, bevel=0.06)
+    b.cylinder(1.95, 1.95, 0.05, (0, 0, 0.16), "water_blue", segments=28, bevel=0.0)
+    for k in range(6):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(0.4, 1.5)
+        b.cylinder(0.2, 0.2, 0.02, (math.cos(a) * r, math.sin(a) * r, 0.21), "leaf_light", segments=10, bevel=0.0)
+        if k % 2 == 0:
+            b.blob(0.06, (math.cos(a) * r, math.sin(a) * r, 0.26), "pastel_pink", subdiv=1, rng=rng)
+    for k in range(7):
+        a = 2.3 + k * 0.12
+        b.box((0.03, 0.03, 0.7 + 0.1 * (k % 3)), (math.cos(a) * 1.8, math.sin(a) * 1.8, 0.5), "leaf_dark", bevel=0.0)
+    _centered(b)
+
+
+for _n, _f in (("trash_bin", trash_bin), ("planter", planter), ("hydrant", hydrant), ("mailbox", mailbox),
+               ("bike_rack", bike_rack), ("bus_stop", bus_stop), ("street_sign", street_sign), ("seesaw", seesaw),
+               ("pond", pond)):
+    TARGETS[_n] = ("town/%s.glb" % _n, _f)

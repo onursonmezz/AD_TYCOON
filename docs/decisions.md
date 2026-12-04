@@ -2201,3 +2201,32 @@ kopyalanmadı. Plan Orgo'nun onayıyla tek seferde yapıldı.
 - **Testler (`tests/test_street_life.gd`):** iki yön asla birlikte yeşil değil ve üç renk sırayla yanıyor; 90 sn
   boyunca arabalar şeritten çıkmıyor ve bir saniyedir kırmızı olan kavşağa girmiyor; hayat oyunun zarını ve kaydını
   değiştirmiyor; duraklatınca sokak duruyor.
+
+## K-163 — Daha ayrıntılı çevre (2026-12-04)
+Orgo: "Çevre tasarımını daha detaylı yap". Plan Orgo'nun onayıyla tek seferde yapıldı.
+- **Yeni Blender modelleri (`models_town.py`):** çöp kutusu, beton saksı, yangın musluğu, posta kutusu, bisiklet park
+  yeri, otobüs durağı (camlı, banklı, durak levhalı), sokak adı levhası, tahterevalli, küçük göl, ikinci renk çiçek
+  tarhı; üç dükkân çeşidi (fırın, berber, çiçekçi: tabela ve tente rengi, yazısız ikon, vitrinde ürünler; çiçekçinin
+  önünde çiçek kovaları, berberin yanında berber direği).
+- **Cephe ayrıntıları (modelin içinde, ek çizim yükü yok):** evlerde pencere altı çiçek kutusu, kapı lambası, paspas;
+  apartmanlarda balkon saksıları ve yan duvarda klima dış üniteleri.
+- **Yerleşim (`src/world/town_details.gd`, `TownDetails`; ayarlar `models.json neighborhood.furniture`, `bus_stop`,
+  `street_sign`, `ground`, `shop_variants`):**
+  - Kaldırım eşyaları 8 m'de bir, kaldırımın arsa tarafındaki kenarında (yaya çizgisinden ve yoldan uzak), sırayla çöp
+    kutusu, saksı, lamba, yangın musluğu, bisiklet park yeri, posta kutusu. Kavşak, ofis önü, bahçe/araba yolu ve ağaç
+    yakınında konmaz. Life çemberinin 1,4 katına kadar.
+  - Otobüs durağı: ana yolda iki tane (bu yanda ilk ara sokaktan sonra, karşıda ofisin karşısı), istenen yere en yakın
+    binalı parselin önünde, taş zeminli; o evin önüne çit ve araba yolu konmaz. Bankı yayaların oturma yerlerinden.
+  - Sokak adı levhası: life çemberindeki kavşakların bir köşesinde; iki levhada yolların adı (Label3D). Adlar uydurma,
+    `strings.csv` `STREET_NAME_1..14` (tr/en).
+  - Yerde: şeritte rögar kapakları (26 m'de bir), asfalt yamaları, kavşak girişlerinde kaldırım dibinde yağmur
+    ızgarası; parsellerin ve parkların çimeninde toprak lekeleri ve küçük çiçek kümeleri (binalar ve yollar dışında).
+    Hepsi MultiMesh.
+  - Bahçe ve park yolları kaldırımdan farklı taş: `look.json street.path` (karo dokusu, sıcak gri).
+  - Dükkân parselleri üç çeşitten biri olur (`shop_variants`).
+- **Park:** öbür arka çeyrekte tahterevalli; parkı 34 m'den genişse (ofisin arkasındaki) ön çeyrekte küçük göl; halka
+  yolun ön köşelerinde parka bakan bank ve yanında çöp kutusu; çiçek tarhları iki renk sırayla.
+- **Performans (perf_check, 60 çalışan, ofis 5):** önce ort. 8,2 ms / %99 9,3 ms; sonra ort. 8,1 ms / %99 8,3 ms,
+  çizim çağrısı 1020 → 1061. Fark ölçüm gürültüsü içinde.
+- **Testler (`test_town.gd`):** kaldırım eşyaları yolda ya da yaya çizgisinde değil; her ofiste ana yolda otobüs durağı
+  var; dükkânlar birden çok çeşit.

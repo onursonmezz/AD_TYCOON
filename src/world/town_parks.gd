@@ -43,7 +43,8 @@ static func park(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: fl
 		var ang: float = TAU * (float(k) + 0.5) / 4.0
 		var fp: Vector2 = pos.call(uc + cos(ang) * ring, dc + sin(ang) * ring)
 		var to_c: Vector2 = (pos.call(uc, dc) as Vector2) - fp
-		out["props"].append({"group": "town", "id": "flower_bed", "center": fp, "yaw": rad_to_deg(atan2(to_c.x, to_c.y))})
+		out["props"].append({"group": "town", "id": "flower_bed" if k % 2 == 0 else "flower_bed_b", "center": fp,
+			"yaw": rad_to_deg(atan2(to_c.x, to_c.y))})
 	# Banklar: meydanın arka kenarında çeşmeye bakar; halkanın ön kenarında parka bakar.
 	for s: float in [-1.0, 1.0]:
 		var bp: Vector2 = pos.call(uc + s * float(p["bench_offset"]), dc + plaza * 0.5 - 0.6)
@@ -59,6 +60,25 @@ static func park(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: fl
 	var play: Vector2 = Vector2(uc + side * minf(w * 0.25, inner_u - play_size.x * 0.5 - 0.3),
 		dc + pw * 0.5 + 0.4 + play_size.y * 0.5)
 	out["props"].append({"group": "town", "id": "playground", "center": pos.call(play.x, play.y), "yaw": road_yaw})
+	# K-163: öbür arka çeyrekte tahterevalli; geniş parkta ön çeyrekte küçük göl; halkanın ön köşelerinde bank ve çöp kutusu.
+	var town: Dictionary = DataDB.data.models["town"]
+	var saw_size: Vector2 = OfficeDressing._v2(town["seesaw"]["size"])
+	var saw: Vector2 = Vector2(uc - side * (plaza * 0.5 + 1.0 + saw_size.x * 0.5), dc + pw * 0.5 + 0.6 + saw_size.y * 0.5)
+	out["props"].append({"group": "town", "id": "seesaw", "center": pos.call(saw.x, saw.y), "yaw": road_yaw})
+	var pond_r: float = float(town["pond"]["size"][0]) * 0.5
+	var pond: Vector2 = Vector2(INF, INF)
+	if w >= float(p["pond_min_width"]):
+		pond = Vector2(uc + side * (pw * 0.5 + 1.0 + pond_r), (li + dc) * 0.5)
+		out["props"].append({"group": "town", "id": "pond", "center": pos.call(pond.x, pond.y), "yaw": 0.0})
+	for s2: float in [-1.0, 1.0]:
+		var bu: float = uc + s2 * (inner_u - 1.2)
+		var bp2: Vector2 = pos.call(bu, li + pw * 0.5 + 0.55)
+		var look2: Vector2 = (pos.call(bu, dc) as Vector2) - bp2
+		var bench2: Dictionary = {"group": "street", "id": "bench", "center": bp2, "yaw": rad_to_deg(atan2(look2.x, look2.y))}
+		out["props"].append(bench2)
+		out["benches"].append(bench2)
+		out["props"].append({"group": "town", "id": "trash_bin", "center": pos.call(bu - s2 * 1.2, li + pw * 0.5 + 0.4),
+			"yaw": bench2["yaw"]})
 	# Kenarlar: önde alçak çalı (park yoldan görünsün), arkada ve yanlarda ağaç.
 	var edge: float = float(p["edge_inset"])
 	var step: float = float(p["edge_step"])
@@ -85,7 +105,7 @@ static func park(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: fl
 			var g: Vector2 = Vector2(gu, gd) + Vector2(float(gh % 100) / 100.0 - 0.5, float((gh / 100) % 100) / 100.0 - 0.5) * grid * 0.4
 			var clear: bool = absf(g.y - dc) > pw * 0.5 + 1.2 and not (absf(g.x - uc) < pw * 0.5 + 1.2 and g.y < dc) \
 				and (absf(g.x - uc) > plaza * 0.5 + 1.2 or absf(g.y - dc) > plaza * 0.5 + 1.2) \
-				and (absf(g.x - play.x) > play_size.x * 0.5 + 1.2 or absf(g.y - play.y) > play_size.y * 0.5 + 1.2)
+				and (absf(g.x - play.x) > play_size.x * 0.5 + 1.2 or absf(g.y - play.y) > play_size.y * 0.5 + 1.2) 				and (absf(g.x - saw.x) > saw_size.x * 0.5 + 1.2 or absf(g.y - saw.y) > saw_size.y * 0.5 + 1.2) 				and g.distance_to(pond) > pond_r + 1.2 and absf(g.y - (li + pw * 0.5 + 0.55)) > 1.5
 			if clear:
 				if gh % 4 == 0:
 					out["props"].append({"group": "street", "id": "bush", "center": pos.call(g.x, g.y), "yaw": float(gh % 360)})
@@ -119,8 +139,9 @@ static func pocket(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: 
 
 ## Binanın önü: kaldırımdan kapıya yürüme yolu. Evlerde kapının bir yanında çiçek tarhı; öbür yanında ya araba yolu ve
 ## park etmiş araba (her drive_every evde bir) ya da çalı. Dönüş: araba yolunun u'su (çit orada açılır), yoksa INF.
+## no_drive: önünde otobüs durağı olan evde araba yolu yok.
 static func yard(out: Dictionary, at: Callable, c: Dictionary, bu: float, bsize: Vector2, front: float, face: float,
-		setback: float, toward_road: Vector2, house: bool, h: int) -> float:
+		setback: float, toward_road: Vector2, house: bool, h: int, no_drive: bool = false) -> float:
 	var y: Dictionary = c["yard"]
 	var pw: float = float(y["house_path"] if house else y["path"])
 	out["paths"].append({"center": at.call(bu, front - face * setback * 0.5), "along": toward_road.abs(), "length": setback,
@@ -129,9 +150,9 @@ static func yard(out: Dictionary, at: Callable, c: Dictionary, bu: float, bsize:
 		return INF
 	var s: float = 1.0 if h % 2 == 0 else -1.0
 	var yaw: float = rad_to_deg(atan2(toward_road.x, toward_road.y))
-	out["props"].append({"group": "town", "id": "flower_bed", "center": at.call(bu - s * bsize.x * 0.27,
+	out["props"].append({"group": "town", "id": "flower_bed" if h % 2 == 0 else "flower_bed_b", "center": at.call(bu - s * bsize.x * 0.27,
 		front - face * (setback - 0.6)), "yaw": yaw})
-	if (h / 13) % int(y["drive_every"]) != 0:
+	if no_drive or (h / 13) % int(y["drive_every"]) != 0:
 		out["props"].append({"group": "street", "id": "bush", "center": at.call(bu + s * (bsize.x * 0.5 - 0.7),
 			front - face * (setback - 0.7)), "yaw": float(h % 360)})
 		return INF

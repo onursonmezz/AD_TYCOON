@@ -1,5 +1,24 @@
 # Değişiklik günlüğü
 
+## Çevre daha ayrıntılı: sokak eşyaları, otobüs durağı, tabelalar, park (2026-12-04)
+- Kaldırımlarda çöp kutuları, çiçekli beton saksılar, lambalar, yangın muslukları, bisiklet park yerleri, posta kutuları.
+- Ana yolda iki otobüs durağı; bazen bankında biri oturuyor.
+- Kavşaklarda sokak adı levhaları (Lale Sk., Çınar Cd. gibi; İngilizcede çevrilmiş).
+- Dükkânlar artık fırın, berber, çiçekçi: renkli tabela, ikon, vitrinde ürünler.
+- Evlerin pencerelerinde çiçek kutuları, kapıda lamba; apartmanlarda balkon saksıları ve klimalar.
+- Parkta tahterevalli, büyük parkta küçük göl, köşelerde bank ve çöp kutusu; iki renk çiçek tarhı.
+- Yolda rögar kapakları, asfalt yamaları, kaldırım dibinde ızgaralar; çimende toprak lekeleri ve çiçekler; bahçe yolları
+  farklı taş.
+- Oyun aynı hızda (5. ofiste ortalama ~8 ms).
+- Nasıl test ederim:
+  1. Oyunu aç, kaldırıma yakınlaş: çöp kutusu, saksı, lamba gibi eşyalar olmalı; insanlar aralarından rahat yürümeli.
+  2. Ana yolda otobüs durağını bul (ofisin karşısı ya da bir sonraki kavşaktan sonra).
+  3. Kavşak köşesindeki yeşil levhaya yakınlaş: iki sokak adı yazmalı. Ayarlardan İngilizceye geçip haritayı yeniden
+     açınca İngilizce yazmalı.
+  4. Dükkânlara bak: fırın (sarı tabela, ekmek), berber (mavi, berber direği), çiçekçi (pembe, önünde çiçek kovaları).
+  5. Ofisin arkasındaki parkta tahterevalli ve büyük ofiste küçük göl olmalı.
+  6. Hızlı bakış: `godot --path . res://tools/screenshot.tscn -- --edge --level=2`.
+
 ## Sokaklar canlandı: kaldırım, trafik ışığı, geçen arabalar, yürüyen insanlar (2026-12-04)
 - Kaldırımlar yoldan yüksek ve önlerinde kenar taşı var; köşeleri dönüyor, yaya geçidinde rampayla yola iniyor.
 - Yaya geçitleri kaldırımın devamında; şerit çizgisi geçidin altından geçmiyor, önünde dur çizgisi var.

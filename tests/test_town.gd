@@ -121,3 +121,38 @@ func test_town_models_exist() -> void:
 	var root: String = str(data.models["root"])
 	for id: String in data.models["town"]:
 		assert_true(ResourceLoader.exists(root + str(data.models["town"][id]["model"])), id)
+
+
+## K-163: kaldırım eşyaları kaldırımda ve yayaların yürüdüğü çizgiden uzak; ana yolda otobüs durağı; dükkânlar çeşitli.
+func test_street_furniture_leaves_the_walkway_free() -> void:
+	var sl: Dictionary = data.models["street_layout"]
+	var rw: float = float(sl["road_width"])
+	var k: float = (rw + float(sl["sidewalk_width"])) * 0.5
+	for level: int in [2, 5]:
+		var layout: OfficeLayout = _layout(level)
+		var plan: Dictionary = OfficeTown.plan(layout, level)
+		var on_walk: int = 0
+		var count: int = 0
+		for prop: Dictionary in plan["props"]:
+			if float(prop.get("y", 0.0)) < 0.5:
+				continue
+			count += 1
+			var best: float = INF
+			for road: Dictionary in plan["roads"]:
+				var along: Vector2 = road["along"]
+				var off: float = absf(((prop["center"] as Vector2) - (road["mid"] as Vector2)).dot(Vector2(along.y, along.x)))
+				best = minf(best, off)
+			on_walk += int(best < rw * 0.5 or absf(best - k) < 0.4)
+		assert_gt(count, 10, "kaldırımda eşya var (ofis %d)" % level)
+		assert_eq(on_walk, 0, "eşyalar yolda ya da yürüme çizgisinde değil (ofis %d)" % level)
+		assert_gt((plan["bus_stops"] as Array).size(), 0, "otobüs durağı var (ofis %d)" % level)
+
+
+func test_shops_come_in_kinds() -> void:
+	var kinds: Dictionary = {}
+	for level: int in [2, 3]:
+		for lot: Dictionary in OfficeTown.plan(_layout(level), level)["lots"]:
+			if str(lot["id"]).begins_with("shop"):
+				kinds[lot["id"]] = true
+	assert_false(kinds.has("shop"), "düz dükkân yerine çeşitler")
+	assert_gt(kinds.size(), 1, "birden çok dükkân çeşidi")

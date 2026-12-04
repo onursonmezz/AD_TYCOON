@@ -48,7 +48,7 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 	var back: float = maxf(ld * 2.0, depth + pm + ld)
 	var at := func(u: float, v: float) -> Vector2: return origin + t * u + n * v
 	var out: Dictionary = {"roads": [], "lots": [], "cars": [], "trees": [], "lamps": [], "fences": [], "parks": [],
-		"props": [], "paths": [], "drives": [], "benches": [], "intersections": [], "street_trees": [], "center": at.call(0.0, -depth * 0.5),
+		"props": [], "paths": [], "drives": [], "benches": [], "intersections": [], "street_trees": [], "bus_stops": [], "center": at.call(0.0, -depth * 0.5),
 		"life_radius": layout.size.length() * float(c["life"]["radius_factor"]) + float(c["life"]["radius_add"])}
 	# Paralel yollar (bandın başladığı v): ana yol 0, öne doğru period aralıkla; arkada ofisin arkasından sonra.
 	var roads_v: Array[float] = []
@@ -86,6 +86,10 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 	var gaps: Array = c["side_gap"]
 	var setback: float = float(c["setback"])
 	var park_w: float = float(c["park"]["width"])
+	# Otobüs durakları (K-163): ana yolun bu yanında ilk ara sokaktan sonra, karşısında ofisin tam karşısı.
+	var stop_near: float = -(cross_u[0] + band * 0.5 + float(c["bus_stop"]["near_gap"])) if not cross_u.is_empty() else INF
+	var shop_variants: Array = c["shop_variants"]
+	var stops_done: Dictionary = {}
 	for a: float in roads_v:
 		for face: float in [1.0, -1.0]:
 			var front: float = a if face > 0.0 else a + band
@@ -110,6 +114,8 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 					continue
 				var h: int = absi(hash(Vector3i(roundi(u * 10.0), roundi(front * 10.0), 7)))
 				var id: String = _pick(mix, total, float(h % 10000) / 10000.0)
+				if id == "shop":
+					id = str(shop_variants[(h / 31) % shop_variants.size()])
 				var is_park: bool = id == "park"
 				var def: Dictionary = {} if is_park else town[id]
 				var bsize: Vector2 = Vector2(park_w, ld) if is_park else OfficeDressing._v2(def["size"])
@@ -133,9 +139,15 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 				out["lots"].append({"id": id, "center": at.call(bu, bv), "size": bsize, "yaw": yaw, "lot": lot,
 					"rect": _rect(at.call(bu - bsize.x * 0.5, bv - bsize.y * 0.5), at.call(bu + bsize.x * 0.5, bv + bsize.y * 0.5))})
 				var house: bool = bool(def.get("house", false))
-				var drive_u: float = TownParks.yard(out, at, c, bu, bsize, front, face, setback, f, house, h)
+				# Durak: istenen yere bu kadar yakın ilk binalı parselin önünde, kapı yolunun yanında.
+				var want: float = (stop_near if face > 0.0 else 0.0) if is_zero_approx(a) else INF
+				var has_stop: bool = want < INF and not stops_done.has(face) and absf(bu - want) < float(c["bus_stop"]["window"])
+				if has_stop:
+					stops_done[face] = true
+					TownDetails.bus_stop(out, at, c, bu + bsize.x * float(c["bus_stop"]["side"]), front, face, f)
+				var drive_u: float = TownParks.yard(out, at, c, bu, bsize, front, face, setback, f, house, h, has_stop)
 				var near: float = maxf(absf(bu) - half_len, 0.0) + maxf(absf(bv) - depth, 0.0)
-				if house and near < float(c["fence_reach"]):
+				if house and near < float(c["fence_reach"]) and not has_stop:
 					_fence(out, at, c, u0, u1, [bu, drive_u], front - face * float(c["fence_inset"]), yaw)
 					# Arka bahçe çiti: sırt sırta iki sıranın ortak sınırına yalnız bir sıra koyar (+v'ye bakan ve ofisin
 					# arkasındaki sıra), çitler üst üste binmesin.
@@ -171,6 +183,7 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 					out["street_trees"].append(at.call(su, sv))
 				k += 1
 			su += step
+	TownDetails.furniture(out, c, DataDB.data.models["street_layout"])
 	return out
 
 
@@ -227,6 +240,7 @@ static func build(parent: Node3D, layout: OfficeLayout, level: int) -> Array[Rec
 	var street: Dictionary = DataDB.data.models["street"]
 	var walk_color: Color = OfficeDressing.color_of(sl["sidewalk_color"])
 	var blocked: Array[Rect2] = TownStreets.build(parent, p)
+	TownDetails.build(parent, p)
 	var top: float = TownStreets.sidewalk_top()
 	for d: Dictionary in p["drives"]:
 		OfficeOutdoor.strip(parent, d["center"], d["along"], float(d["length"]), float(d["width"]), 0.015,
@@ -240,9 +254,10 @@ static func build(parent: Node3D, layout: OfficeLayout, level: int) -> Array[Rec
 		blocked.append(lot["lot"])
 	for path: Dictionary in p["paths"]:
 		OfficeOutdoor.strip(parent, path["center"], path["along"], float(path["length"]), float(path["width"]), 0.02,
-			walk_color, "sidewalk")
+			walk_color, str(path.get("surface", "path")))
 	for prop: Dictionary in p["props"]:
-		batch.add_def(DataDB.data.models[prop["group"]][prop["id"]], prop["center"], float(prop["yaw"]))
+		batch.add_def(DataDB.data.models[prop["group"]][prop["id"]], prop["center"], float(prop["yaw"]), 1.0,
+			top * float(prop.get("y", 0.0)))
 	for park: Rect2 in p["parks"]:
 		blocked.append(park)
 	for car: Dictionary in p["cars"]:
