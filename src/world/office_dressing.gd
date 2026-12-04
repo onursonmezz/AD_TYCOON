@@ -247,7 +247,9 @@ func _street(parent: Node3D, layout: OfficeLayout) -> void:
 	var sw: float = float(cfg["sidewalk_width"])
 	var length: float = edge_len + 12.0
 	var yaw: float = rad_to_deg(atan2(n.x, n.y))
-	# Kaldırım ve yol şeritlerini mahalle (OfficeTown, K-160) çizer; burada binanın önündeki ağaç, lamba ve bank.
+	# Kaldırım ve yol şeritlerini mahalle (TownStreets, K-162) çizer; burada binanın önündeki ağaç, lamba ve bank.
+	# Kaldırım yoldan yüksek: üstündeki her şey onun üstünde durur.
+	var top: float = TownStreets.sidewalk_top()
 	var step: float = float(cfg["tree_step"])
 	var k: int = 0
 	var x: float = -length * 0.5 + step * 0.5
@@ -256,24 +258,25 @@ func _street(parent: Node3D, layout: OfficeLayout) -> void:
 			var p: Vector2 = mid + t * x + n * (sw - 0.6)
 			var key: String = "lamp" if k % int(cfg["lamp_every"]) == 1 else "tree"
 			var d: Dictionary = street[key]
-			thing(parent, str(d["model"]), p, _v2(d["size"]), float(d["height"]), color_of(d["color"]), yaw)
+			thing(parent, str(d["model"]), p, _v2(d["size"]), float(d["height"]), color_of(d["color"]), yaw, top)
 			k += 1
 		x += step
 	var bench: Dictionary = street["bench"]
 	thing(parent, str(bench["model"]), mid - t * 2.5 + n * (sw * 0.5), _v2(bench["size"]), float(bench["height"]),
-		color_of(bench["color"]), yaw)
-	OfficeOutdoor.greenery(parent, layout, mid, n, t, edge_len, yaw)
+		color_of(bench["color"]), yaw, top)
+	OfficeOutdoor.greenery(parent, layout, mid, n, t, edge_len, yaw, top)
 	# Billboard: binanın köşesinin ötesinde, kaldırımda, yola bakar.
 	var bb: Dictionary = street["billboard"]
 	var bb_pos: Vector2 = mid + t * (edge_len * 0.5 + BILLBOARD_GAP) + n * (sw * 0.5)
 	var panel: Array = cfg["billboard_panel"]
 	var bottom: float = float(cfg["billboard_panel_bottom"])
-	var t_bb: Dictionary = thing(parent, str(bb["model"]), bb_pos, _v2(bb["size"]), float(bb["height"]), color_of(bb["color"]), yaw)
+	var t_bb: Dictionary = thing(parent, str(bb["model"]), bb_pos, _v2(bb["size"]), float(bb["height"]), color_of(bb["color"]), yaw,
+		top)
 	if not bool(t_bb["model"]):
 		# Yedek: kutu yerine iki direk ve çerçeve (panel önde görünsün).
 		(t_bb["node"] as Node).queue_free()
 		var frame: Node3D = Node3D.new()
-		frame.position = Vector3(bb_pos.x, 0.0, bb_pos.y)
+		frame.position = Vector3(bb_pos.x, top, bb_pos.y)
 		frame.rotation.y = deg_to_rad(yaw)
 		parent.add_child(frame)
 		var c: Color = color_of(bb["color"])
@@ -281,7 +284,7 @@ func _street(parent: Node3D, layout: OfficeLayout) -> void:
 			box(frame, Vector3(sx * float(panel[0]) * 0.35, bottom * 0.5, -0.05), Vector3(0.15, bottom, 0.15), c)
 		box(frame, Vector3(0.0, bottom + float(panel[1]) * 0.5, -0.08), Vector3(float(panel[0]) + 0.2, float(panel[1]) + 0.2, 0.12), c)
 	_billboard_anchor = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)),
-		Vector3(bb_pos.x, bottom + float(panel[1]) * 0.5, bb_pos.y) + Vector3(n.x, 0.0, n.y) * 0.05)
+		Vector3(bb_pos.x, top + bottom + float(panel[1]) * 0.5, bb_pos.y) + Vector3(n.x, 0.0, n.y) * 0.05)
 
 
 # --- kampanya görselleri ----------------------------------------------------------

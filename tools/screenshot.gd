@@ -97,6 +97,10 @@ func _edge_shots() -> void:
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await _wait(2.0)
 	var rig: CameraRig = view.world.rig
+	# Sokak hayatı (K-162) dağılsın: saat birkaç saniye aksın, sonra dursun.
+	Clock.set_speed(0)
+	await _wait(8.0)
+	Clock.set_paused(true)
 	rig.zoom(40.0)
 	await _wait(1.5)
 	await _shot("edge_far")

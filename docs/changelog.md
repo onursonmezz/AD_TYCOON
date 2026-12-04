@@ -1,5 +1,21 @@
 # Değişiklik günlüğü
 
+## Sokaklar canlandı: kaldırım, trafik ışığı, geçen arabalar, yürüyen insanlar (2026-12-04)
+- Kaldırımlar yoldan yüksek ve önlerinde kenar taşı var; köşeleri dönüyor, yaya geçidinde rampayla yola iniyor.
+- Yaya geçitleri kaldırımın devamında; şerit çizgisi geçidin altından geçmiyor, önünde dur çizgisi var.
+- Kavşaklarda kırmızı-sarı-yeşil yanan trafik ışıkları ve yaya geçidi levhaları.
+- Arabalar sokaklarda gidiyor, kırmızıda duruyor, kavşakta dönüyor. Evlerin önündeki araba yollarında park etmiş arabalar.
+- İnsanlar kaldırımda yürüyor, yeşilde karşıya geçiyor, parkta bankta oturuyor.
+- Park yolları kapalı bir halka; hiçbir yol çimende bitmiyor.
+- Oyunu duraklatınca sokak da duruyor; bir pencere açıkken ve gezinti modunda akmaya devam ediyor.
+- Nasıl test ederim:
+  1. Oyunu aç, oyunu başlat (1x), ofisin yanındaki kavşağa yakınlaş: ışıklar sırayla yanmalı, arabalar kırmızıda
+     dur çizgisinde durmalı, yeşilde geçmeli.
+  2. Yayaları izle: kaldırımda yürümeli, köşede ışık beklemeli, yaya geçidinden karşıya geçmeli.
+  3. Duraklat: arabalar ve insanlar yerinde donmalı. Devam edince sürmeli.
+  4. Ofisin arkasındaki parka bak: çeşmeli meydan, halka biçimli yol, bankta oturan insanlar.
+  5. Gezinti modunda (F) sokağa çık: arabalar geçmeli, insanlar yürümeli.
+
 ## Mahalle doldu: yan yol, parklar, bahçeler (2026-12-03)
 - Ofisin iki yanından arkaya giden yol var; ofisin arkası çeşmeli, oyun alanlı, çiçek tarhlı bir park.
 - Mahallenin başka yerlerinde de parklar çıkıyor; yollar arasında kalan boş şeritler ağaçlık.

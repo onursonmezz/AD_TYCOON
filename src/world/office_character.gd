@@ -14,6 +14,8 @@ const BUBBLE_SECONDS: float = 1.3
 
 var employee_id: String = ""
 var speed_mult: float = 1.0
+## Ayağının bastığı yükseklik (ofiste 0; sokakta kaldırımın üstü, K-162).
+var ground_y: float = 0.0
 var _path: PackedVector2Array = PackedVector2Array()
 var _face_dir: Vector2 = Vector2(0, -1)
 var _seated: bool = false
@@ -77,7 +79,7 @@ func ground_pos() -> Vector2:
 
 
 func teleport(p: Vector2) -> void:
-	position = Vector3(p.x, 0.0, p.y)
+	position = Vector3(p.x, ground_y, p.y)
 	_path = PackedVector2Array()
 
 
@@ -131,7 +133,7 @@ func _process(delta: float) -> void:
 	var step: float = WALK_SPEED * speed_mult * delta
 	var to_target: Vector2 = target - here
 	if to_target.length() <= step:
-		position = Vector3(target.x, 0.0, target.y)
+		position = Vector3(target.x, ground_y, target.y)
 		_path.remove_at(0)
 		if _path.is_empty() and bool(get_meta("sit_on_arrival", false)):
 			_seated = true
@@ -140,6 +142,7 @@ func _process(delta: float) -> void:
 		return
 	var dir: Vector2 = to_target.normalized()
 	position += Vector3(dir.x, 0.0, dir.y) * step
+	position.y = ground_y
 	_turn_towards(dir, delta)
 
 

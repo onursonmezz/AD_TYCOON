@@ -48,7 +48,8 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 	var back: float = maxf(ld * 2.0, depth + pm + ld)
 	var at := func(u: float, v: float) -> Vector2: return origin + t * u + n * v
 	var out: Dictionary = {"roads": [], "lots": [], "cars": [], "trees": [], "lamps": [], "fences": [], "parks": [],
-		"props": [], "paths": []}
+		"props": [], "paths": [], "drives": [], "benches": [], "intersections": [], "street_trees": [], "center": at.call(0.0, -depth * 0.5),
+		"life_radius": layout.size.length() * float(c["life"]["radius_factor"]) + float(c["life"]["radius_add"])}
 	# Paralel yollar (bandın başladığı v): ana yol 0, öne doğru period aralıkla; arkada ofisin arkasından sonra.
 	var roads_v: Array[float] = []
 	var v: float = 0.0
@@ -73,6 +74,8 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 		out["roads"].append({"mid": at.call(0.0, a + band * 0.5), "along": t, "length": r * 2.0, "cuts": cross_u.duplicate()})
 	for u: float in cross_u:
 		out["roads"].append({"mid": at.call(u, 0.0), "along": n, "length": r * 2.0, "cuts": road_centers.duplicate()})
+		for rc: float in road_centers:
+			out["intersections"].append({"p": at.call(u, rc), "a": t, "b": n})
 	var plot: Rect2 = _rect(at.call(-half_len - pm, -depth - pm), at.call(half_len + pm, 0.0))
 	out["plot"] = plot
 	# Parsel sıraları: her paralel yolun iki yanında, yola bakan (face: +1 yolu v yönünde görür).
@@ -130,14 +133,14 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 				out["lots"].append({"id": id, "center": at.call(bu, bv), "size": bsize, "yaw": yaw, "lot": lot,
 					"rect": _rect(at.call(bu - bsize.x * 0.5, bv - bsize.y * 0.5), at.call(bu + bsize.x * 0.5, bv + bsize.y * 0.5))})
 				var house: bool = bool(def.get("house", false))
-				TownParks.yard(out, at, c, bu, bsize, front, face, setback, f, house, h)
+				var drive_u: float = TownParks.yard(out, at, c, bu, bsize, front, face, setback, f, house, h)
 				var near: float = maxf(absf(bu) - half_len, 0.0) + maxf(absf(bv) - depth, 0.0)
 				if house and near < float(c["fence_reach"]):
-					_fence(out, at, c, u0, u1, bu, front - face * float(c["fence_inset"]), yaw)
+					_fence(out, at, c, u0, u1, [bu, drive_u], front - face * float(c["fence_inset"]), yaw)
 					# Arka bahçe çiti: sırt sırta iki sıranın ortak sınırına yalnız bir sıra koyar (+v'ye bakan ve ofisin
 					# arkasındaki sıra), çitler üst üste binmesin.
 					if face > 0.0 or behind:
-						_fence(out, at, c, u0, u1, INF, v_far + face * float(c["fence_inset"]), yaw)
+						_fence(out, at, c, u0, u1, [], v_far + face * float(c["fence_inset"]), yaw)
 				if (h / 1000000) % int(c["tree_every"]) == 0:
 					var tu: float = u0 + float(c["yard_tree_inset"]) if h % 2 == 0 else u1 - float(c["yard_tree_inset"])
 					out["trees"].append(at.call(tu, front - face * float(c["yard_tree_depth"])))
@@ -152,10 +155,6 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 				if gap >= float(c["side_bush_gap"]):
 					for sx: float in [u0 + gap * 0.25, u1 - gap * 0.25]:
 						out["props"].append({"group": "street", "id": "bush", "center": at.call(sx, bv), "yaw": float((h / 7) % 360)})
-				if (h / 100) % int(c["car_every"]) == 0:
-					var cars: Array = c["cars"]
-					out["cars"].append({"id": str(cars[h % cars.size()]), "center": at.call(bu, front + face * (sw + float(c["car_offset"]))),
-						"yaw": rad_to_deg(atan2(t.x, t.y)) + (90.0 if h % 3 == 0 else -90.0)})
 				u = u1
 	# Ana yolun iki kaldırımı boyunca ağaç ve lamba (binanın önündeki kısmı OfficeDressing._street dizer).
 	var step: float = float(c["street_tree_step"])
@@ -167,9 +166,9 @@ static func plan(layout: OfficeLayout, level: int) -> Dictionary:
 			if _cross_hit(cross_u, su - 1.5, su + 1.5, band) == -INF and (sv > sw or absf(su) > keep):
 				if k % 3 == 1:
 					var face_n: Vector2 = n if sv < sw else -n
-					out["lamps"].append({"center": at.call(su, sv), "yaw": rad_to_deg(atan2(face_n.x, face_n.y))})
+					out["lamps"].append({"center": at.call(su, sv), "yaw": rad_to_deg(atan2(face_n.x, face_n.y)), "y": 1.0})
 				else:
-					out["trees"].append(at.call(su, sv))
+					out["street_trees"].append(at.call(su, sv))
 				k += 1
 			su += step
 	return out
@@ -185,12 +184,16 @@ static func _pick(mix: Dictionary, total: float, x: float) -> String:
 	return str(mix.keys()[-1])
 
 
-## Evin önünde, kaldırım tarafında çit sırası; kapının önünde yol boşluğu.
-static func _fence(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: float, bu: float, fv: float, yaw: float) -> void:
+## Evin önünde, kaldırım tarafında çit sırası; kapının ve araba yolunun önünde açıklık.
+## gaps: açıklık bırakılacak yerler (kapı yolu, araba yolu).
+static func _fence(out: Dictionary, at: Callable, c: Dictionary, u0: float, u1: float, gaps: Array, fv: float, yaw: float) -> void:
 	var fs: float = float(c["fence_step"])
 	var fu: float = u0 + fs * 0.5
 	while fu + fs * 0.5 <= u1 + 0.01:
-		if absf(fu - bu) > float(c["path_gap"]):
+		var open: bool = false
+		for g: float in gaps:
+			open = open or absf(fu - g) < float(c["path_gap"])
+		if not open:
 			out["fences"].append({"center": at.call(fu, fv), "yaw": yaw})
 		fu += fs
 
@@ -220,54 +223,14 @@ static func _rect(p: Vector2, q: Vector2) -> Rect2:
 static func build(parent: Node3D, layout: OfficeLayout, level: int) -> Array[Rect2]:
 	var p: Dictionary = plan(layout, level)
 	var sl: Dictionary = DataDB.data.models["street_layout"]
-	var c: Dictionary = _n()
 	var town: Dictionary = DataDB.data.models["town"]
 	var street: Dictionary = DataDB.data.models["street"]
-	var sw: float = float(sl["sidewalk_width"])
-	var rw: float = float(sl["road_width"])
-	var band: float = _band(sl)
-	var blocked: Array[Rect2] = []
-	var dashes: Array[Transform3D] = []
-	var zebra: Array[Transform3D] = []
-	var dash: Vector2 = OfficeDressing._v2(c["lane_dash"])
-	var road_color: Color = OfficeDressing.color_of(sl["road_color"])
 	var walk_color: Color = OfficeDressing.color_of(sl["sidewalk_color"])
-	for road: Dictionary in p["roads"]:
-		var mid: Vector2 = road["mid"]
-		var along: Vector2 = road["along"]
-		var across: Vector2 = Vector2(along.y, along.x)
-		var length: float = float(road["length"])
-		var cuts: Array = road["cuts"]
-		var yaw: float = atan2(along.x, along.y)
-		OfficeOutdoor.strip(parent, mid, along, length, rw, 0.01, road_color, "road")
-		# Kaldırım kesişen yolun şeridinde kesilir (yaya geçidi orada).
-		var x0: float = -length * 0.5
-		for cut: float in _sorted(cuts) + [length * 0.5 + rw]:
-			var x1: float = minf(cut - rw * 0.5, length * 0.5)
-			if x1 > x0 + 0.05:
-				for s: float in [-1.0, 1.0]:
-					OfficeOutdoor.strip(parent, mid + along * (x0 + x1) * 0.5 + across * s * (rw + sw) * 0.5, along, x1 - x0, sw,
-						0.03, walk_color, "sidewalk")
-			x0 = cut + rw * 0.5
-		var x: float = -length * 0.5
-		while x < length * 0.5:
-			if _far_from(cuts, x, band * 0.5 + 0.3):
-				var pos: Vector2 = mid + along * x
-				dashes.append(Transform3D(Basis(Vector3.UP, yaw), Vector3(pos.x, 0.012, pos.y)))
-			x += dash.x + dash.y
-		for cut: float in cuts:
-			# Yaya geçidi: kesişmenin iki yanında, bu yolun şeridi boyunca uzanan beyaz çubuklar.
-			for s: float in [-1.0, 1.0]:
-				var zc: Vector2 = mid + along * (cut + s * (band * 0.5 + float(c["zebra_offset"])))
-				var k: float = -rw * 0.5 + 0.4
-				while k < rw * 0.5 - 0.2:
-					var zp: Vector2 = zc + across * k
-					zebra.append(Transform3D(Basis(Vector3.UP, yaw), Vector3(zp.x, 0.013, zp.y)))
-					k += float(c["zebra_step"])
-		blocked.append(_rect(mid - along * length * 0.5 - across * band * 0.5, mid + along * length * 0.5 + across * band * 0.5))
-	var lane: Color = OfficeDressing.color_of(c["lane_color"])
-	_multi_box(parent, dashes, Vector3(0.14, 0.01, dash.x), lane)
-	_multi_box(parent, zebra, Vector3(float(c["zebra_width"]), 0.01, float(c["zebra_length"])), lane)
+	var blocked: Array[Rect2] = TownStreets.build(parent, p)
+	var top: float = TownStreets.sidewalk_top()
+	for d: Dictionary in p["drives"]:
+		OfficeOutdoor.strip(parent, d["center"], d["along"], float(d["length"]), float(d["width"]), 0.015,
+			OfficeDressing.color_of(sl["road_color"]), "road")
 	# Binalar, arabalar, ağaçlar, çalılar, çitler, lambalar: aynı model tek çizimle (ModelBatch).
 	var batch: ModelBatch = ModelBatch.new()
 	for lot: Dictionary in p["lots"]:
@@ -284,28 +247,24 @@ static func build(parent: Node3D, layout: OfficeLayout, level: int) -> Array[Rec
 		blocked.append(park)
 	for car: Dictionary in p["cars"]:
 		batch.add_def(town[car["id"]], car["center"], float(car["yaw"]))
-	for pos: Vector2 in p["trees"]:
-		var h: int = absi(hash(Vector2i(roundi(pos.x * 10.0), roundi(pos.y * 10.0))))
-		batch.add_def(street["tree"], pos, float(h % 360), 0.85 + float(h % 40) / 100.0)
+	for list: String in ["trees", "street_trees"]:
+		var base_y: float = top if list == "street_trees" else 0.0
+		for pos: Vector2 in p[list]:
+			var h: int = absi(hash(Vector2i(roundi(pos.x * 10.0), roundi(pos.y * 10.0))))
+			batch.add_def(street["tree"], pos, float(h % 360), 0.85 + float(h % 40) / 100.0, base_y)
 	for f: Dictionary in p["lamps"]:
-		batch.add_def(street["lamp"], f["center"], float(f["yaw"]))
+		batch.add_def(street["lamp"], f["center"], float(f["yaw"]), 1.0, top * float(f.get("y", 0.0)))
 	for f: Dictionary in p["fences"]:
 		batch.add_def(street["fence"], f["center"], float(f["yaw"]))
 	batch.flush(parent)
+	# Akan hayat (K-162): trafik ışıkları ve geçen arabalar, kaldırımda yürüyen ve parkta oturan insanlar.
+	var traffic: TownTraffic = TownTraffic.new()
+	traffic.setup(p, level)
+	parent.add_child(traffic)
+	var walkers: TownWalkers = TownWalkers.new()
+	walkers.setup(p, level, traffic)
+	parent.add_child(walkers)
 	return blocked
-
-
-static func _sorted(a: Array) -> Array:
-	var b: Array = a.duplicate()
-	b.sort()
-	return b
-
-
-static func _far_from(cuts: Array, x: float, dist: float) -> bool:
-	for cut: float in cuts:
-		if absf(x - cut) < dist:
-			return false
-	return true
 
 
 ## Çok sayıda aynı kutu (şerit çizgileri, yaya geçidi) tek çizimle.

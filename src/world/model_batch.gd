@@ -8,18 +8,19 @@ extends RefCounted
 var _groups: Dictionary = {}
 
 
+## base_y: oturduğu yükseklik (kaldırımdaki eşya kaldırımın üstünde).
 func add(rel: String, center: Vector2, footprint: Vector2, height: float, color: Color, yaw_deg: float,
-		scale: float = 1.0) -> void:
+		scale: float = 1.0, base_y: float = 0.0) -> void:
 	var key: String = "%s|%s|%s" % [rel, footprint, height]
 	if not _groups.has(key):
 		_groups[key] = {"rel": rel, "footprint": footprint, "height": height, "color": color, "items": []}
-	(_groups[key]["items"] as Array).append({"center": center, "yaw": yaw_deg, "scale": scale})
+	(_groups[key]["items"] as Array).append({"center": center, "yaw": yaw_deg, "scale": scale, "y": base_y})
 
 
 ## models.json grubundaki bir tanımı ekler (model, size, height, color).
-func add_def(def: Dictionary, center: Vector2, yaw_deg: float, scale: float = 1.0) -> void:
+func add_def(def: Dictionary, center: Vector2, yaw_deg: float, scale: float = 1.0, base_y: float = 0.0) -> void:
 	add(str(def["model"]), center, OfficeDressing._v2(def["size"]), float(def["height"]), OfficeDressing.color_of(def["color"]),
-		yaw_deg, scale)
+		yaw_deg, scale, base_y)
 
 
 func count() -> int:
@@ -38,7 +39,7 @@ func flush(parent: Node3D) -> void:
 			for it: Dictionary in items:
 				var fp: Vector2 = (g["footprint"] as Vector2) * float(it["scale"])
 				OfficeDressing.thing(parent, "", it["center"], fp, float(g["height"]) * float(it["scale"]), g["color"],
-					float(it["yaw"]))
+					float(it["yaw"]), float(it["y"]))
 			continue
 		var parts: Array[Dictionary] = []
 		_collect(proto, Transform3D.IDENTITY, parts)
@@ -52,7 +53,7 @@ func flush(parent: Node3D) -> void:
 				var it: Dictionary = items[i]
 				var c: Vector2 = it["center"]
 				var basis: Basis = Basis(Vector3.UP, deg_to_rad(float(it["yaw"]))).scaled(Vector3.ONE * float(it["scale"]))
-				mm.set_instance_transform(i, Transform3D(basis, Vector3(c.x, 0.0, c.y)) * (part["xform"] as Transform3D))
+				mm.set_instance_transform(i, Transform3D(basis, Vector3(c.x, float(it["y"]), c.y)) * (part["xform"] as Transform3D))
 			var inst: MultiMeshInstance3D = MultiMeshInstance3D.new()
 			inst.multimesh = mm
 			inst.material_override = mi.material_override

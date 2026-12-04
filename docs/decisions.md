@@ -2167,3 +2167,37 @@ vb. dünyayı doldur biraz."
 - **Araç:** `screenshot.tscn -- --edge` artık ofisin arkasını da çekiyor (`edge_back`).
 - **Testler (`test_town.gd`):** her ofiste en az bir park var ve parklar yola, ofise, parsellere girmiyor; ofisin
   arkası park; ofisin yanından arkaya giden yol binaya yakın.
+
+## K-162 — Gerçek sokak ve akan hayat (2026-12-04)
+Orgo (örnek bir oyunun ekran görüntüsüyle): "kaldırım hiç kaldırım gibi durmuyor… yaya geçidinin altında trafik çizgisi
+devam ediyor. hiç kırmızı ışık falan yok. yürüyen rastgele insan yok. geçen araba yok. Evin arkasında bir kaldırım gibi
+bir şeyin ucu gözüküyor… hayat akmıyor gibi." Örnekteki genel his (yaşayan mahalle) hedeflendi; o oyunun görünüşü
+kopyalanmadı. Plan Orgo'nun onayıyla tek seferde yapıldı.
+- **Sokaklar (`src/world/town_streets.gd`, `TownStreets`):**
+  - Kaldırım yoldan 12 cm yüksek (`street_layout.sidewalk_top`), yol tarafında açık renk kenar taşı (`curb_*`).
+  - Kavşak köşelerinde kaldırım karesi; kaldırım köşeyi döner.
+  - Yaya geçidi kaldırım çizgisinin devamında (eskiden kavşağın 1,3 m dışındaydı); iki ucunda kaldırımdan yola inen
+    rampa (`ramp_length`). Şerit çizgileri yaya geçidinden önce biter; geçidin önünde dur çizgisi.
+  - Asfalt, kaldırım, rampa ve kenar taşları malzeme başına tek mesh: ayrı ayrı yüzlerce parça %99 kare süresini
+    16,7 ms'ye çıkarıyordu, birleşince 10 ms'nin altına indi.
+  - Binanın önündeki ağaç, lamba, bank, çalı, çit ve billboard kaldırımın üstünde durur (eskiden zemindeydi).
+- **Trafik (`town_traffic.gd`, `TownTraffic`):** ofisin çevresindeki kavşaklarda (life_radius) dört trafik ışığı ve
+  yaya geçidi levhası (Blender: `traffic_light`, `crossing_sign`). Işık döngüsü: yeşil 9 sn, sarı 2 sn, iki yön de
+  kırmızı 1,5 sn; kavşaklar farklı fazda. Arabalar sağ şeritte gider, kırmızıda ve öndeki arabanın arkasında durur,
+  sarıda ancak sert frenle durabilecekse geçer, kavşakta %35 döner; çemberden çıkan kenardan yeniden girer.
+- **Yayalar (`town_walkers.gd`, `TownWalkers`):** çalışanlarla aynı modüler karakterler, yılın modasına göre rastgele
+  kıyafet, tıklanmaz. Kaldırımda yürür; köşede düz devam eder (karşıya, kendi yönündeki trafik akarken = karşı yön
+  kırmızıyken), köşeyi döner ya da kendi yolunu geçip döner; yaya geçidinde yola iner. Parktaki banklarda oturanlar.
+  `OfficeCharacter.ground_y` eklendi (kaldırımda ayağı kaldırımın üstünde).
+- **Hız:** oyuncu duraklatınca sokak durur; açık pencere saati tutarken ve gezinti modunda 1x akar (sokak pencere
+  arkasında donmasın); oyun akarken oyun hızıyla, en çok 2x. Yalnız görüntü: kendi zarı var, oyunun zarına ve kayda
+  dokunmaz. Sayılar `models.json neighborhood.life` (ofis seviyesine göre 6–14 araba, 8–14 yaya, 4 oturan).
+- **Park park edilmiş arabalar yoldan kalktı** (geçen arabalarla çakışıyordu): her iki evden birinin önünde asfalt araba
+  yolu ve arabası var; çit orada açılır.
+- **Park yolları:** yoldan giriş, kapalı yürüyüş halkası, ortada çeşmeli taş meydan, meydanı halkaya bağlayan iki yan
+  yol. "Evin arkasındaki kaldırım ucu" parkın çimende biten yoluydu; artık hiçbir yol çimende bitmiyor.
+- **Sınır:** trafik ışıkları ve hareket yalnız ofisin çevresindeki çemberde; uzaktaki kavşaklarda yaya geçidi var, ışık yok.
+- **Performans (perf_check, 60 çalışan, ofis 5):** ort. 8,3–9,1 ms, %99 9,5–13,9 ms, çizim çağrısı ~1020.
+- **Testler (`tests/test_street_life.gd`):** iki yön asla birlikte yeşil değil ve üç renk sırayla yanıyor; 90 sn
+  boyunca arabalar şeritten çıkmıyor ve bir saniyedir kırmızı olan kavşağa girmiyor; hayat oyunun zarını ve kaydını
+  değiştirmiyor; duraklatınca sokak duruyor.

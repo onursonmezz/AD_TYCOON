@@ -303,3 +303,38 @@ def flower_bed() -> None:
 
 
 TARGETS["flower_bed"] = ("town/flower_bed.glb", flower_bed)
+
+
+# --- sokak donanımı (K-162) ------------------------------------------------------------
+
+def traffic_light() -> None:
+    """Trafik ışığı: kaide, direk, üç gözlü kafa. Gözler koyu; oyun yanan gözü kendisi çizer (models.json
+    neighborhood.life.lenses: yükseklik ve öne uzaklık). Taban ve kafa simetrik: ortalanınca direk eksende kalır."""
+    b = Builder("traffic_light")
+    b.box((0.4, 0.4, 0.08), (0, 0, 0.04), "charcoal", bevel=0.02, segments=1)
+    b.cylinder(0.06, 0.05, 2.3, (0, 0, 0.08), "charcoal", segments=10, bevel=0.0)
+    b.box((0.3, 0.26, 0.86), (0, 0, 2.62), "lamp_green", bevel=0.04, segments=1)
+    # Gözler (ön ve arka): ön -Y yüzünde koyu disk + güneşlik; arkada aynı derinlikte kapak (simetri için).
+    for z in (2.88, 2.62, 2.36):
+        b.prism(14, 0.085, 0.03, (0, -0.145, z), "screen", rot_x=math.pi * 0.5, bevel=0.005)
+        b.box((0.22, 0.05, 0.03), (0, -0.155, z + 0.1), "lamp_green", bevel=0.01, segments=1)
+        b.box((0.22, 0.05, 0.03), (0, 0.155, z + 0.1), "lamp_green", bevel=0.01, segments=1)
+    _centered(b)
+
+
+def crossing_sign() -> None:
+    """Yaya geçidi levhası: direk, mavi kare levha, beyaz üçgen, üçgenin içinde koyu yürüyen adam (kutularla)."""
+    b = Builder("crossing_sign")
+    b.cylinder(0.04, 0.04, 2.2, (0, 0, 0), "steel", segments=10, bevel=0.0)
+    b.box((0.55, 0.04, 0.55), (0, -0.05, 2.2), "car_blue", bevel=0.03, segments=1)
+    b.prism(3, 0.24, 0.02, (0, -0.075, 2.17), "white_soft", rot_x=math.pi * 0.5, bevel=0.0, start_angle=math.pi * 0.5)
+    b.box((0.04, 0.02, 0.12), (0, -0.09, 2.18), "ink", bevel=0.0)
+    b.box((0.035, 0.02, 0.035), (0, -0.09, 2.27), "ink", bevel=0.0)
+    b.box((0.03, 0.02, 0.1), (-0.035, -0.09, 2.1), "ink", bevel=0.0, rot_y=0.4)
+    b.box((0.03, 0.02, 0.1), (0.035, -0.09, 2.1), "ink", bevel=0.0, rot_y=-0.4)
+    b.box((0.55, 0.04, 0.55), (0, 0.05, 2.2), "steel", bevel=0.03, segments=1)
+    _centered(b)
+
+
+TARGETS["traffic_light"] = ("town/traffic_light.glb", traffic_light)
+TARGETS["crossing_sign"] = ("town/crossing_sign.glb", crossing_sign)

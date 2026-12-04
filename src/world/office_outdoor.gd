@@ -56,7 +56,8 @@ static func _rect_distance(r: Rect2, p: Vector2) -> float:
 
 
 ## Bina önü: kapının iki yanında duvar boyunca çit çalısı (arada top çalı); bina köşelerinin ötesinde tahta çit.
-static func greenery(parent: Node3D, layout: OfficeLayout, mid: Vector2, n: Vector2, t: Vector2, edge_len: float, yaw: float) -> void:
+static func greenery(parent: Node3D, layout: OfficeLayout, mid: Vector2, n: Vector2, t: Vector2, edge_len: float, yaw: float,
+		base_y: float = 0.0) -> void:
 	var cfg: Dictionary = DataDB.data.models["street_layout"]
 	var street: Dictionary = DataDB.data.models["street"]
 	if not street.has("hedge"):
@@ -70,7 +71,7 @@ static func greenery(parent: Node3D, layout: OfficeLayout, mid: Vector2, n: Vect
 	while x + step * 0.5 <= edge_len * 0.5 + 0.01:
 		if absf(x - door) > float(cfg["door_gap"]) + step * 0.5:
 			var d: Dictionary = street["bush"] if k % every == every - 1 else street["hedge"]
-			OfficeDressing.thing(parent, str(d["model"]), mid + t * x + n * off, OfficeDressing._v2(d["size"]), float(d["height"]), OfficeDressing.color_of(d["color"]), yaw)
+			OfficeDressing.thing(parent, str(d["model"]), mid + t * x + n * off, OfficeDressing._v2(d["size"]), float(d["height"]), OfficeDressing.color_of(d["color"]), yaw, base_y)
 			k += 1
 		x += step
 	var fence: Dictionary = street["fence"]
@@ -80,7 +81,7 @@ static func greenery(parent: Node3D, layout: OfficeLayout, mid: Vector2, n: Vect
 		while fx < edge_len * 0.5 + float(cfg["fence_reach"]):
 			if side < 0.0 or absf(fx - (edge_len * 0.5 + OfficeDressing.BILLBOARD_GAP)) > 2.6:
 				OfficeDressing.thing(parent, str(fence["model"]), mid + t * (side * fx) + n * off, OfficeDressing._v2(fence["size"]), float(fence["height"]),
-					OfficeDressing.color_of(fence["color"]), yaw)
+					OfficeDressing.color_of(fence["color"]), yaw, base_y)
 			fx += fstep
 
 
