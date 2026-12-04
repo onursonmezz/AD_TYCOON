@@ -31,7 +31,8 @@ static func clear_cache() -> void:
 
 
 ## Modeli taban (x, z) ve boy içine orantılı sığdırır; yaw derece (0 = ön yüz +Z). Model yoksa null.
-static func instance(rel: String, footprint: Vector2, height: float, yaw_deg: float = 0.0) -> Node3D:
+## stretch (K-166): her eksende ayrı ölçek; model verilen kutuyu tam doldurur (modüler tezgâh gibi).
+static func instance(rel: String, footprint: Vector2, height: float, yaw_deg: float = 0.0, stretch: bool = false) -> Node3D:
 	var packed: PackedScene = scene(rel) if not rel.is_empty() else null
 	if packed == null:
 		return null
@@ -45,42 +46,78 @@ static func instance(rel: String, footprint: Vector2, height: float, yaw_deg: fl
 	if box.size.x <= 0.0001 or box.size.y <= 0.0001 or box.size.z <= 0.0001:
 		return wrap
 	var s: float = minf(minf(footprint.x / box.size.x, footprint.y / box.size.z), height / box.size.y)
-	inner.scale = Vector3.ONE * s
-	inner.position = Vector3(-(box.position.x + box.size.x * 0.5) * s, -box.position.y * s, -(box.position.z + box.size.z * 0.5) * s)
-	_foliage(rel, wrap, inner, box.size * s)
+	var sv: Vector3 = Vector3(footprint.x / box.size.x, height / box.size.y, footprint.y / box.size.z) if stretch else Vector3.ONE * s
+	inner.scale = sv
+	inner.position = Vector3(-(box.position.x + box.size.x * 0.5) * sv.x, -box.position.y * sv.y, -(box.position.z + box.size.z * 0.5) * sv.z)
+	_foliage(rel, wrap, inner, box.size * sv)
 	wrap.rotation.y = deg_to_rad(yaw_deg)
 	return wrap
 
 
-## Yaprak kartlı bitkiler (K-165, data/models.json "foliage"): kartlar iki yüzlü çizilir (arkadan bakınca kaybolmasın)
-## ve tepe/gövdenin içine koyu yeşil dolgu kütleleri konur (yapraklar arasından boşluk görünmesin). Dolgu konumu ve
-## boyu sığdırılmış modelin ölçüsüne oranla: [x, y, z, en, boy, derinlik] (y tabandan).
+## Yaprak kartlı bitkiler (K-165/K-166, data/models.json "foliage"): kartlar iki yüzlü çizilir ve içleri bitkinin kendi
+## yapraklarıyla dolar: modelin küçültülmüş, döndürülmüş ve biraz koyulaştırılmış kopyaları (iç katmanlar) aynı doku ve
+## renkle boşlukları kapatır. Ağaçta tepe tacının içine kabuk renginde dallar uzanır. Oranlar sığdırılmış modelin
+## ölçüsüne göre: shells [en, boy, derinlik, dönüş°, koyuluk], pivot_y tepe merkezi; branches [yön°, yükselme°, boy].
 static func _foliage(rel: String, wrap: Node3D, inner: Node3D, size: Vector3) -> void:
 	var cfg: Dictionary = DataDB.data.models.get("foliage", {}).get(rel, {})
 	if cfg.is_empty():
 		return
+	var parts: Array[Dictionary] = []
 	for node: Node in inner.find_children("*", "MeshInstance3D", true, false):
-		var mesh: Mesh = (node as MeshInstance3D).mesh
-		if mesh == null:
+		var mi: MeshInstance3D = node
+		if mi.mesh == null:
 			continue
-		for i: int in mesh.get_surface_count():
-			var mat: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
+		for i: int in mi.mesh.get_surface_count():
+			var mat: BaseMaterial3D = mi.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat != null:
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED  # önbellekteki ortak malzeme: bir kez yeter
-	var fill: StandardMaterial3D = StandardMaterial3D.new()
-	fill.albedo_color = Color(float(cfg["color"][0]), float(cfg["color"][1]), float(cfg["color"][2]))
-	fill.roughness = 1.0
-	var sphere: SphereMesh = SphereMesh.new()
-	sphere.radius = 0.5
-	sphere.height = 1.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	for blob: Array in cfg["fill"]:
+		var xf: Transform3D = mi.transform
+		var p: Node = mi.get_parent()
+		while p != null and p != wrap:
+			if p is Node3D:
+				xf = (p as Node3D).transform * xf
+			p = p.get_parent()
+		parts.append({"mesh": mi.mesh, "xform": xf})
+	var pivot: Vector3 = Vector3(0.0, float(cfg.get("pivot_y", 0.5)) * size.y, 0.0)
+	for shell: Array in cfg.get("shells", []):
+		var shade: float = float(shell[4])
+		var shape: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(float(shell[3]))).scaled(
+			Vector3(float(shell[0]), float(shell[1]), float(shell[2]))), Vector3.ZERO)
+		var around: Transform3D = Transform3D(Basis.IDENTITY, pivot) * shape * Transform3D(Basis.IDENTITY, -pivot)
+		for part: Dictionary in parts:
+			var mesh: Mesh = part["mesh"]
+			var src: BaseMaterial3D = mesh.surface_get_material(0) as BaseMaterial3D
+			var m: MeshInstance3D = MeshInstance3D.new()
+			m.mesh = mesh
+			if src != null:
+				var dark: BaseMaterial3D = src.duplicate()
+				dark.albedo_color = Color(src.albedo_color.r * shade, src.albedo_color.g * shade, src.albedo_color.b * shade,
+					src.albedo_color.a)
+				m.material_override = dark
+			m.transform = around * (part["xform"] as Transform3D)
+			wrap.add_child(m)
+	var br: Dictionary = cfg.get("branches", {})
+	if br.is_empty():
+		return
+	var bark: StandardMaterial3D = StandardMaterial3D.new()
+	bark.albedo_color = Color(float(br["color"][0]), float(br["color"][1]), float(br["color"][2]))
+	bark.roughness = 0.9
+	var start: Vector3 = Vector3(0.0, float(br["from_y"]) * size.y, 0.0)
+	for b: Array in br["list"]:
+		var yaw: float = deg_to_rad(float(b[0]))
+		var up: float = deg_to_rad(float(b[1]))
+		var length: float = float(b[2]) * size.y
+		var dir: Vector3 = Vector3(cos(up) * sin(yaw), sin(up), cos(up) * cos(yaw))
+		var cyl: CylinderMesh = CylinderMesh.new()
+		cyl.height = length
+		cyl.bottom_radius = float(br["radius"]) * size.y
+		cyl.top_radius = cyl.bottom_radius * 0.45
+		cyl.radial_segments = 6
+		cyl.rings = 1
 		var m: MeshInstance3D = MeshInstance3D.new()
-		m.mesh = sphere
-		m.material_override = fill
-		m.position = Vector3(float(blob[0]) * size.x, float(blob[1]) * size.y, float(blob[2]) * size.z)
-		m.scale = Vector3(float(blob[3]) * size.x, float(blob[4]) * size.y, float(blob[5]) * size.z)
+		m.mesh = cyl
+		m.material_override = bark
+		m.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir)), start + dir * length * 0.5)
 		wrap.add_child(m)
 
 

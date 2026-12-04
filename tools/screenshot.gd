@@ -5,6 +5,7 @@ extends Node
 ## Çalıştırma (pencere açılır): godot --path . res://tools/screenshot.tscn -- [--out=docs/screenshots] [--tag=ad]
 ##   [--samples] (deneme modelleriyle) [--level=2] [--year=2020] [--no-era-lock] (kadro her dönemden)
 ##   [--tour] (yalnızca gezinti modu, K-148: giriş, dönüş, çalışma alanı, canlılık, sokak)
+##   [--closeup] (gezintide göz hizasından yakın: bina önü, çit çalısı, mutfak lavabosu; K-166)
 ##   [--edge] (yalnızca kamera sınırı: en uzak yakınlıkta dört köşeye kaydırılmış kuşbakışı)
 
 const W: int = 1920
@@ -16,6 +17,7 @@ var _samples: bool = false
 var _level: int = 2
 var _tour: bool = false
 var _edge: bool = false
+var _closeup: bool = false
 var _year: int = 2000  # başlangıç yılı (--year=2020: kadro karakterlerini görmek için)
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 			_tour = true
 		elif arg == "--edge":
 			_edge = true
+		elif arg == "--closeup":
+			_closeup = true
 		elif arg == "--no-era-lock":
 			StaffSystem.era_lock = false
 	if not _out.begins_with("res://") and not _out.begins_with("user://") and not _out.is_absolute_path():
@@ -57,6 +61,10 @@ func _run() -> void:
 	_make_agency()
 	if _tour:
 		await _tour_shots()
+		get_tree().quit()
+		return
+	if _closeup:
+		await _closeup_shots()
 		get_tree().quit()
 		return
 	if _edge:
@@ -88,6 +96,37 @@ func _run() -> void:
 	print("Ekran görüntüleri: %s" % ProjectSettings.globalize_path(_out))
 	get_tree().quit()
 
+
+
+## Göz hizasından yakın çekimler (gezinti kamerası): binanın önündeki ağaç ve çalı, mutfak lavabosu.
+func _closeup_shots() -> void:
+	var screen: Control = load("res://src/ui/screens/main.tscn").instantiate()
+	add_child(screen)
+	await _wait(3.0)
+	screen.call("enter_tour")
+	var world: OfficeWorld = (screen.get("_office") as OfficeView).world
+	var cam: TourCamera = world.tour
+	var size: Vector2 = world.layout.size
+	# Yolun öbür yanından binanın önündeki kaldırım ağacına doğru, biraz yukarı (artı eğim yukarı bakar).
+	cam.position = Vector3(size.x * 0.5 - 4.6, cam.position.y, size.y + 4.0)
+	cam.set("_yaw", deg_to_rad(-10.0))
+	cam.set("_pitch", deg_to_rad(10.0))
+	cam.look(Vector2.ZERO)
+	await _wait(1.0)
+	await _shot("close_front")
+	cam.set("_pitch", deg_to_rad(-35.0))
+	cam.look(Vector2.ZERO)
+	await _wait(0.5)
+	await _shot("close_hedge")
+	var kitchen: Rect2 = world.layout.room_rect("kitchen")
+	if kitchen.size.x > 0.0:
+		cam.position = Vector3(kitchen.get_center().x, cam.position.y, kitchen.end.y - 0.6)
+		cam.set("_yaw", 0.0)
+		cam.set("_pitch", deg_to_rad(-28.0))
+		cam.look(Vector2.ZERO)
+		await _wait(0.8)
+		await _shot("close_sink")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Kamera sınırı: en uzaktan, bakılan nokta kaydırma sınırının dört köşesinde (çevre boş kalıyor mu).

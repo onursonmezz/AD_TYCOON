@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## Ağaçlar ve çalılar kendi yapraklarıyla dolu, dallar, lavabo (2026-12-05)
+- Ağaç ve çalıların içindeki düz yeşil toplar kalktı; içleri artık aynı yapraklardan, biraz gölgeli katmanlarla dolu.
+- Sokak ağaçlarının tepesine uzanan dallar var.
+- Mutfak lavabosu yan tezgâhlarla aynı boyda; tezgâhlar düz kutu değil, kapaklı ve kulplu dolap.
+- Oyun biraz daha hızlı (5. ofiste ortalama ~7 ms).
+- Nasıl test ederim:
+  1. Gezinti modunda (F) bir ağacın altına git ve yukarı bak: yaprakların arasında aynı renk yapraklar ve dallar görmelisin.
+  2. Bir çalıya ve binanın önündeki çit çalısına yakından bak: içi düz yeşil değil, yaprak dolu olmalı.
+  3. Mutfağa gir: lavabo tezgâhla aynı yükseklikte, yan dolaplarda kapak ve kulp olmalı.
+  4. Hızlı bakış: `godot --path . res://tools/screenshot.tscn -- --closeup`.
+
 ## Düzeltmeler: kaldırım titremesi, boş ağaçlar, masa ve kanepe (2026-12-04)
 - Kaldırımın kenar taşı yanında titreme yok.
 - Ağaçların, çalıların ve çit çalılarının içi dolu; arkadan ya da içinden bakınca boşluk görünmüyor.

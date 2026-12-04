@@ -2271,3 +2271,21 @@ elleri klavyeye yetmiyor."
   engel kutusu değişmez); ofis sandalyesi 0,5 → 0,58 m taban, boy 0,9 → 1,0 m.
 - **Performans:** değişmedi (5. ofis, 60 çalışan: ort. ~10,2 ms).
 - **Test:** `test_town` — bitki dolgusu sayısı ve kartların iki yüzlü olması.
+
+## K-166 — Bitkilerin içi kendi yapraklarıyla, ağaca dallar, lavabo (2026-12-05)
+Orgo: "bu bitkilerin içine koyduğunun renkleri bile tutmuyor ki … agaca dallar falan ekleyip … ayrıca lavabo da aşırı
+küçük duruyor." K-165'teki düz yeşil dolgu kütleleri kaldırıldı.
+- **İç katmanlar (`ModelLibrary._foliage`, `models.json foliage.shells`):** bitkinin kendi modelinin tepe merkezi
+  etrafında küçültülmüş (ağaç 0,76 ve 0,5), döndürülmüş (55°, 130°) ve hafif koyulaştırılmış (×0,8, ×0,64) kopyaları
+  içeri konur; doku ve renkler birebir aynı, boşluklar yapraklarla kapanır. Kartlar iki yüzlü kalır. Çalı ve çit
+  çalısında da iki katman.
+- **Dallar (`foliage.branches`):** sokak ağacında gövdenin %42 yüksekliğinden tepe tacına uzanan altı kabuk renginde dal.
+- **Lavabo:** asıl sorun ölçüydü: lavabo modeli orantılı sığdırıldığı için musluk payıyla alçak ve dar kalıyor, yanındaki
+  düz turuncu tezgâh kutularından aşağıda duruyordu. Artık lavabo modülü tam doldurur (`ModelLibrary.instance`
+  `stretch`), tezgâh yüzeyi musluk payı düşülerek (`kitchen_sink.top_ratio` 0,76) yan tezgâhlarla aynı hizada. Yan
+  modüller düz kutu yerine dolap gövdesi, kapak araları, kulplar, süpürgelik ve taşkın tezgâh tablası. Tezgâh görüntüde
+  ×1,1 (`grow`; arkası duvarda).
+- **Toplu çizim:** ağaçlar da bölgelere ayrılıyor (`batch_chunk_min` 3 → 2 m): iç katmanlarla iki katına çıkan üçgene
+  rağmen 5. ofiste ort. 7,2 ms (önce ~10 ms).
+- **Araç:** `screenshot.tscn -- --closeup` gezintide göz hizasından bina önü, çit çalısı ve mutfak lavabosu çeker.
+- **Test:** `test_town` iç katman sayısı ve iki yüzlü kartlar.

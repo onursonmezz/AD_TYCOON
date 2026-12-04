@@ -6,7 +6,8 @@
 		"counter": { "model": "props/counter.glb", "size": [3.0, 0.6], "height": 1.2, "color": [0.95, 0.93, 0.88] },
 		"table": { "model": "props/meeting_table.glb", "size": [2.4, 1.2], "height": 0.75, "color": [0.55, 0.4, 0.27] },
 		"sofa": { "model": "props/sofa.glb", "size": [1.9, 0.8], "height": 0.9, "color": [0.36, 0.5, 0.4], "grow": 1.3 },
-		"kitchen_sink": { "model": "props/kitchen_sink.glb", "size": [1.4, 0.6], "height": 0.95, "color": [0.85, 0.8, 0.7], "counter_color": [0.74, 0.47, 0.3] }
+		"kitchen_sink": { "model": "props/kitchen_sink.glb", "size": [1.4, 0.6], "height": 0.95, "color": [0.85, 0.8, 0.7], "counter_color": [0.74, 0.47, 0.3], "grow": 1.1,
+			"cabinet_color": [0.92, 0.88, 0.8], "handle_color": [0.78, 0.6, 0.3], "top_thickness": 0.06, "door_width": 0.5, "top_ratio": 0.76 }
 	},
 	"equipment": {
 		"pc386": { "model": "equipment/pc386.glb", "size": [0.45, 0.45], "height": 0.4, "color": [0.86, 0.82, 0.7] },
@@ -67,7 +68,7 @@
 		"pocket": { "min_width": 3.0, "step": 3.4, "jitter": 1.4 },
 		"yard": { "path": 2.4, "house_path": 1.2, "drive_every": 2, "drive_inset": 1.6, "drive_width": 2.6 },
 		"_details": "Ayrıntılar (K-163, TownDetails): kaldırım eşyaları furniture.step metrede bir, kaldırımın arsa tarafında, sırayla furniture.items; reach = life_radius × reach_mult. Otobüs durağı ana yolda (bus_stop.near_u: ara sokaktan sonra; karşıda ofisin tam karşısı). Sokak adı levhaları life çemberindeki kavşaklarda; adlar strings.csv STREET_NAME_1.. (street_names adet). ground: rögar, asfalt yaması, ızgara, çim lekeleri ve çiçek kümeleri (100 m² başına).",
-		"batch_chunk": 40.0, "batch_chunk_min": 3.0, "shadow_min": 1.3,
+		"batch_chunk": 40.0, "batch_chunk_min": 2.0, "shadow_min": 1.3,
 		"shop_variants": ["shop_bakery", "shop_barber", "shop_florist"],
 		"furniture": { "step": 8.0, "edge": 0.4, "reach_mult": 1.4, "path_clear": 1.8, "tree_clear": 1.4,
 			"items": ["trash_bin", "planter", "lamp", "planter", "trash_bin", "hydrant", "bike_rack", "planter", "mailbox", "lamp"] },
@@ -94,11 +95,13 @@
 			"5": { "park": 1.2, "shop": 1, "apartment_a": 2, "apartment_b": 2, "office_block": 4 },
 			"default": { "park": 0.5, "house_two_a": 1, "shop": 1, "apartment_a": 1 }
 		} },
-	"_foliage": "Yaprak kartlı bitkiler (K-165, ModelLibrary._foliage): kartlar iki yüzlü çizilir, içine koyu yeşil dolgu kütleleri konur. fill: [x, y, z, en, boy, derinlik] sığdırılmış modelin ölçüsüne oranla (y tabandan).",
+	"_foliage": "Yaprak kartlı bitkiler (K-165/K-166, ModelLibrary._foliage): kartlar iki yüzlü; içleri modelin kendi yapraklarının küçültülmüş, döndürülmüş, koyulaştırılmış kopyalarıyla dolar. shells: [en, boy, derinlik oranı, dönüş derecesi, koyuluk çarpanı] pivot_y (tepe merkezinin boya oranı) etrafında. branches: from_y'den (boya oranı) çıkan dallar [yön°, yükselme°, boy oranı], radius boya oranı.",
 	"foliage": {
-		"street/tree.glb": { "color": [0.3, 0.42, 0.18], "fill": [[0.0, 0.68, 0.0, 0.74, 0.5, 0.74], [0.0, 0.86, 0.0, 0.5, 0.26, 0.5]] },
-		"street/bush.glb": { "color": [0.32, 0.48, 0.2], "fill": [[0.0, 0.45, 0.0, 0.8, 0.78, 0.8]] },
-		"street/hedge.glb": { "color": [0.32, 0.48, 0.2], "fill": [[0.0, 0.48, 0.0, 0.94, 0.82, 0.8]] }
+		"street/tree.glb": { "pivot_y": 0.7, "shells": [[0.76, 0.74, 0.76, 55.0, 0.8], [0.5, 0.48, 0.5, 130.0, 0.64]],
+			"branches": { "from_y": 0.42, "radius": 0.016, "color": [0.5, 0.3, 0.17],
+				"list": [[0.0, 50.0, 0.3], [72.0, 40.0, 0.32], [144.0, 55.0, 0.28], [216.0, 45.0, 0.31], [288.0, 50.0, 0.3], [36.0, 72.0, 0.26]] } },
+		"street/bush.glb": { "pivot_y": 0.45, "shells": [[0.74, 0.74, 0.74, 60.0, 0.82], [0.46, 0.46, 0.46, 140.0, 0.66]] },
+		"street/hedge.glb": { "pivot_y": 0.45, "shells": [[0.92, 0.74, 0.7, 180.0, 0.82], [0.78, 0.5, 0.46, 0.0, 0.66]] }
 	},
 	"decor": {
 		"plant_medium": { "model": "decor/plant_medium.glb", "size": [0.8, 0.8], "height": 1.1, "color": [0.36, 0.55, 0.36] },

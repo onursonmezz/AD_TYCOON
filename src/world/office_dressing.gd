@@ -40,8 +40,8 @@ static func box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> Me
 ## Bir eşya: model varsa sığdırılmış model, yoksa taban × boy kutusu. base_y: eşyanın oturduğu yükseklik.
 ## Dönüş: eklenen düğüm ve modelden mi geldiği.
 static func thing(parent: Node3D, rel: String, center: Vector2, footprint: Vector2, height: float, color: Color,
-		yaw_deg: float = 0.0, base_y: float = 0.0) -> Dictionary:
-	var model: Node3D = ModelLibrary.instance(rel, footprint, height, yaw_deg)
+		yaw_deg: float = 0.0, base_y: float = 0.0, stretch: bool = false) -> Dictionary:
+	var model: Node3D = ModelLibrary.instance(rel, footprint, height, yaw_deg, stretch)
 	if model != null:
 		model.position = Vector3(center.x, base_y, center.y)
 		parent.add_child(model)
@@ -121,16 +121,33 @@ func _counter(parent: Node3D, pr: Rect2, props: Dictionary) -> void:
 	var w: float = pr.size.x / n
 	# Tek lavabo ortada; kalan modüller düz tezgâh (aynı renk ve yükseklikte kutu). Önceden her modül lavaboydu.
 	var mid: int = n / 2
-	var h: float = float(sink["height"])
-	thing(parent, str(sink["model"]), Vector2(pr.position.x + w * (mid + 0.5), pr.get_center().y), Vector2(w, pr.size.y), h,
-		color_of(sink["color"]))
+	# K-166: lavabo ve tezgâh karakterlere göre küçük kalıyordu; görüntüde grow kadar büyür (boy ve derinlik), arkası
+	# duvarda kalır, odaya doğru taşar. Düzendeki engel kutusu değişmez.
+	var grow: float = float(sink.get("grow", 1.0))
+	var h: float = float(sink["height"]) * grow
+	var depth: float = pr.size.y * grow
+	var cy: float = pr.get_center().y + pr.size.y * (grow - 1.0) * 0.5
+	# Lavabo modülü tam doldurur (orantılı sığdırınca yanındaki tezgâhtan alçak ve dar kalıyordu).
+	# Modelin boyuna musluk da dahil: tezgâh yüzeyi top_ratio kadar yükseklikte, yan tezgâhlarla aynı hizaya gelsin.
+	thing(parent, str(sink["model"]), Vector2(pr.position.x + w * (mid + 0.5), cy), Vector2(w, depth),
+		h / float(sink["top_ratio"]), color_of(sink["color"]), 0.0, 0.0, true)
 	var top: Color = color_of(sink["counter_color"])
+	var body: Color = color_of(sink["cabinet_color"])
+	var slab: float = float(sink["top_thickness"])
 	for side: Vector2i in [Vector2i(0, mid), Vector2i(mid + 1, n)]:
 		var span: float = w * (side.y - side.x)
 		if span <= 0.0:
 			continue
 		var cx: float = pr.position.x + w * side.x + span * 0.5
-		box(parent, Vector3(cx, h * 0.5, pr.get_center().y), Vector3(span, h, pr.size.y * 0.92), top)
+		# Yan modüller: dolap gövdesi, kapak araları, kulplar ve taşkın tezgâh tablası (lavabo dolabıyla aynı dil).
+		box(parent, Vector3(cx, (h - slab) * 0.5, cy - 0.02), Vector3(span - 0.02, h - slab, depth * 0.9), body)
+		box(parent, Vector3(cx, h - slab * 0.5, cy), Vector3(span, slab, depth), top)
+		box(parent, Vector3(cx, 0.05, cy + depth * 0.43), Vector3(span - 0.02, 0.1, 0.04), top)
+		var doors: int = maxi(1, roundi(span / float(sink["door_width"])))
+		for d: int in doors:
+			var dx: float = cx - span * 0.5 + (d + 0.5) * span / doors
+			box(parent, Vector3(dx - span / doors * 0.5, (h - slab) * 0.5, cy + depth * 0.43), Vector3(0.02, h - slab - 0.2, 0.02), top)
+			box(parent, Vector3(dx + span / doors * 0.25, h - slab - 0.22, cy + depth * 0.44), Vector3(0.1, 0.025, 0.03), color_of(sink["handle_color"]))
 
 
 ## Duvar süsleri (G3): altıgen raf ve çıtalı panel, uzun dış duvarlarda posterin (duvar ortası) yanına,
