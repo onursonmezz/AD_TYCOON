@@ -97,13 +97,18 @@ func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 		var turn: float = float(prop.get("turn", 180.0 if bool(prop.get("flip", false)) else 0.0))
 		var seat_dir: Vector2 = OfficeLights.turned(Vector2(0, 1), turn)  # masadan sandalyeye
 		var unrotated: Vector2 = pr.size if int(turn) % 180 == 0 else Vector2(pr.size.y, pr.size.x)
-		thing(parent, str(def2["model"]), pr.get_center(), unrotated, h, color_of(def2["color"]), float(def2.get("yaw", 0.0)) + turn)
+		# K-165: bazı eşyalar (kanepe) karakterlere göre küçük kalıyordu; görüntüde büyür, arkası duvarda kalır
+		# (merkez odaya doğru kayar). Düzendeki engel kutusu değişmez.
+		var grow: float = float(def2.get("grow", 1.0))
+		var at: Vector2 = pr.get_center() + seat_dir * unrotated.y * (grow - 1.0) * 0.5
+		thing(parent, str(def2["model"]), at, unrotated * grow, h * grow, color_of(def2["color"]), float(def2.get("yaw", 0.0)) + turn)
 		if prop["kind"] == "desk":
 			var chair: Dictionary = props["chair"]
-			thing(parent, str(chair["model"]), pr.get_center() + seat_dir * (OfficeLayout.SEAT_OFFSET - 0.1),
+			var pull: float = float(def2.get("seat_pull", 0.0))
+			thing(parent, str(chair["model"]), pr.get_center() + seat_dir * (OfficeLayout.SEAT_OFFSET - pull - 0.1),
 				_v2(chair["size"]), float(chair["height"]), color_of(chair["color"]), float(chair.get("yaw", 0.0)) + turn)
 			if not equip.is_empty():
-				thing(parent, str(equip["model"]), pr.get_center() - seat_dir * 0.1, _v2(equip["size"]),
+				thing(parent, str(equip["model"]), pr.get_center() + seat_dir * float(def2.get("equip_toward_seat", -0.1)), _v2(equip["size"]),
 					float(equip["height"]), color_of(equip["color"]), turn, h)
 			OfficeLights.desk_lamp(parent, pr, h, turn)
 

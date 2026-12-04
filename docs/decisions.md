@@ -2255,3 +2255,19 @@ Blender betiğiyle yeniden yapıldı (Orgo onayıyla, tek seferde).
   gölge haritasından geldiğini gösterdi (mahalle gölgesi kapalıyken 9 ms). Küçük eşyalar (taban < 1,3 m:
   `neighborhood.shadow_min`) artık gölge düşürmüyor → ort. 9,9–10,2 ms, %99 11,4–11,9 ms. Hedef 16,7 ms. Büyük modeller
   40 m'lik bölgelere ayrılarak toplu çiziliyor (`batch_chunk`); ölçülen kazancı küçük ama ekran dışı elemeye yarıyor.
+
+## K-165 — Model hataları: kaldırım titremesi, boş bitkiler, mobilya ölçüsü (2026-12-04)
+Orgo gezinti modunda gördü: "kaldırım flickrlanıyor. bitkilerin ağacın içi boş … koltuklar vb. çok küçük insanların
+elleri klavyeye yetmiyor."
+- **Kaldırım titremesi:** kenar taşının ve kaldırım diliminin yola bakan yüzleri aynı düzlemdeydi (z-fighting).
+  Kaldırım dilimi artık kenar taşının arkasından başlıyor (`TownStreets`).
+- **Boş ağaç ve çalılar:** yapay zekâ modellerinde yaprak kartları tek yüzlüydü ve içleri boştu. `models.json
+  foliage`: listelenen modellerin (sokak ağacı, çalı, çit çalısı) kartları iki yüzlü çizilir ve içlerine koyu yeşil
+  dolgu kütleleri konur (`ModelLibrary._foliage`; konum ve boyut modelin ölçüsüne oranla). Model dosyaları değişmedi.
+- **Masa:** oturan karakter sandalyeyi masaya çeker (`props.desk.seat_pull` 0,25 m; yalnız görüntü, düzenin oturma
+  noktası değişmedi), sandalye de onunla kayar; bilgisayar masanın ortasından oturan tarafa 10 cm (eskiden 10 cm öbür
+  yana itilmişti: `equip_toward_seat`). Eller artık klavyede.
+- **Mobilya ölçüsü:** kanepe görüntüde ×1,3 (`props.sofa.grow`; arkası duvarda kalır, odaya doğru büyür, düzendeki
+  engel kutusu değişmez); ofis sandalyesi 0,5 → 0,58 m taban, boy 0,9 → 1,0 m.
+- **Performans:** değişmedi (5. ofis, 60 çalışan: ort. ~10,2 ms).
+- **Test:** `test_town` — bitki dolgusu sayısı ve kartların iki yüzlü olması.

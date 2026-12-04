@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## Düzeltmeler: kaldırım titremesi, boş ağaçlar, masa ve kanepe (2026-12-04)
+- Kaldırımın kenar taşı yanında titreme yok.
+- Ağaçların, çalıların ve çit çalılarının içi dolu; arkadan ya da içinden bakınca boşluk görünmüyor.
+- Masada oturanlar sandalyeyi masaya çekiyor, elleri klavyede; bilgisayar oturana daha yakın.
+- Kanepeler daha büyük, ofis sandalyeleri biraz daha iri.
+- Nasıl test ederim:
+  1. Gezinti modunda (F) sokağa çık, kaldırım kenarına yakından bak, yürü: kenar titrememeli.
+  2. Bir ağacın ve çalının dibine yürü, yukarı ve içine bak: yapraklar arasında boşluk değil koyu yeşil görmelisin.
+  3. Bir çalışanın masasına yaklaş: elleri klavyenin üstünde olmalı.
+  4. Dinlenme odasına bak: kanepe karakterlere göre daha orantılı olmalı.
+
 ## Mahalle modelleri daha ayrıntılı (2026-12-04)
 - Evler: içeri gömük çerçeveli pencereler ve panjurlar, panelli kapı ve saçağı, köşe taşları, kiremitli çatı, oluk ve
   yağmur boruları.

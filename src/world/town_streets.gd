@@ -58,8 +58,10 @@ static func build(parent: Node3D, plan: Dictionary) -> Array[Rect2]:
 			var x1: float = minf(cut - band * 0.5, length * 0.5)
 			if x1 > x0 + 0.05:
 				for s: float in [-1.0, 1.0]:
-					var cpos: Vector2 = mid + along * (x0 + x1) * 0.5 + across * s * k
-					walks.append(_flat(cpos, along, x1 - x0, sw, -0.02, top))
+					# Kaldırım dilimi kenar taşının arkasından başlar: iki kutunun yola bakan yüzü aynı düzlemde olursa
+					# ekran kartı hangisini çizeceğini seçemez ve kenar titrer (K-165).
+					var cpos: Vector2 = mid + along * (x0 + x1) * 0.5 + across * s * (k + curb_w * 0.5)
+					walks.append(_flat(cpos, along, x1 - x0, sw - curb_w, -0.02, top))
 					var kerb: Vector2 = mid + along * (x0 + x1) * 0.5 + across * s * (rw * 0.5 + curb_w * 0.5)
 					curbs.append(_flat(kerb, along, x1 - x0, curb_w, -0.02, top + float(sl["curb_rise"])))
 			x0 = cut + band * 0.5

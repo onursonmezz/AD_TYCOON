@@ -47,8 +47,41 @@ static func instance(rel: String, footprint: Vector2, height: float, yaw_deg: fl
 	var s: float = minf(minf(footprint.x / box.size.x, footprint.y / box.size.z), height / box.size.y)
 	inner.scale = Vector3.ONE * s
 	inner.position = Vector3(-(box.position.x + box.size.x * 0.5) * s, -box.position.y * s, -(box.position.z + box.size.z * 0.5) * s)
+	_foliage(rel, wrap, inner, box.size * s)
 	wrap.rotation.y = deg_to_rad(yaw_deg)
 	return wrap
+
+
+## Yaprak kartlı bitkiler (K-165, data/models.json "foliage"): kartlar iki yüzlü çizilir (arkadan bakınca kaybolmasın)
+## ve tepe/gövdenin içine koyu yeşil dolgu kütleleri konur (yapraklar arasından boşluk görünmesin). Dolgu konumu ve
+## boyu sığdırılmış modelin ölçüsüne oranla: [x, y, z, en, boy, derinlik] (y tabandan).
+static func _foliage(rel: String, wrap: Node3D, inner: Node3D, size: Vector3) -> void:
+	var cfg: Dictionary = DataDB.data.models.get("foliage", {}).get(rel, {})
+	if cfg.is_empty():
+		return
+	for node: Node in inner.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for i: int in mesh.get_surface_count():
+			var mat: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
+			if mat != null:
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED  # önbellekteki ortak malzeme: bir kez yeter
+	var fill: StandardMaterial3D = StandardMaterial3D.new()
+	fill.albedo_color = Color(float(cfg["color"][0]), float(cfg["color"][1]), float(cfg["color"][2]))
+	fill.roughness = 1.0
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 1.0
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	for blob: Array in cfg["fill"]:
+		var m: MeshInstance3D = MeshInstance3D.new()
+		m.mesh = sphere
+		m.material_override = fill
+		m.position = Vector3(float(blob[0]) * size.x, float(blob[1]) * size.y, float(blob[2]) * size.z)
+		m.scale = Vector3(float(blob[3]) * size.x, float(blob[4]) * size.y, float(blob[5]) * size.z)
+		wrap.add_child(m)
 
 
 ## Sahnedeki bütün mesh'lerin, kökün kendi koordinatlarındaki birleşik kutusu.

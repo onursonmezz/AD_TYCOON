@@ -240,6 +240,10 @@ func _go(c: OfficeCharacter, id: String, place: String, slot: int) -> void:
 	if path.is_empty():
 		c.teleport(target)
 		path = PackedVector2Array([target])
+	if place == "desk" and sit:
+		# Oturunca sandalyeyi masaya çeker (K-165): yürüme ızgarasındaki oturma noktası masadan uzak, eller klavyeye
+		# yetişmiyordu. Yalnız görüntü; düzenin oturma noktası (sim) değişmez.
+		path.append(target + face * float(DataDB.data.models["props"]["desk"]["seat_pull"]))
 	c.walk(path, face, sit)
 
 

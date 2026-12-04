@@ -156,3 +156,23 @@ func test_shops_come_in_kinds() -> void:
 				kinds[lot["id"]] = true
 	assert_false(kinds.has("shop"), "düz dükkân yerine çeşitler")
 	assert_gt(kinds.size(), 1, "birden çok dükkân çeşidi")
+
+
+## K-165: yaprak kartlı bitkilerin içi dolu (koyu yeşil dolgu) ve kartlar iki yüzlü.
+func test_foliage_is_filled_and_double_sided() -> void:
+	for rel: String in data.models["foliage"]:
+		var node: Node3D = ModelLibrary.instance(rel, Vector2(2, 2), 3.0)
+		if node == null:
+			continue
+		var fills: int = 0
+		for child: Node in node.get_children():
+			fills += int(child is MeshInstance3D and (child as MeshInstance3D).mesh is SphereMesh)
+		assert_eq(fills, (data.models["foliage"][rel]["fill"] as Array).size(), "%s dolgu kütleleri" % rel)
+		for mi: Node in node.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (mi as MeshInstance3D).mesh
+			if mesh is ArrayMesh:
+				for i: int in mesh.get_surface_count():
+					var mat: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
+					if mat != null:
+						assert_eq(mat.cull_mode, BaseMaterial3D.CULL_DISABLED, "%s iki yüzlü" % rel)
+		node.free()
