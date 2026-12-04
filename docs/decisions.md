@@ -2230,3 +2230,28 @@ Orgo: "Çevre tasarımını daha detaylı yap". Plan Orgo'nun onayıyla tek sefe
   çizim çağrısı 1020 → 1061. Fark ölçüm gürültüsü içinde.
 - **Testler (`test_town.gd`):** kaldırım eşyaları yolda ya da yaya çizgisinde değil; her ofiste ana yolda otobüs durağı
   var; dükkânlar birden çok çeşit.
+
+## K-164 — Daha ayrıntılı mahalle modelleri (2026-12-04)
+Orgo: "çevre çok güzel olmuş ama modellemeyi daha detaylı yapabilir misin?" Önce her model yakından çekildi; ağaç,
+lamba, bank, çit, çalı ve insanlar (yapay zekâ modelleri) zaten ayrıntılıydı, dokunulmadı. Kutudan kurulmuş kaba olanlar
+Blender betiğiyle yeniden yapıldı (Orgo onayıyla, tek seferde).
+- **Dosyalar:** binalar `tools/blender/models_town_detail.py`, arabalar ve küçük eşyalar `models_street_detail.py`
+  (400 satır kuralı); `models_town.py` eski kutu modelleri sildi, `TARGETS` bunlarla güncelleniyor.
+- **Binalar:** içeri gömük, kasalı ve kayıtlı pencereler (denizlik, lento; evlerde panjur), panelli/camlı kapılar,
+  konsollu saçak, basamak ve paspas, köşe taşları (evler) / köşe pilastrları (apartman), kat silmeleri, korniş, kiremit
+  sıraları ve mahya, saçak altı tahtası, oluk ve yağmur boruları, bacada başlık. Dükkânda pilastrlar, alt kaplama,
+  bölmeli vitrin, camlı kapı ve itme kolu, çerçeveli tabela, kavisli tente ve saçağı, demir kollar, çatıda klima, su
+  deposu, kapak. Apartmanda çubuk korkuluklu balkonlar, merdivenli ve sütunlu giriş saçağı. İş binasında köşe
+  kolonları, cam kayıtları, döşeme çizgileri, sütunlu cam giriş, çatı korkuluğu, makine dairesi, anten.
+- **Arabalar:** jantlı lastik, kabarık çamurluk, tampon, ızgara, çerçeveli far/stop, plaka, ayna, kapı çizgisi ve
+  kolları, eğik ön/arka cam ve yan camlar. Üç gövde: sedan, hatchback (kısa, dik arka), minibüs (yüksek kasa, sıra
+  camlar, sürgülü kapı, tavan barları); renklerle altı model. Minibüs araba yoluna sığmadığı için yalnız trafikte
+  (`neighborhood.parked_cars`); trafikte araba boyu 3,9 → 4,3 m.
+- **Küçük eşyalar:** çıtalı çöp kutusu, kavisli posta kutusu, çerçeveli otobüs durağı (kolçaklı bank, tarife), trafik
+  ışığında arka levha, güneşlik yanları, yaya düğmesi, cıvatalı kaide.
+- **Üçgen:** bina ≤ 7.960, araba ≤ 2.820, küçük eşya ≤ 1.250 (sınırlar 8.000 / 3.000). Model ölçüleri `models.json`
+  `town` güncellendi.
+- **Performans (perf_check, 60 çalışan, ofis 5):** önce ort. 8,1 ms. Ayrıntılı modellerle 11,1 ms oldu; ölçüm farkın
+  gölge haritasından geldiğini gösterdi (mahalle gölgesi kapalıyken 9 ms). Küçük eşyalar (taban < 1,3 m:
+  `neighborhood.shadow_min`) artık gölge düşürmüyor → ort. 9,9–10,2 ms, %99 11,4–11,9 ms. Hedef 16,7 ms. Büyük modeller
+  40 m'lik bölgelere ayrılarak toplu çiziliyor (`batch_chunk`); ölçülen kazancı küçük ama ekran dışı elemeye yarıyor.

@@ -4,6 +4,10 @@ extends RefCounted
 ## sığdırılmış örnek kurulur, içindeki her mesh bir MultiMesh olur. Yüzlerce ağaç ayrı ayrı çizilince çizim çağrısı
 ## patlıyordu. Model dosyası yoksa her kopya için gri kutu (OfficeDressing.thing gibi).
 
+## Büyük modeller (bina, araba) bölgelere (chunk metrelik kareler) ayrılır: her bölge ayrı MultiMesh olur, ekran dışındaki
+## ve uzaktaki bölgeler ayrı ayrı elenir ve model LOD'u bölgeye göre seçilir (K-164). Ayar: models.json
+## neighborhood.batch_chunk / batch_chunk_min.
+
 ## anahtar → { rel, footprint, height, color, items: [{ center, yaw, scale }] }
 var _groups: Dictionary = {}
 
@@ -12,6 +16,10 @@ var _groups: Dictionary = {}
 func add(rel: String, center: Vector2, footprint: Vector2, height: float, color: Color, yaw_deg: float,
 		scale: float = 1.0, base_y: float = 0.0) -> void:
 	var key: String = "%s|%s|%s" % [rel, footprint, height]
+	var cfg: Dictionary = DataDB.data.models.get("neighborhood", {})
+	if maxf(footprint.x, footprint.y) >= float(cfg.get("batch_chunk_min", INF)):
+		var size: float = float(cfg["batch_chunk"])
+		key += "|%d,%d" % [floori(center.x / size), floori(center.y / size)]
 	if not _groups.has(key):
 		_groups[key] = {"rel": rel, "footprint": footprint, "height": height, "color": color, "items": []}
 	(_groups[key]["items"] as Array).append({"center": center, "yaw": yaw_deg, "scale": scale, "y": base_y})
@@ -57,6 +65,10 @@ func flush(parent: Node3D) -> void:
 			var inst: MultiMeshInstance3D = MultiMeshInstance3D.new()
 			inst.multimesh = mm
 			inst.material_override = mi.material_override
+			# Küçük eşyalar (çöp kutusu, saksı, musluk…) gölge düşürmez: ayrıntılı modellerde gölge haritası pahalı (K-164).
+			var fp: Vector2 = g["footprint"]
+			if maxf(fp.x, fp.y) < float(DataDB.data.models.get("neighborhood", {}).get("shadow_min", 0.0)):
+				inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parent.add_child(inst)
 		proto.free()
 	_groups.clear()

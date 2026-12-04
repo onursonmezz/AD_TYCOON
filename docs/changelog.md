@@ -1,5 +1,20 @@
 # Değişiklik günlüğü
 
+## Mahalle modelleri daha ayrıntılı (2026-12-04)
+- Evler: içeri gömük çerçeveli pencereler ve panjurlar, panelli kapı ve saçağı, köşe taşları, kiremitli çatı, oluk ve
+  yağmur boruları.
+- Dükkânlar: bölmeli vitrin, camlı kapı, kavisli tente, çatıda klima ve su deposu.
+- Apartmanlar: çubuk korkuluklu balkonlar, merdivenli giriş; iş binasında cam cephe kayıtları ve sütunlu giriş.
+- Arabalar: jantlı lastik, tampon, far, plaka, ayna, camlar; üç gövde (sedan, hatchback, minibüs), altı renk.
+- Çöp kutusu, posta kutusu, otobüs durağı ve trafik ışığı da ayrıntılandı.
+- Oyun hâlâ rahat akıyor (5. ofiste ortalama ~10 ms; küçük eşyalar artık gölge düşürmüyor).
+- Nasıl test ederim:
+  1. Bir eve yakınlaş: pencerelerde panjur ve denizlik, kapıda saçak, çatıda kiremit sıraları ve oluk görmelisin.
+  2. Bir dükkâna bak: tente kavisli olmalı, vitrin bölmeli, kapı camlı.
+  3. Geçen arabalara bak: aralarında minibüsler ve küçük hatchback'ler olmalı; farlar, plakalar, camlar seçilmeli.
+  4. 5. ofiste en uzaktan bakınca oyun takılmamalı.
+  5. Hızlı bakış: `godot --path . res://tools/model_preview.tscn -- --out=<klasör>` (her model tek tek).
+
 ## Çevre daha ayrıntılı: sokak eşyaları, otobüs durağı, tabelalar, park (2026-12-04)
 - Kaldırımlarda çöp kutuları, çiçekli beton saksılar, lambalar, yangın muslukları, bisiklet park yerleri, posta kutuları.
 - Ana yolda iki otobüs durağı; bazen bankında biri oturuyor.

@@ -159,7 +159,7 @@ static func yard(out: Dictionary, at: Callable, c: Dictionary, bu: float, bsize:
 	var du: float = bu + s * (bsize.x * 0.5 - float(y["drive_inset"]))
 	out["drives"].append({"center": at.call(du, front - face * setback * 0.5), "along": toward_road.abs(), "length": setback,
 		"width": float(y["drive_width"])})
-	var cars: Array = c["cars"]
+	var cars: Array = c["parked_cars"]  # araba yoluna sığanlar (minibüs değil)
 	# Araba modelinin önü yerel +X: burnu yola (ya da eve) bakar.
 	var nose: Vector2 = toward_road if h % 3 != 0 else -toward_road
 	out["cars"].append({"id": str(cars[(h / 7) % cars.size()]), "center": at.call(du, front - face * setback * 0.5),
