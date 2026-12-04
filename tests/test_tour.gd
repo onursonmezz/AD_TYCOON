@@ -124,3 +124,21 @@ func _cut_count(walls: Array) -> int:
 		if not is_equal_approx(((w["mesh"] as MeshInstance3D).mesh as BoxMesh).size.y, float(w["height"])):
 			n += 1
 	return n
+
+
+## K-167: ofisin çatısı yalnız gezintide var; kuşbakışına dönünce kalkar.
+func test_roof_only_while_touring() -> void:
+	GameState.new_game(5)
+	var view: OfficeView = OfficeView.new()
+	add_child_autofree(view)
+	await wait_physics_frames(2)
+	var world: OfficeWorld = view.world
+	assert_null(world.find_child("TourRoof", true, false), "kuşbakışında çatı yok")
+	world.begin_tour()
+	await wait_physics_frames(1)
+	assert_not_null(world.find_child("TourRoof", true, false), "gezintide çatı var")
+	world.end_tour()
+	await wait_physics_frames(2)
+	var roof: Node = world.find_child("TourRoof", true, false)
+	assert_true(roof == null or roof.is_queued_for_deletion(), "gezinti bitince çatı kalktı")
+	GameState.end_game()

@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## Gezinti modunda ofisin çatısı (2026-12-05)
+- Gezinti moduna (F) geçince ofisin üstünde kiremitli, saçaklı bir kırma çatı görünüyor; normal görünümde çatı yok,
+  içerisi yine yukarıdan görünüyor.
+- Nasıl test ederim:
+  1. Oyunu aç: kuşbakışında çatı olmamalı.
+  2. F ile gezintiye geç, sokağa çık ve yolun karşısına yürü: binanın üstünde kırmızı kiremitli çatı görmelisin.
+  3. Saçağın altına gel ve yukarı bak: çatının altı da görünmeli, boşluk olmamalı.
+  4. Esc ile çık: çatı kaybolmalı.
+
 ## Ağaçlar ve çalılar kendi yapraklarıyla dolu, dallar, lavabo (2026-12-05)
 - Ağaç ve çalıların içindeki düz yeşil toplar kalktı; içleri artık aynı yapraklardan, biraz gölgeli katmanlarla dolu.
 - Sokak ağaçlarının tepesine uzanan dallar var.

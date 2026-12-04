@@ -101,6 +101,9 @@ func _add_ceiling() -> void:
 	m.name = "TourCeiling"
 	get_parent().add_child(m)
 	tree_exiting.connect(m.queue_free)
+	# Dışarıdan görünen kırma çatı (K-167): yalnız gezintide; kuşbakışında bina üstten açık kalır.
+	var roof: Node3D = TourRoof.build(get_parent(), _layout.size)
+	tree_exiting.connect(roof.queue_free)
 
 
 func _apply_rotation() -> void:

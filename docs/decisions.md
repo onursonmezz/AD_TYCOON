@@ -2289,3 +2289,14 @@ küçük duruyor." K-165'teki düz yeşil dolgu kütleleri kaldırıldı.
   rağmen 5. ofiste ort. 7,2 ms (önce ~10 ms).
 - **Araç:** `screenshot.tscn -- --closeup` gezintide göz hizasından bina önü, çit çalısı ve mutfak lavabosu çeker.
 - **Test:** `test_town` iç katman sayısı ve iki yüzlü kartlar.
+
+## K-167 — Ofisin çatısı yalnız gezintide (2026-12-05)
+Orgo: "ofisimizin çatısı yok. ama bu çatı sadece fps moda geçince gözükmeli. normalde olmamalı".
+- **`TourRoof` (`src/world/tour_roof.gd`):** gezinti modu başlarken TourCamera tavanla birlikte kurar, bitince siler;
+  kuşbakışında bina üstten açık kalır (içerisi görünsün). K-148'deki düz tavan içeriden görünmeye devam ediyor.
+- **Biçim:** dört yanı eğimli kırma çatı, uzun kenar boyunca mahya; saçak duvardan 0,55 m taşar; kiremit görünümü karo
+  dokusunun kiremit rengine boyanmasıyla (dünya koordinatında döşenir), iki yüzlü (saçak altından da görünür); alın
+  tahtası, oluk ve mahya kapağı. Gölge düşürmez (güneş içeriyi aydınlatmaya devam eder).
+- **Ölçü:** eğim 28° (20° denendi: binanın dibinden yalnız ince bir şerit görünüyordu). Ayarlar `look.json tour.roof`.
+- **Araç:** `screenshot.tscn -- --closeup` artık yolun karşısından binayı da çeker (`close_roof`).
+- **Test (`test_tour`):** kuşbakışında çatı yok, gezintide var, çıkınca kalkıyor.

@@ -5,7 +5,7 @@ extends Node
 ## Çalıştırma (pencere açılır): godot --path . res://tools/screenshot.tscn -- [--out=docs/screenshots] [--tag=ad]
 ##   [--samples] (deneme modelleriyle) [--level=2] [--year=2020] [--no-era-lock] (kadro her dönemden)
 ##   [--tour] (yalnızca gezinti modu, K-148: giriş, dönüş, çalışma alanı, canlılık, sokak)
-##   [--closeup] (gezintide göz hizasından yakın: bina önü, çit çalısı, mutfak lavabosu; K-166)
+##   [--closeup] (gezintide göz hizasından: bina önü, çit çalısı, mutfak lavabosu, karşıdan çatı; K-166/K-167)
 ##   [--edge] (yalnızca kamera sınırı: en uzak yakınlıkta dört köşeye kaydırılmış kuşbakışı)
 
 const W: int = 1920
@@ -126,6 +126,13 @@ func _closeup_shots() -> void:
 		cam.look(Vector2.ZERO)
 		await _wait(0.8)
 		await _shot("close_sink")
+	# Yolun karşısından binanın tamamı (gezintide çatı görünür, K-167).
+	cam.position = Vector3(size.x * 0.5 + 3.0, cam.position.y, size.y + 9.5)
+	cam.set("_yaw", deg_to_rad(-15.0))
+	cam.set("_pitch", deg_to_rad(6.0))
+	cam.look(Vector2.ZERO)
+	await _wait(0.8)
+	await _shot("close_roof")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
