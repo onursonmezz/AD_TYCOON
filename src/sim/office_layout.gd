@@ -77,9 +77,11 @@ static func build(rec: Dictionary, custom: Dictionary = {}, furniture_defs: Dict
 			RoomFixtures.auto(l, room)
 	l._founder_first()
 	l._apply_wall_ops(custom.get("wall_ops", []))
+	# K-172: oyuncunun eşyaları kendi katında ("floor", yoksa zemin). index bütün listedeki sıra (satış onu kullanır).
+	var want: int = int(custom.get("_floor", 0))
 	var i: int = 0
 	for f: Dictionary in custom.get("furniture", []):
-		if furniture_defs.has(f["id"]):
+		if furniture_defs.has(f["id"]) and int(f.get("floor", 0)) == want:
 			l.props.append({"kind": "furniture", "id": f["id"], "index": i, "rot": int(f.get("rot", 0)),
 				"flat": bool(furniture_defs[f["id"]].get("flat", false)), "hanging": bool(furniture_defs[f["id"]].get("hanging", false)),
 				"rect": furniture_rect(furniture_defs[f["id"]], Vector2(float(f["pos"][0]), float(f["pos"][1])), int(f.get("rot", 0)))})
@@ -104,7 +106,7 @@ static func _build_floors(rec: Dictionary, custom: Dictionary, furniture_defs: D
 	g.levels = [g]
 	for k: int in range(1, floors.size()):
 		var up: Dictionary = {"size": rec["size"], "rooms": floors[k]["rooms"], "voids": floors[k].get("voids", []), "entrance": ""}
-		var lv: OfficeLayout = build(up, {}, furniture_defs, prop_defs)
+		var lv: OfficeLayout = build(up, {"furniture": custom.get("furniture", []), "_floor": k}, furniture_defs, prop_defs)
 		lv.floor = k
 		lv.links = g.links
 		lv.doorway = g.arrival(k)

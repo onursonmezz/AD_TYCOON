@@ -1,5 +1,17 @@
 # Değişiklik günlüğü
 
+## Üst kata eşya (2026-12-05)
+- Kampüste inşa modunda kat seçiciyle üst kata geçince eşyalar üst kata konuyor; kaldır aracı da o kattaki eşyayı satıyor.
+- Üst kattaki eşyalar da oda kalitesini artırıyor.
+- Basket sahasının üstündeki boşluğa ve merdiven boşluğuna eşya konmuyor.
+- Duvar, kapı ve oda çizme şimdilik yalnız zemin katta.
+- Nasıl test ederim:
+  1. F9 ile kampüse geç, inşa moduna gir.
+  2. Sağ alttaki ▲ ile 1. kata çık, bir saksı seç ve koridora koy: saksı üst katta görünmeli.
+  3. ▼ ile zemin kata in: saksı görünmemeli (üst kat gizli); aynı yere zeminde de eşya konabilmeli.
+  4. Üst katta basket sahasının üstüne eşya koymayı dene: kırmızı önizleme, konmamalı.
+  5. Üst kattayken duvar aracını seç: "Üst katta yalnız eşya konur…" yazmalı.
+
 ## Merdivenler, tam boy duvarlar, kapı üstleri (2026-12-05)
 - Kampüste merdivenin ayağı artık odanın kapısına bakıyor; yukarıda açık bir kat boşluğu var, çıkınca üst kata varıyorsun.
 - Plazada merdiven tavana dayanmıyor: korkuluklu bir boşluktan kulenin alt katlarına iniyor.

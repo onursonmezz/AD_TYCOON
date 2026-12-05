@@ -896,6 +896,7 @@ UI_BUILD_DEMOLISHED,Oda yıkıldı.,Room demolished.
 UI_BUILD_NOTHING,Burada kaldırılacak bir şey yok.,Nothing to remove here.
 UI_BUILD_QUALITY,Oda kalitesi %.0f · üretim ×%.2f,Room quality %.0f · output ×%.2f
 SAT_OFFICE,Toplantı odası,Meeting room
+ERR_BUILD_UPPER,"Üst katta yalnız eşya konur; duvar, kapı ve oda zemin katta.","Only furniture on the upper floor; walls, doors and rooms on the ground floor."
 NOTE_DEV_OFFICE,"Geliştirici (F9): %s","Developer (F9): %s"
 NOTE_FURNITURE_SOLD,"Taşınırken eski mobilyalar satıldı: %s geri geldi.","Old furniture was sold during the move: %s refunded."
 ERR_FURNITURE,Bu mobilya şu an alınamaz.,This furniture isn't available now.

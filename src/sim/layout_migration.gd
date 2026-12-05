@@ -38,8 +38,10 @@ static func run(state: SimState, data: GameData, build: BuildSystem) -> float:
 		if def.is_empty():
 			continue
 		var pos: Vector2 = Vector2(float(f["pos"][0]), float(f["pos"][1]))
-		var l: OfficeLayout = build.trial_layout(state, state.build)
-		var ok: bool = l.furniture_free(OfficeLayout.furniture_rect(def, pos, int(f.get("rot", 0))), float(data.bal("build.wall_thickness")),
+		var whole: OfficeLayout = build.trial_layout(state, state.build)
+		var k: int = int(f.get("floor", 0))  # K-172: eşyanın katı (yeni planda o kat yoksa kalkar)
+		var ok: bool = k < whole.floors().size() and whole.floor_layout(k).furniture_free(
+			OfficeLayout.furniture_rect(def, pos, int(f.get("rot", 0))), float(data.bal("build.wall_thickness")),
 			bool(def.get("hanging", false)))
 		if ok:
 			var trial: Dictionary = state.build.duplicate(true)

@@ -144,3 +144,24 @@ func test_dev_shortcut_cycles_offices() -> void:
 	assert_true((sim.state.build["furniture"] as Array).is_empty())
 	assert_eq(sim.state.cash, cash, "para almaz, vermez")
 	assert_true(sim.build.layout(sim.state).all_reachable())
+
+
+## K-172: kampüsün üst katına da eşya konur; eşya kendi katında durur, satılır, konfor verir.
+func test_furniture_on_upper_floor() -> void:
+	var sim: Simulation = Simulation.new(data, 4)
+	sim.state.office_level = 5
+	sim.state.cash = 1.0e7
+	sim.build.refresh(sim.state)
+	var q0: float = sim.state.room_quality
+	var spot: Vector2 = Vector2(0.5, 5.5)  # üst katın koridoru, batı ucu
+	assert_eq(sim.build.place_error(sim.state, "plant_big", Vector2(4.0, 17.0), 0, true, 1), "ERR_PLACE_BLOCKED",
+		"üst katta saha boşluğunun üstüne konmaz")
+	assert_eq(PlaceFurnitureCommand.new("plant_big", spot, 0, 1).execute(sim), "")
+	var l: OfficeLayout = sim.build.layout(sim.state)
+	assert_false(l.floor_layout(1).furniture_at(spot + Vector2(0.2, 0.2)).is_empty(), "eşya üst katta")
+	assert_true(l.floor_layout(0).furniture_at(spot + Vector2(0.2, 0.2)).is_empty(), "zemin katta değil")
+	assert_eq(int(sim.state.build["furniture"][0]["floor"]), 1)
+	assert_gt(sim.state.room_quality, q0, "üst kattaki eşya da kaliteyi artırır")
+	assert_eq(sim.build.place_error(sim.state, "plant_big", spot, 0, true, 0), "", "zeminde aynı yer boş")
+	assert_true(sim.build.sell(sim.state, int(l.floor_layout(1).furniture_at(spot + Vector2(0.2, 0.2))["index"])))
+	assert_true((sim.state.build["furniture"] as Array).is_empty())

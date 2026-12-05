@@ -402,6 +402,7 @@ func show_ghost(rect: Rect2, height: float, mode: String, item: Dictionary = {})
 	if _ghost == null:
 		_ghost = BuildGhost.new()
 		add_child(_ghost)
+	_ghost.position.y = view_floor * OfficeStoreys.height()  # K-172: seçili katta
 	_ghost.show_at(rect, height, mode, item)
 
 

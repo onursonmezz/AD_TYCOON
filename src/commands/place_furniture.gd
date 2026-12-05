@@ -5,14 +5,17 @@ extends RefCounted
 var furniture_id: String
 var pos: Vector2
 var rot: int
+## K-172: hangi kat (çok katlı kampüste üst kat da olur).
+var floor: int
 
 
-func _init(id_in: String, pos_in: Vector2, rot_in: int) -> void:
+func _init(id_in: String, pos_in: Vector2, rot_in: int, floor_in: int = 0) -> void:
 	furniture_id = id_in
 	pos = pos_in
 	rot = rot_in
+	floor = floor_in
 
 
 ## Dönüş: "" veya hata anahtarı.
 func execute(sim: Simulation) -> String:
-	return sim.build.place(sim.state, sim.economy, furniture_id, pos, rot)
+	return sim.build.place(sim.state, sim.economy, furniture_id, pos, rot, floor)

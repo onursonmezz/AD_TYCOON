@@ -2392,3 +2392,16 @@ yarıya kadar? kapı kirişlerinin üstü neden boş?"
   Kuşbakışında alçak bölme duvarında kasa da duvar boyuna iner, başlık gizlenir (K-159'daki "tam boy kasa" seçimi
   kuşbakışında duvarın üstünde boşta duran kiriş bırakıyordu; Orgo beğenmedi).
 - **Müdür odası duvarı** koyu kahve değil krem (`walls_by_room.manager`).
+
+## K-172 — Üst kata eşya (2026-12-05)
+Orgo: "üst kata da eşya koyabilelim".
+- İnşa modu kat seçicideki **seçili kata** eşya koyar: fare o katın döşeme düzleminde, önizleme o katta, duvara
+  yaslama o katın duvarlarına. Eşya kaydında `"floor"` (yoksa zemin); `PlaceFurnitureCommand`/`BuildSystem.place`
+  kat alır. Kaldır aracı da seçili kattaki eşyayı satar.
+- Her katın düzeni yalnız kendi katının eşyalarını taşır; eşyanın `index`i bütün listedeki sırası (satış ona göre).
+  Üst kattaki eşyalar da konfor ve çeşitlilik sayılır (oda kalitesi).
+- Döşemesiz alana (iki kat yüksekliğindeki saha, merdiven boşluğu) eşya konmaz (`furniture_free`; önceden zemin
+  katta boşluk yoktu, sınanmamıştı).
+- **Duvar, kapı ve oda çizme yalnız zemin katta:** üst kattayken bu araçlar "Üst katta yalnız eşya konur…" der.
+  İstenirse ayrı iş.
+- Eski kayıtların uydurulması (`LayoutMigration`) eşyayı kendi katında dener.

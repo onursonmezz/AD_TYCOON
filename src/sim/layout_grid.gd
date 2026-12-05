@@ -86,6 +86,9 @@ func furniture_free(r: Rect2, wall_thickness: float, hanging: bool = false) -> b
 	if not Rect2(Vector2.ZERO, size).encloses(r):
 		return false
 	var inner: Rect2 = r.grow(-0.01)
+	for v: Rect2 in voids:  # K-172: döşemesiz alana (saha boşluğu, merdiven boşluğu) eşya konmaz
+		if inner.intersects(v):
+			return false
 	for w: Dictionary in walls:
 		var body: Rect2 = Rect2(w["a"], Vector2.ZERO).expand(w["b"]).grow(wall_thickness * 0.5)
 		if inner.intersects(body):

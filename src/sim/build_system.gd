@@ -80,32 +80,43 @@ func count_of(state: SimState, id: String) -> int:
 
 ## "" = yerleştirilebilir; değilse hata anahtarı (para hariç tüm kurallar). full = false: yol kontrolü atlanır
 ## (inşa modunda fare gezinirken hızlı önizleme için; yerleştirirken her zaman tam kontrol yapılır).
-func place_error(state: SimState, id: String, pos: Vector2, rot: int, full: bool = true) -> String:
+## floor: eşyanın konduğu kat (K-172; çok katlı kampüste üst kata da eşya konur).
+func place_error(state: SimState, id: String, pos: Vector2, rot: int, full: bool = true, floor: int = 0) -> String:
 	if not available_furniture(state).has(id):
 		return "ERR_FURNITURE"
 	if count_of(state, id) >= int(data.furniture[id]["max_count"]):
 		return "ERR_FURNITURE_LIMIT"
-	if not layout(state).furniture_free(OfficeLayout.furniture_rect(data.furniture[id], pos, rot), float(_b("wall_thickness")),
+	if floor < 0 or floor >= layout(state).floors().size():
+		return "ERR_PLACE_BLOCKED"
+	if not layout(state).floor_layout(floor).furniture_free(OfficeLayout.furniture_rect(data.furniture[id], pos, rot), float(_b("wall_thickness")),
 			bool(data.furniture[id].get("hanging", false))):
 		return "ERR_PLACE_BLOCKED"
 	if not full:
 		return ""
 	var trial: Dictionary = state.build.duplicate(true)
-	(trial["furniture"] as Array).append({"id": id, "pos": [pos.x, pos.y], "rot": rot})
+	(trial["furniture"] as Array).append(_entry(id, pos, rot, floor))
 	if not trial_layout(state, trial).all_reachable():
 		return "ERR_PLACE_PATH"
 	return ""
 
 
-func place(state: SimState, economy: Economy, id: String, pos: Vector2, rot: int) -> String:
-	var err: String = place_error(state, id, pos, rot)
+static func _entry(id: String, pos: Vector2, rot: int, floor: int) -> Dictionary:
+	var e: Dictionary = {"id": id, "pos": [pos.x, pos.y], "rot": rot}
+	if floor != 0:
+		e["floor"] = floor
+	return e
+
+
+func place(state: SimState, economy: Economy, id: String, pos: Vector2, rot: int, floor: int = 0) -> String:
+	var err: String = place_error(state, id, pos, rot, true, floor)
 	if err.is_empty() and state.cash < furniture_cost(state, id):
 		err = "ERR_NO_CASH"
 	if not err.is_empty():
 		return err
 	economy.pay(state, furniture_cost(state, id), "build")
-	(state.build["furniture"] as Array).append({"id": id, "pos": [pos.x, pos.y], "rot": rot,
-		"paid": furniture_cost(state, id)})
+	var entry: Dictionary = _entry(id, pos, rot, floor)
+	entry["paid"] = furniture_cost(state, id)
+	(state.build["furniture"] as Array).append(entry)
 	_changed(state)
 	return ""
 
@@ -275,7 +286,10 @@ func quality_parts(state: SimState) -> Dictionary:
 	var area: float = maxf(1.0, l.work_area(work_area_types()))
 	var comfort: float = float(_b("desk_tiers")[state.build["desk_tier"]]["comfort"]) * l.desks.size()
 	var kinds: Dictionary = {}
-	for prop: Dictionary in l.props:
+	var all_props: Array[Dictionary] = []
+	for lv: OfficeLayout in l.floors():  # K-172: üst kattaki eşyalar da konfor ve çeşitlilik verir
+		all_props.append_array(lv.props)
+	for prop: Dictionary in all_props:
 		if prop["kind"] != "furniture":
 			continue
 		var def: Dictionary = data.furniture[prop["id"]]

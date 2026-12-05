@@ -294,8 +294,8 @@ func _make_agency() -> void:
 			var done: bool = false
 			for x: int in range(1, 40):
 				var p: Vector2 = Vector2(x * 0.5, y * 0.5)
-				if sim.build.place_error(sim.state, id, p, 0).is_empty():
-					PlaceFurnitureCommand.new(id, p, 0).execute(sim)
+				if sim.build.place_error(sim.state, id, p, 0, true, _floor).is_empty():  # K-172: --floor ile o kata
+					PlaceFurnitureCommand.new(id, p, 0, _floor).execute(sim)
 					placed += 1
 					done = true
 					break

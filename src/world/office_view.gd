@@ -155,11 +155,13 @@ func hover_point() -> Vector2:
 	return ground_point(_last_mouse) if _last_mouse != Vector2.INF else Vector2.INF
 
 
-## Fare altındaki zemin noktası (metre, y = 0 düzlemi).
+## Fare altındaki zemin noktası (metre; seçili katın döşemesi düzleminde).
 func ground_point(screen_pos: Vector2) -> Vector2:
 	var cam: Camera3D = world.rig.camera
 	var vp_pos: Vector2 = screen_pos * (Vector2(_viewport.size) / size)
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(vp_pos), cam.project_ray_normal(vp_pos))
+	# K-172: çok katlı binada seçili katın döşemesi.
+	var y: float = world.view_floor * OfficeStoreys.height()
+	var hit: Variant = Plane(Vector3.UP, y).intersects_ray(cam.project_ray_origin(vp_pos), cam.project_ray_normal(vp_pos))
 	if hit == null:
 		return Vector2.INF
 	return Vector2((hit as Vector3).x, (hit as Vector3).z)
@@ -181,7 +183,7 @@ func _furniture_rect(p: Vector2) -> Rect2:
 	if free:
 		return at
 	var sim: Simulation = GameState.sim
-	return sim.build.layout(sim.state).snap_to_walls(at, float(DataDB.data.bal("build.wall_thickness")),
+	return sim.build.layout(sim.state).floor_layout(world.view_floor).snap_to_walls(at, float(DataDB.data.bal("build.wall_thickness")),
 		float(DataDB.data.bal("build.wall_snap_distance")))
 
 
@@ -244,12 +246,16 @@ func _build_hover(screen_pos: Vector2) -> void:
 	if p == Vector2.INF:
 		return
 	var sim: Simulation = GameState.sim
+	if world.view_floor > 0 and not ["furniture", "remove"].has(str(build_tool["kind"])):
+		world.hide_ghost()
+		hover_changed.emit("ERR_BUILD_UPPER")  # K-172: üst katta yalnız eşya
+		return
 	match str(build_tool["kind"]):
 		"furniture":
 			var def: Dictionary = DataDB.data.furniture[build_tool["id"]]
 			var rot: int = int(build_tool["rot"])
 			var r: Rect2 = _furniture_rect(p)
-			var err: String = sim.build.place_error(sim.state, build_tool["id"], r.position, rot, false)
+			var err: String = sim.build.place_error(sim.state, build_tool["id"], r.position, rot, false, world.view_floor)
 			world.show_ghost(r, float(def["height"]), "ok" if err.is_empty() else "bad", {
 				"model": str(def.get("model", "")), "size": Vector2(float(def["size"][0]), float(def["size"][1])),
 				"height": float(def["height"]), "yaw": -90.0 * rot, "base_y": float(def.get("mount_y", 0.0))})
@@ -263,7 +269,11 @@ func _build_hover(screen_pos: Vector2) -> void:
 		"wall", "door":
 			_wall_hover(p)
 		"remove":
-			var prop: Dictionary = sim.build.layout(sim.state).furniture_at(p)
+			var prop: Dictionary = sim.build.layout(sim.state).floor_layout(world.view_floor).furniture_at(p)
+			if prop.is_empty() and world.view_floor > 0:
+				world.show_ghost(Rect2(snap(p, OfficeLayout.CELL), Vector2(OfficeLayout.CELL, OfficeLayout.CELL)), 0.1, "remove")
+				remove_hover.emit({})
+				return
 			if prop.is_empty():
 				# Eşya yoksa kapı, sonra iç duvar (K-116).
 				var door: Dictionary = sim.walls.door_at(sim.state, p)
@@ -289,6 +299,8 @@ func _build_click(mb: InputEventMouseButton) -> void:
 	var p: Vector2 = ground_point(mb.position)
 	if p == Vector2.INF:
 		return
+	if world.view_floor > 0 and not ["furniture", "remove"].has(str(build_tool["kind"])):
+		return  # K-172: duvar, kapı ve oda yalnız zemin katta
 	match str(build_tool["kind"]):
 		"furniture":
 			if mb.pressed:

@@ -283,7 +283,7 @@ func _refresh_quality() -> void:
 
 
 func _on_place(id: String, pos: Vector2, rot: int) -> void:
-	var err: String = GameState.execute(PlaceFurnitureCommand.new(id, pos, rot))
+	var err: String = GameState.execute(PlaceFurnitureCommand.new(id, pos, rot, _view.world.view_floor))
 	_show(err if not err.is_empty() else "UI_BUILD_PLACED", err.is_empty())
 	_refresh_quality()
 
@@ -297,7 +297,7 @@ func _on_room(type: String, rect: Rect2) -> void:
 ## Noktadaki oyuncu eşyasını satar (halının üstündeki eşya önce). Satıldıysa true.
 func _sell_at(p: Vector2) -> bool:
 	var sim: Simulation = GameState.sim
-	var prop: Dictionary = sim.build.layout(sim.state).furniture_at(p)
+	var prop: Dictionary = sim.build.layout(sim.state).floor_layout(_view.world.view_floor).furniture_at(p)
 	if prop.is_empty():
 		return false
 	GameState.execute(SellFurnitureCommand.new(int(prop["index"])))
