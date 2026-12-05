@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## Geliştirici kısayolu: F9 ile ofisler arasında geçiş (2026-12-05)
+- Oyunun içindeyken F9 bir sonraki ofise geçer (garaj → pasaj → atölye → plaza → kampüs → garaj). Para ve koşul istemez.
+- Yalnız geliştirme sürümünde çalışır; Steam'e çıkan oyunda kapalı.
+- Nasıl test ederim:
+  1. Oyunu aç, yeni oyun başlat ya da kaydı yükle.
+  2. F9'a bas: sağ üstte "Geliştirici (F9): Küçük ofis (semt pasajı)" yazmalı ve ofis değişmeli.
+  3. Kampüse gelene kadar bas: sağ altta kat seçici çıkmalı; bir daha basınca garaja dönmeli.
+
 ## Ofisler kat planlarına göre, kampüs iki katlı (2026-12-05)
 - Beş ofisin yerleşimi senin kat planlarındaki gibi: koridorlar, ayrı çalışma odaları, WC, müdür odası (kurucu artık
   orada oturuyor), oyun odası (langırt, dart), resepsiyon, spor salonu, basket sahası, bahçe.

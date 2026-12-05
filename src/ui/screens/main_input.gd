@@ -18,7 +18,7 @@ static func confirm_leave(main: Control, leave: Callable) -> void:
 		["UI_CANCEL", Callable()]]))
 
 
-## F5 hızlı kayıt (slot yoksa slot seçtirir); Esc en üstteki kapatılabilir pencereyi, yoksa yan pencereyi kapatır.
+## F5 hızlı kayıt (slot yoksa slot seçtirir); F9 (geliştirme sürümü) sonraki ofis; Esc en üstteki kapatılabilir pencereyi, yoksa yan pencereyi kapatır.
 ## Dönüş: tuş işlendi mi.
 static func handle(main: Control, event: InputEvent, modal_layer: Control, panel_id: String) -> bool:
 	if event.is_action_pressed("game_quick_save"):
@@ -26,6 +26,14 @@ static func handle(main: Control, event: InputEvent, modal_layer: Control, panel
 			main.call("open_modal", SaveLoadDialog.new(true))
 		else:
 			GameState.save_game()
+		return true
+	# K-170: geliştirici kısayolu, yalnız geliştirme sürümünde: F9 bir sonraki ofise geçer (oynamadan görmek için).
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F9 and OS.is_debug_build():
+		GameState.execute(DevCycleOfficeCommand.new())
+		var office: Dictionary = DataDB.data.office(GameState.sim.state.office_level)
+		EventBus.notification.emit("NOTE_DEV_OFFICE", [main.tr(str(office["name_key"]))], "info")
+		main.call("close_panel")
 		return true
 	if event.is_action_pressed("game_tour") and not event.is_echo():
 		main.call("enter_tour")

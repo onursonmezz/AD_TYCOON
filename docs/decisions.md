@@ -2367,3 +2367,12 @@ araç da yapman lazım. aynı sims,inzoi vb. oyunlarındaki gibi". Plan: `docs/r
 - **Denge ölçümü (K-168/K-169):** 10 yıl × 200 koşu: değişiklik öncesi ve sonrası birebir aynı (iflas %15 / %0,5,
   bilgili puan 7,62). 35 yıl × 60 koşu, bilgili bot: kapasite 100 ile 120 birebir aynı (kampüse Y24, ekip en çok ~33
   kişi; 100 sınırına hiç dayanmıyor). Kapasite düşüşü botların oyununu etkilemiyor.
+
+## K-170 — Geliştirici kısayolu: F9 sonraki ofis (2026-12-05)
+Orgo: "diğer ofisleri nasıl görebilirim? … illa oynamam mı lazım?" → "evet F9 kısayolunu ekle".
+- Ana ekranda F9 bir sonraki ofis seviyesine geçer, 5'ten sonra garaja döner (`DevCycleOfficeCommand`). Sağ üstte
+  "Geliştirici (F9): <ofis adı>" bildirimi çıkar.
+- Yalnız geliştirme sürümünde (`OS.is_debug_build()`: editörden ya da proje klasöründen açılan oyun); Steam'e çıkan
+  sürümde çalışmaz.
+- Koşul ve para istemez, iade de yapmaz; oyuncunun çizdiği oda, duvar ve eşyalar taşınmadaki gibi bırakılır, masa
+  kalitesi kalır. Kapasiteyi aşan çalışanlar işten çıkmaz (masası olmayan dinlenme alanında bekler).

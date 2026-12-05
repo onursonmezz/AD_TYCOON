@@ -129,3 +129,18 @@ func test_world_shows_selected_floor_and_sends_staff_upstairs() -> void:
 			climbed += 1
 	assert_gt(climbed, 0, "üst kattaki masaya gidenlerin yolu üst katta bitiyor")
 	GameState.end_game()
+
+
+## K-170: geliştirici kısayolu (F9) ofisleri sırayla gezer, sonuncudan sonra garaja döner; oyuncu yapımlarını bırakır.
+func test_dev_shortcut_cycles_offices() -> void:
+	var sim: Simulation = Simulation.new(data, 4)
+	sim.state.build["furniture"] = [{"id": "plant_small", "pos": [1.0, 2.0], "rot": 0, "paid": 100.0}]
+	var cash: float = sim.state.cash
+	var seen: Array[int] = []
+	for i: int in data.max_office_level():
+		assert_eq(DevCycleOfficeCommand.new().execute(sim), "")
+		seen.append(sim.state.office_level)
+	assert_eq(seen, [2, 3, 4, 5, 1], "sırayla, sonra başa")
+	assert_true((sim.state.build["furniture"] as Array).is_empty())
+	assert_eq(sim.state.cash, cash, "para almaz, vermez")
+	assert_true(sim.build.layout(sim.state).all_reachable())
