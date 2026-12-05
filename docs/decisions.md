@@ -2405,3 +2405,24 @@ Orgo: "üst kata da eşya koyabilelim".
 - **Duvar, kapı ve oda çizme yalnız zemin katta:** üst kattayken bu araçlar "Üst katta yalnız eşya konur…" der.
   İstenirse ayrı iş.
 - Eski kayıtların uydurulması (`LayoutMigration`) eşyayı kendi katında dener.
+
+## K-173 — Oda içi yerleşimler mantıklı hâle (2026-12-05)
+Orgo: "bence oda tasarımlarında bir sıkıntı var. eşyaların konumlandırmalarını vb. mantıklı bir şekilde yapar mısın?"
+Her ofis tepeden çekilip oda oda gözden geçirildi; düzeltilenler:
+- **Tezgâhlar duvarda:** plaza ve kampüs üst bant mutfağında tezgâh odanın ortasında boşta duruyordu; artık duvara
+  dayalı (plaza doğu duvarı, kampüs kuzey duvarı), masa önünde.
+- **Masa adaları ortada:** pasaj, atölye ve plazada masalar odanın bir köşesine yığılıp yarısı boş kalıyordu. Artık
+  karşılıklı adalar odanın ortasında, kuzey duvarında ortalı beyaz tahta/kitaplık. Atölyedeki dağınık tek masalar
+  3'lü adaya döndü. Plaza: 1. oda 4'lü iki ada (16), 2. ve 3. oda 2'li iki ada (8+8) — kapasite 30 korunuyor (32 + kurucu).
+  Kampüsün üst bant odalarında adalar odanın ortasına indi.
+- **Oturma köşeleri:** dinlenme odaları ve resepsiyonda kanepeler iki duvarda karşılıklı, ortada halı üstünde orta
+  sehpa (yeni model `coffee_table`). Plaza resepsiyonunda banko kapıya bakıyor, arkasında sandalye; kanepeler aşağıda
+  bekleme köşesi. `spot_gap`: sehpalı kanepenin önündeki boşluk kısa (oturan sehpanın içinde durmasın).
+- **Müdür odaları:** kitaplık (duvara dayalı), misafir sandalyeleri, kanepe önünde sehpa.
+- **Oyun odası:** langırt halının üstünde ortada, karşısında izleyici kanepesi, dart doğu duvarında.
+- **WC:** klozetler eşit aralıklı, aralarında bölme (yeni model `stall_partition`), lavabo kapının yanında.
+- **Atölye toplantı masası** odanın ortasında.
+- Yeni eşya türleri (`models.json props`): `coffee_table`, `stall_partition`, `rug` (yere serili, yürüme yolunu
+  kapatmaz; halı modelini kullanır).
+- **Test:** halı testleri 2×2 m boş köşe kalmayan pasajdan atölyeye taşındı; duvar testindeki örnek duvar oyun
+  odasında sehpa/halıdan uzağa (x = 4) kaydı.

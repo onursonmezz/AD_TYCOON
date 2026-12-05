@@ -57,14 +57,14 @@ func test_removing_builtin_wall_opens_room_and_drawing_closes_it() -> void:
 
 func test_own_wall_refunds_half() -> void:
 	var sim: Simulation = _sim()
-	var a: Vector2 = Vector2(3.5, 6.5)
-	var b: Vector2 = Vector2(3.5, 9.0)
+	var a: Vector2 = Vector2(4.0, 6.5)
+	var b: Vector2 = Vector2(4.0, 9.0)
 	assert_eq(BuildWallCommand.new(a, b).execute(sim), "")
 	assert_true(_layout(sim).all_reachable())
 	var cash0: float = sim.state.cash
-	assert_eq(RemoveWallCommand.new(Vector2(3.5, 8.0)).execute(sim), "")
+	assert_eq(RemoveWallCommand.new(Vector2(4.0, 8.0)).execute(sim), "")
 	assert_almost_eq(sim.state.cash, cash0 + 2.5 * sim.walls.wall_cost_per_m(sim.state) * 0.5, 0.01)
-	assert_eq(sim.walls.wall_at(sim.state, Vector2(3.5, 8.0)), {})
+	assert_eq(sim.walls.wall_at(sim.state, Vector2(4.0, 8.0)), {})
 
 
 func test_wall_cannot_lock_anyone_in() -> void:
@@ -110,9 +110,9 @@ func test_moving_refunds_drawn_walls() -> void:
 func test_walls_survive_save() -> void:
 	var sim: Simulation = _sim()
 	assert_eq(RemoveWallCommand.new(Vector2(8.5, 7.0)).execute(sim), "")
-	assert_eq(BuildWallCommand.new(Vector2(3.5, 6.5), Vector2(3.5, 9.0)).execute(sim), "")
+	assert_eq(BuildWallCommand.new(Vector2(4.0, 6.5), Vector2(4.0, 9.0)).execute(sim), "")
 	var errors: Array[String] = []
 	var loaded: Simulation = SaveCodec.decode(data, SaveCodec.encode(sim), errors)
 	assert_eq(errors.size(), 0)
 	assert_false(_layout(loaded).has_closed_room("meeting"), "yıkılan duvar yüklemeden sonra da yok")
-	assert_false(loaded.walls.wall_at(loaded.state, Vector2(3.5, 8.0)).is_empty(), "çekilen duvar yüklemeden sonra yerinde")
+	assert_false(loaded.walls.wall_at(loaded.state, Vector2(4.0, 8.0)).is_empty(), "çekilen duvar yüklemeden sonra yerinde")

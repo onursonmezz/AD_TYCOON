@@ -8,7 +8,8 @@ extends RefCounted
 ## items: { "kind", "rect": [x, z, en, derinlik], "turn", "seats", "seat_sides", "spots" }
 ##   kind data/models.json "props" anahtarı; rect eşyanın kapladığı alan (dönmüş hâli). turn ön yüzün baktığı yön.
 ##   table: seats kişilik sandalye (uzun kenarlara), oturma noktaları odanın türüne ("spots" ile başka türe) yazılır.
-##   sofa / bench / counter / foosball: önünde (foosball iki yanında) bekleme noktaları. spots "" ise nokta üretilmez.
+##   sofa / bench / counter / foosball: önünde (foosball iki yanında) bekleme noktaları; sofa/bench "spot_gap": önündeki
+##   boşluk (önünde sehpa varsa kısa). spots "" ise nokta üretilmez.
 ##   wall: true (models.json) eşyalar duvarda asılı: yürüme ızgarasını kapatmaz.
 ## Yalnızca konum hesabı; Node kullanmaz.
 
@@ -37,7 +38,7 @@ static func apply(l: OfficeLayout, room: Dictionary, rec: Dictionary, prop_defs:
 		var def: Dictionary = prop_defs.get(kind, {})
 		var turn: float = float(item.get("turn", 0.0))
 		var prop: Dictionary = {"kind": kind, "rect": r, "turn": turn, "fixture": true,
-			"flat": bool(def.get("wall", false)), "y": float(item.get("y", 0.0))}
+			"flat": bool(def.get("wall", false)) or bool(def.get("flat", false)), "y": float(item.get("y", 0.0))}
 		var key: String = str(item.get("spots", type))
 		var list: Array[Vector2] = []
 		match kind:
@@ -46,7 +47,7 @@ static func apply(l: OfficeLayout, room: Dictionary, rec: Dictionary, prop_defs:
 				for s: Dictionary in prop["seats"]:
 					list.append(s["pos"])
 			"sofa", "bench":
-				list = _front(r, turn, SOFA_SEAT, SPOT_GAP)
+				list = _front(r, turn, SOFA_SEAT, float(item.get("spot_gap", SPOT_GAP)))
 			"counter", "reception":
 				list = _front(r, turn, 1.0, SPOT_GAP + 0.1)
 			"foosball":

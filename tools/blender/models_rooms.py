@@ -222,6 +222,32 @@ def basket_hoop() -> None:
     b.finish()
 
 
+def coffee_table() -> None:
+    """Orta sehpa: alçak ahşap tabla, alt raf, dört ayak; üstünde dergiler ve kupa."""
+    b = Builder("coffee_table")
+    w, d, h = 1.2, 0.6, 0.42
+    b.box((w, d, 0.05), (0, 0, h - 0.025), "wood", bevel=0.02, segments=2)
+    b.box((w - 0.12, d - 0.12, 0.03), (0, 0, 0.12), "wood_dark", bevel=0.01, segments=1)
+    for x in (-w / 2 + 0.06, w / 2 - 0.06):
+        for y in (-d / 2 + 0.06, d / 2 - 0.06):
+            b.box((0.05, 0.05, h - 0.05), (x, y, (h - 0.05) / 2), "wood_dark", bevel=0.01, segments=1)
+    b.box((0.3, 0.22, 0.02), (-0.25, 0.02, h + 0.01), "pastel_blue", bevel=0.004, segments=1, rot_z=0.2)
+    b.box((0.28, 0.2, 0.02), (-0.2, 0.0, h + 0.03), "mustard", bevel=0.004, segments=1, rot_z=-0.1)
+    b.cylinder(0.04, 0.04, 0.09, (0.3, 0.05, h), "cream", segments=10, bevel=0.008)
+    b.finish()
+
+
+def stall_partition() -> None:
+    """Tuvalet bölmesi: yerden biraz yukarıda krem panel, üstte ve altta ince metal ayak."""
+    b = Builder("stall_partition")
+    length, t, h = 1.3, 0.05, 1.8
+    b.box((length, t, h - 0.15), (0, 0, 0.15 + (h - 0.15) / 2), "wall_cream", bevel=0.01, segments=1)
+    for x in (-length / 2 + 0.08, length / 2 - 0.08):
+        b.cylinder(0.02, 0.02, 0.15, (x, 0, 0), "steel", segments=8, bevel=0.0)
+    b.box((length, t + 0.01, 0.03), (0, 0, h), "steel", bevel=0.005, segments=1)
+    b.finish()
+
+
 # ad → (göreli .glb yolu, kurucu)
 TARGETS = {
     "toilet": ("props/toilet.glb", toilet),
@@ -236,4 +262,6 @@ TARGETS = {
     "exercise_bike": ("props/exercise_bike.glb", exercise_bike),
     "weight_rack": ("props/weight_rack.glb", weight_rack),
     "basket_hoop": ("props/basket_hoop.glb", basket_hoop),
+    "coffee_table": ("props/coffee_table.glb", coffee_table),
+    "stall_partition": ("props/stall_partition.glb", stall_partition),
 }

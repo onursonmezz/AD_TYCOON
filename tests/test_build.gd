@@ -76,7 +76,7 @@ func _rug_spot(sim: Simulation) -> Vector2:
 
 
 func test_rug_is_walkable_and_takes_furniture_on_top() -> void:
-	var sim: Simulation = _sim(2)
+	var sim: Simulation = _sim(3)  # K-173: pasajda 2×2 boş köşe kalmadı
 	var p: Vector2 = _rug_spot(sim)
 	assert_ne(p, Vector2.INF)
 	assert_eq(PlaceFurnitureCommand.new("round_rug", p, 0).execute(sim), "")
@@ -87,7 +87,7 @@ func test_rug_is_walkable_and_takes_furniture_on_top() -> void:
 
 
 func test_remove_picks_item_on_top_of_rug_and_shows_refund() -> void:
-	var sim: Simulation = _sim(2)
+	var sim: Simulation = _sim(3)
 	var p: Vector2 = _rug_spot(sim)
 	assert_eq(PlaceFurnitureCommand.new("round_rug", p, 0).execute(sim), "")
 	assert_eq(PlaceFurnitureCommand.new("plant_small", p + Vector2(0.5, 0.5), 0).execute(sim), "")

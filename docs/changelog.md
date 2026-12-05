@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## Oda içleri daha mantıklı (2026-12-05)
+- Mutfak tezgâhları artık duvara dayalı; odanın ortasında boşta duran tezgâh kalmadı.
+- Çalışma odalarında masalar köşeye yığılı değil, odanın ortasında karşılıklı adalar; beyaz tahta/kitaplık duvarın ortasında.
+- Dinlenme odası ve resepsiyonda kanepeler karşılıklı, ortada halı üstünde sehpa. Resepsiyon bankosu kapıya bakıyor, arkasında sandalye.
+- Müdür odalarında kitaplık, misafir sandalyeleri ve kanepe önünde sehpa.
+- Oyun odasında langırt ortada halının üstünde, karşısında kanepe.
+- WC'lerde klozetler eşit aralıklı ve aralarında bölme var.
+- Nasıl test ederim:
+  1. F9 ile ofisler arasında gez; her ofiste mutfağa bak: tezgâh duvarın dibinde olmalı.
+  2. Çalışma odalarında masa adaları odanın ortasında olmalı, odanın yarısı boş kalmamalı.
+  3. Atölye, plaza ve kampüsün dinlenme odası/resepsiyonunda karşılıklı kanepeler ve aralarında sehpa olmalı.
+  4. Plaza ve kampüs WC'sinde klozetlerin arasında bölmeler olmalı.
+
 ## Üst kata eşya (2026-12-05)
 - Kampüste inşa modunda kat seçiciyle üst kata geçince eşyalar üst kata konuyor; kaldır aracı da o kattaki eşyayı satıyor.
 - Üst kattaki eşyalar da oda kalitesini artırıyor.
