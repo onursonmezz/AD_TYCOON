@@ -246,16 +246,19 @@ func _tour_shots() -> void:
 	if world.floor_count() > 1:  # K-169: merdivenden üst kata
 		var foot: Dictionary = world.layout.links[0]
 		cam.position = Vector3(float(foot["a"][0]), cam.position.y, float(foot["a"][1]))
-		cam.set("_yaw", PI)
+		var up: Vector2 = Vector2(float(foot["hi"][0]), float(foot["hi"][1])) - Vector2(float(foot["lo"][0]), float(foot["lo"][1]))
+		cam.set("_yaw", atan2(-up.x, -up.y))
 		cam.set("_pitch", deg_to_rad(10.0))
 		cam.look(Vector2.ZERO)
+		await _wait(0.5)
+		await _shot("tour_stairs_foot")
 		for i: int in 40:
 			cam.walk(Vector2(0.0, -1.0), false, 1.0 / 30.0)
 		await _wait(0.5)
 		await _shot("tour_stairs")
 		for i: int in 80:
 			cam.walk(Vector2(0.0, -1.0), false, 1.0 / 30.0)
-		cam.set("_yaw", PI * 0.5)
+		cam.set("_yaw", atan2(-up.x, -up.y) + PI)
 		cam.set("_pitch", deg_to_rad(-5.0))
 		cam.look(Vector2.ZERO)
 		await _wait(0.5)

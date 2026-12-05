@@ -47,6 +47,7 @@ static func build_geometry(building: Node3D, layout: OfficeLayout, walls: Array[
 			mine.append(w)
 			walls.append(w)
 		for door: Dictionary in WallBuilder.doorways(lv):
+			door["wall_height"] = outer_h if outer_h >= 0.0 else float(WorldLook.cfg()["walls"]["outer_height"])
 			var d: Dictionary = WallBuilder.build_door(node, lv, door)
 			d["floor"] = lv.floor
 			doors.append(d)
@@ -112,6 +113,32 @@ static func rails(node: Node3D, lv: OfficeLayout) -> void:
 			for i: int in n + 1:
 				var p: Vector2 = a.lerp(b, float(i) / n)
 				OfficeDressing.box(node, Vector3(p.x, h * 0.5, p.y), Vector3(0.04, h, 0.04), col)
+
+
+## K-171: zemin kattaki merdiven boşluğu (plaza: kulenin alt katlarına inen merdiven): boşluğun dört yanı ve dibi
+## kat boyu derinliğinde koyu kuyu; çimen zemin boşluğun altında kesilir (OfficeWorld).
+static func pits(node: Node3D, lv: OfficeLayout) -> void:
+	var depth: float = height()
+	var col: Color = WorldLook.col(WorldLook.cfg()["walls"].get("pit_color", [0.55, 0.52, 0.48]))
+	for v: Dictionary in lv.void_rails:
+		if not bool(v.get("pit", false)):
+			continue
+		var r: Rect2 = OfficeLayout._rect(v["rect"])
+		var c: Vector2 = r.get_center()
+		OfficeDressing.box(node, Vector3(c.x, -depth - 0.05, c.y), Vector3(r.size.x, 0.1, r.size.y), col)
+		for side: Array in [[Vector2(c.x, r.position.y), Vector3(r.size.x, depth, 0.1)], [Vector2(c.x, r.end.y), Vector3(r.size.x, depth, 0.1)],
+				[Vector2(r.position.x, c.y), Vector3(0.1, depth, r.size.y)], [Vector2(r.end.x, c.y), Vector3(0.1, depth, r.size.y)]]:
+			var p: Vector2 = side[0]
+			OfficeDressing.box(node, Vector3(p.x, -depth * 0.5, p.y), side[1], col)
+
+
+## Zemin katın altındaki kuyuların alanı (çimen buralarda kesilir).
+static func pit_rects(lv: OfficeLayout) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for v: Dictionary in lv.void_rails:
+		if bool(v.get("pit", false)):
+			out.append(OfficeLayout._rect(v["rect"]))
+	return out
 
 
 ## İki nokta arası yürüyüş, gerekirse katlar arası geçitten; noktalar (x, kat yüksekliği, z). Yol yoksa boş.

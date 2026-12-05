@@ -53,6 +53,7 @@
 				"items": [{ "kind": "toilet", "rect": [18.1, 9.9, 0.7, 0.45], "turn": 90 }, { "kind": "wc_basin", "rect": [19.55, 10.2, 0.4, 0.5], "turn": 270 }] }
 		] },
 	{ "id": "office_4", "name_key": "OFFICE_4", "rev": 2, "size": [30, 20], "entrance": "w", "entrance_at": 10.75,
+		"voids": [{ "rect": [0.3, 13.4, 1.8, 6.0], "rail": "swe", "pit": true }],
 		"rooms": [
 			{ "type": "work", "rect": [0, 0, 9, 9.5], "door": "s", "door_at": 4.5,
 				"desks": [{ "row": [1.0, 2.4, 5, 1.6, 0] }, { "row": [1.0, 5.0, 5, 1.6, 0] }, { "row": [1.0, 7.6, 5, 1.6, 0] }],
@@ -65,7 +66,7 @@
 			{ "type": "empty", "rect": [23, 0, 7, 9.5], "open": true },
 			{ "type": "corridor", "rect": [0, 9.5, 30, 2.5], "open": true },
 			{ "type": "stairs", "rect": [0, 12, 5, 8], "door": "n", "door_at": 2.5,
-				"items": [{ "kind": "stairs", "rect": [0.3, 13.4, 1.8, 6.0], "turn": 180 }, { "kind": "elevator", "rect": [3.2, 12.4, 1.6, 1.6] }] },
+				"items": [{ "kind": "stairs", "rect": [0.3, 13.4, 1.8, 6.0], "y": -3.0 }, { "kind": "elevator", "rect": [3.2, 12.4, 1.6, 1.6] }] },
 			{ "type": "lounge", "rect": [5, 12, 5, 8], "door": "n", "door_at": 7.7,
 				"items": [{ "kind": "reception", "rect": [6.4, 14.5, 2.6, 0.8], "turn": 180, "spots": "" },
 					{ "kind": "sofa", "rect": [5.4, 18.9, 1.8, 0.75], "turn": 180 }, { "kind": "sofa", "rect": [7.9, 18.9, 1.8, 0.75], "turn": 180 }] },
@@ -84,7 +85,7 @@
 		] },
 	{ "id": "office_5", "name_key": "OFFICE_5", "rev": 2, "size": [30, 20], "entrance": "w", "entrance_at": 14.0,
 		"links": [
-			{ "kind": "stairs", "floors": [0, 1], "a": [26.3, 7.7], "lo": [26.3, 7.9], "hi": [26.3, 12.2], "b": [26.3, 12.3] },
+			{ "kind": "stairs", "floors": [0, 1], "a": [26.3, 12.45], "lo": [26.3, 12.2], "hi": [26.3, 7.9], "b": [26.3, 7.7] },
 			{ "kind": "elevator", "floors": [0, 1], "door": [28.75, 9.65], "inside": [28.75, 8.35] }
 		],
 		"floors": [
@@ -109,7 +110,7 @@
 					"desks": [{ "pairs": [14.9, 9.65, 2, 1.45] }, { "pairs": [18.4, 9.65, 3, 1.45] }] },
 				{ "type": "corridor", "rect": [22.5, 7.2, 2.5, 5.8], "open": true },
 				{ "type": "stairs", "rect": [25, 7.2, 5, 5.8], "door": "s", "door_at": 28.4,
-					"items": [{ "kind": "stairs", "rect": [25.4, 7.9, 1.8, 4.3], "turn": 180 }, { "kind": "elevator", "rect": [27.9, 7.5, 1.7, 1.7] }] },
+					"items": [{ "kind": "stairs", "rect": [25.4, 7.9, 1.8, 4.3] }, { "kind": "elevator", "rect": [27.9, 7.5, 1.7, 1.7] }] },
 				{ "type": "corridor", "rect": [0, 13, 30, 2], "open": true },
 				{ "type": "court", "rect": [0, 15, 6, 5], "door": "n", "door_at": 3.0,
 					"items": [{ "kind": "basket_hoop", "rect": [0.2, 16.9, 1.51, 1.2], "turn": 90 }] },
@@ -127,7 +128,7 @@
 					"items": [{ "kind": "toilet", "rect": [26.45, 19.0, 0.45, 0.7], "turn": 180 }, { "kind": "toilet", "rect": [27.25, 19.0, 0.45, 0.7], "turn": 180 },
 						{ "kind": "toilet", "rect": [29.2, 19.0, 0.45, 0.7], "turn": 180 }, { "kind": "wc_basin", "rect": [29.35, 15.15, 0.5, 0.4] }] }
 			] },
-			{ "voids": [{ "rect": [0, 15, 9, 5], "rail": "ne" }, { "rect": [25.4, 7.9, 1.8, 4.15], "rail": "nwe" }],
+			{ "voids": [{ "rect": [0, 15, 9, 5], "rail": "ne" }, { "rect": [25.4, 8.0, 1.8, 4.2], "rail": "swe" }],
 			  "rooms": [
 				{ "type": "work", "rect": [0, 0, 11.6, 5.2], "door": "s", "door_at": 5.8,
 					"desks": [{ "pairs": [1.4, 1.8, 3, 1.45] }, { "pairs": [6.2, 1.8, 4, 1.45] }] },

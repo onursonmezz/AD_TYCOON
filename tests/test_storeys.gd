@@ -75,8 +75,8 @@ func test_floor_hole_cut_out_of_tiles() -> void:
 
 func test_tour_climbs_the_stairs() -> void:
 	var l: OfficeLayout = _campus()
-	assert_almost_eq(TourCollision.on_ramp(l, Vector2(26.3, 7.9)), 0.0, 0.01, "merdivenin dibi")
-	assert_almost_eq(TourCollision.on_ramp(l, Vector2(26.3, 12.2)), 1.0, 0.01, "merdivenin başı")
+	assert_almost_eq(TourCollision.on_ramp(l, Vector2(26.3, 12.2)), 0.0, 0.01, "merdivenin dibi kapıya bakıyor (K-171)")
+	assert_almost_eq(TourCollision.on_ramp(l, Vector2(26.3, 7.9)), 1.0, 0.01, "merdivenin başı")
 	assert_eq(TourCollision.on_ramp(l, Vector2(20.0, 10.0)), -1.0)
 	var up: OfficeLayout = l.floor_layout(1)
 	assert_true(TourCollision.blocked(up, Vector2(4.0, 17.5), 0.3, 0.0), "üst katta saha boşluğuna yürünmez")

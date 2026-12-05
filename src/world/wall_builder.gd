@@ -29,7 +29,9 @@ static func wall_segments(layout: OfficeLayout, outer_height: float = -1.0) -> A
 				if b.distance_to(c) < 0.01:
 					ext_b = half
 		out.append({"a": a, "b": b, "side": wall["side"], "outer": outer, "ext_a": ext_a, "ext_b": ext_b,
-			"height": (outer_height if outer_height >= 0.0 else float(w["outer_height"])) if outer else float(w["partition_height"])})
+			# K-171: bölme duvarları da tam boy kurulur (gezintide tavana değer); kuşbakışında OfficeWorld onları
+			# partition_height'a indirir (Sims'teki kesik duvar görünümü).
+			"height": outer_height if outer_height >= 0.0 else float(w["outer_height"])})
 	return out
 
 
@@ -164,9 +166,15 @@ static func build_door(parent: Node3D, layout: OfficeLayout, door: Dictionary) -
 	var top: Node3D = Node3D.new()
 	holder.add_child(top)
 	OfficeDressing.box(top, Vector3(0, fh - hh * 0.5, 0), Vector3(width + (jw - inset) * 2.0, hh, depth), color)
+	var wall_h: float = float(door.get("wall_height", w["outer_height"]))
+	var lh: float = wall_h - fh
+	if not bool(door["outer"]) and lh > 0.01:
+		# K-171: iç kapının üstü de duvar boyuna kadar dolu (gezintide kapı başlığının üstü boş kalıyordu).
+		var seg_in: Dictionary = {"a": a, "b": b, "outer": false, "side": door["side"]}
+		OfficeDressing.box(top, Vector3(0, fh + lh * 0.5, 0), Vector3(width, lh, t), WorldLook.wall_color(layout, seg_in))
+		OfficeDressing.box(top, Vector3(0, wall_h + float(w["trim_height"]) * 0.5, 0),
+			Vector3(width, float(w["trim_height"]), float(w["trim_width"])), WorldLook.col(w["trim_color"]))
 	if bool(door["outer"]):
-		var wall_h: float = float(w["outer_height"])
-		var lh: float = wall_h - fh
 		if lh > 0.01:
 			var seg: Dictionary = {"a": a, "b": b, "outer": true, "side": door["side"]}
 			var inward: float = _inward_sign(layout, a, b, mid)
@@ -197,7 +205,8 @@ static func apply_height(w: Dictionary, h: float) -> void:
 	(w["trim"] as Node3D).position.y = h
 
 
-## Kesilen dış duvardaki kapı: dikmeler kesik boya iner, başlık ve lento gizlenir.
+## Kesilen duvardaki kapı (kesik dış duvar; K-171: kuşbakışında alçak bölme duvarı): dikmeler kesik boya iner,
+## başlık ve lento gizlenir.
 static func apply_door_cut(d: Dictionary, cut: bool, cut_h: float) -> void:
 	var h: float = cut_h if cut else float(d["height"])
 	for j: MeshInstance3D in d["jambs"]:

@@ -1,5 +1,17 @@
 # Değişiklik günlüğü
 
+## Merdivenler, tam boy duvarlar, kapı üstleri (2026-12-05)
+- Kampüste merdivenin ayağı artık odanın kapısına bakıyor; yukarıda açık bir kat boşluğu var, çıkınca üst kata varıyorsun.
+- Plazada merdiven tavana dayanmıyor: korkuluklu bir boşluktan kulenin alt katlarına iniyor.
+- Gezinti modunda (F) bütün duvarlar tavana kadar; kapıların üstü duvarla dolu.
+- Kuşbakışında bölme duvarları yine alçak (içerisi görünsün) ama kapı kasaları artık duvarın üstünde boşta durmuyor.
+- Müdür odasının koyu kahve duvarı açık krem oldu.
+- Nasıl test ederim:
+  1. F9 ile kampüse geç, merdiven odasına bak: merdivenin alt ucu kapının yanında olmalı.
+  2. F ile gezintiye gir, merdivenin dibine yürü, yukarı bak: üstte açık boşluk ve korkuluk görmelisin; çık, üst kata varmalısın.
+  3. Koridorda yürü: duvarlar tavana kadar, kapıların üstü dolu olmalı.
+  4. F9 ile plazaya geç: merdiven odasında korkuluklu, aşağı inen merdiven olmalı.
+
 ## Geliştirici kısayolu: F9 ile ofisler arasında geçiş (2026-12-05)
 - Oyunun içindeyken F9 bir sonraki ofise geçer (garaj → pasaj → atölye → plaza → kampüs → garaj). Para ve koşul istemez.
 - Yalnız geliştirme sürümünde çalışır; Steam'e çıkan oyunda kapalı.

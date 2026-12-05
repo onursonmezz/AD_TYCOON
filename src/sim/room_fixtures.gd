@@ -37,7 +37,7 @@ static func apply(l: OfficeLayout, room: Dictionary, rec: Dictionary, prop_defs:
 		var def: Dictionary = prop_defs.get(kind, {})
 		var turn: float = float(item.get("turn", 0.0))
 		var prop: Dictionary = {"kind": kind, "rect": r, "turn": turn, "fixture": true,
-			"flat": bool(def.get("wall", false))}
+			"flat": bool(def.get("wall", false)), "y": float(item.get("y", 0.0))}
 		var key: String = str(item.get("spots", type))
 		var list: Array[Vector2] = []
 		match kind:

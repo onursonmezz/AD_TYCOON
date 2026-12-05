@@ -2376,3 +2376,19 @@ Orgo: "diğer ofisleri nasıl görebilirim? … illa oynamam mı lazım?" → "e
   sürümde çalışmaz.
 - Koşul ve para istemez, iade de yapmaz; oyuncunun çizdiği oda, duvar ve eşyalar taşınmadaki gibi bırakılır, masa
   kalitesi kalır. Kapasiteyi aşan çalışanlar işten çıkmaz (masası olmayan dinlenme alanında bekler).
+
+## K-171 — Merdivenler, tam boy duvarlar, kapı üstü (2026-12-05)
+Orgo (ekran görüntüleriyle): "duvarlar niye böyle. neden merdivenin çıkışı yok. merdiven neden ters? duvarlar neden
+yarıya kadar? kapı kirişlerinin üstü neden boş?"
+- **Kampüs merdiveni çevrildi:** ayağı merdiven odasının kapısına (güney) bakıyor, kuzeye çıkıyor; üst katta varış
+  kuzey duvarın önünde, boşluğun korkuluğu güney/doğu/batıda. Eskiden kapıdan girince merdivenin yüksek ucu karşıya
+  geliyordu.
+- **Plaza merdiveni aşağı iniyor:** plaza bir kulenin katı; merdiven tavana dayanıp bitiyordu. Artık zemindeki
+  korkuluklu boşluktan kulenin alt katlarına iniyor (`voids` "pit": kuyu duvarları ve dibi, altında çimen kesilir;
+  eşyada `y` −3 m). Kimse kullanmıyor, süs.
+- **Gezintide duvarlar tam boy:** bölme duvarları da dış duvar boyunda kuruluyor (tavana değiyor; kampüsün alt katında
+  döşemeye kadar). Kuşbakışında eskisi gibi 1,3 m'ye iniyorlar (içerisi görünsün, Sims'teki kesik duvar görünümü).
+- **Kapı üstü dolu:** iç kapıların başlığının üstü duvar boyuna kadar lento + pervaz (dış kapıda zaten vardı).
+  Kuşbakışında alçak bölme duvarında kasa da duvar boyuna iner, başlık gizlenir (K-159'daki "tam boy kasa" seçimi
+  kuşbakışında duvarın üstünde boşta duran kiriş bırakıyordu; Orgo beğenmedi).
+- **Müdür odası duvarı** koyu kahve değil krem (`walls_by_room.manager`).

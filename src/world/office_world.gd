@@ -80,9 +80,14 @@ func _build(level: int) -> void:
 	var margin: Array = look["ground"]["margin"]
 	# Çimen mahallenin sonuna kadar (K-160): kamera sınırında da kenar görünmesin.
 	var town: float = OfficeTown.reach(layout) * 2.0 + float(look["ground"]["town_pad"])
-	var ground: MeshInstance3D = _box(Vector3(layout.size.x * 0.5, -0.06, layout.size.y * 0.5),
-		Vector3(layout.size.x + maxf(float(margin[0]), town), 0.1, layout.size.y + maxf(float(margin[1]), town)), Color.WHITE)
-	ground.material_override = WorldLook.ground_material()
+	# K-171: merdiven kuyusunun altında çimen kesilir.
+	var whole: Rect2 = Rect2(layout.size * 0.5, Vector2.ZERO).grow_individual(
+		(layout.size.x + maxf(float(margin[0]), town)) * 0.5, (layout.size.y + maxf(float(margin[1]), town)) * 0.5,
+		(layout.size.x + maxf(float(margin[0]), town)) * 0.5, (layout.size.y + maxf(float(margin[1]), town)) * 0.5)
+	for part: Rect2 in OfficeStoreys.minus(whole, OfficeStoreys.pit_rects(layout)):
+		var ground: MeshInstance3D = _box(Vector3(part.get_center().x, -0.06, part.get_center().y), Vector3(part.size.x, 0.1, part.size.y),
+			Color.WHITE)
+		ground.material_override = WorldLook.ground_material()
 	# K-169: her kat kendi düğümünde (zeminler, duvarlar, kapılar).
 	var levels: Array[OfficeLayout] = layout.floors()
 	var per_floor: Array = OfficeStoreys.build_geometry(_building, layout, _walls, _doors, _level_nodes)
@@ -134,14 +139,23 @@ func _update_cut() -> void:
 	var cut_h: float = float(WorldLook.cfg()["walls"]["cut_height"])
 	var view: Vector2 = rig.view_dir()
 	var normals: Dictionary = {"n": Vector2(0, -1), "s": Vector2(0, 1), "w": Vector2(-1, 0), "e": Vector2(1, 0)}
+	# K-171: kuşbakışında bölme duvarları partition_height'ta (içerisi görünsün), kapı kasaları da onlarla iner;
+	# gezintide hepsi tam boy, kapıların üstü dolu.
+	var low: float = float(WorldLook.cfg()["walls"]["partition_height"])
 	for d: Dictionary in _doors:
-		WallBuilder.apply_door_cut(d, tour == null and int(d.get("floor", 0)) == view_floor and bool(d["outer"])
+		if not bool(d["outer"]):
+			WallBuilder.apply_door_cut(d, tour == null, low)
+			continue
+		WallBuilder.apply_door_cut(d, tour == null and int(d.get("floor", 0)) == view_floor
 			and (normals[d["side"]] as Vector2).dot(view) > 0.1, cut_h)
 	for w: Dictionary in _walls:
 		# K-169: yalnız seçili katın duvarı kesilir; alt katlar bina gibi tam boy durur.
 		var cut: bool = tour == null and int(w.get("floor", 0)) == view_floor and bool(w["outer"]) \
 			and (normals[w["side"]] as Vector2).dot(view) > 0.1
-		WallBuilder.apply_height(w, cut_h if cut else float(w["height"]))
+		var h: float = float(w["height"])
+		if not bool(w["outer"]) and tour == null:
+			h = low
+		WallBuilder.apply_height(w, cut_h if cut else h)
 		if w.has("poster") and is_instance_valid(w["poster"]):
 			(w["poster"] as Node3D).visible = not cut
 		if w.has("decor") and is_instance_valid(w["decor"]):
