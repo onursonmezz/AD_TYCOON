@@ -2364,3 +2364,6 @@ araç da yapman lazım. aynı sims,inzoi vb. oyunlarındaki gibi". Plan: `docs/r
 - **Kod:** `OfficeWorld`/`OfficeDressing` 400 satırı geçmesin diye çalışan etkinlikleri `OfficeActivity`'ye, mutfak
   tezgâhı `CounterBuilder`'a, kendiliğinden döşeme `RoomFixtures.auto`'ya taşındı.
 - **Araç:** `screenshot.tscn -- --floor=1 [--staff=60] [--settle=25]`, gezinti çekiminde `tour_stairs`, `tour_upstairs`.
+- **Denge ölçümü (K-168/K-169):** 10 yıl × 200 koşu: değişiklik öncesi ve sonrası birebir aynı (iflas %15 / %0,5,
+  bilgili puan 7,62). 35 yıl × 60 koşu, bilgili bot: kapasite 100 ile 120 birebir aynı (kampüse Y24, ekip en çok ~33
+  kişi; 100 sınırına hiç dayanmıyor). Kapasite düşüşü botların oyununu etkilemiyor.
