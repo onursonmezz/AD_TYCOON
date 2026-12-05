@@ -53,9 +53,12 @@ func test_furniture_raises_quality_costs_money_and_sells_for_half() -> void:
 func test_furniture_cannot_block_paths_or_exceed_limit() -> void:
 	var sim: Simulation = _sim(2)
 	var l: OfficeLayout = sim.build.layout(sim.state)
-	var kitchen: Rect2 = l.room_rect("kitchen")
-	var door: Vector2 = Vector2(kitchen.position.x - 0.5, kitchen.get_center().y - 0.5)
-	assert_eq(sim.build.place_error(sim.state, "plant_big", door, 1), "ERR_PLACE_PATH", "mutfak kapısı kapatılamaz")
+	var door: Vector2 = Vector2.INF
+	for room: Dictionary in l.rooms:
+		if room["type"] == "kitchen":
+			door = room["door_pos"]  # K-168: mutfağın kapısı koridora (güney) açılır
+	# Büyük saksı (1 × 0,5) kapının hemen dışında, koridor tarafında: kapı boşluğunu kapatır.
+	assert_eq(sim.build.place_error(sim.state, "plant_big", door + Vector2(-0.4, 0.1), 0), "ERR_PLACE_PATH", "mutfak kapısı kapatılamaz")
 	assert_eq(PlaceFurnitureCommand.new("office_cat", _free_spot(sim, "office_cat"), 0).execute(sim), "")
 	assert_eq(sim.build.place_error(sim.state, "office_cat", _free_spot(sim, "plant_small"), 0), "ERR_FURNITURE_LIMIT")
 	assert_eq(sim.build.place_error(sim.state, "espresso", Vector2(1, 1), 0), "ERR_FURNITURE", "1990'da espresso makinesi yok")
@@ -130,13 +133,11 @@ func test_rooms_only_from_enlarged_office_on_empty_space() -> void:
 	var sim: Simulation = _sim(2)
 	assert_eq(sim.build.room_error(sim.state, "brainstorm", Rect2(0, 0, 4, 4)), "ERR_ROOM_LEVEL")
 	sim = _sim(3)
-	var empty: Rect2 = Rect2()
-	for room: Dictionary in sim.build.layout(sim.state).rooms:
-		if room["type"] == "empty":
-			empty = room["rect"]
+	var empty: Rect2 = replaceable_room(sim)
+	assert_true(empty.has_area(), "üstüne oda çizilebilen alan var (K-168: dinlenme odası)")
 	assert_eq(sim.build.room_error(sim.state, "brainstorm", Rect2(empty.position, Vector2(2, 2))), "ERR_ROOM_SMALL")
 	assert_eq(sim.build.room_error(sim.state, "brainstorm", Rect2(0, 0, 4, 4)), "ERR_ROOM_NOT_EMPTY", "çalışma alanına çizilmez")
-	var rect: Rect2 = Rect2(empty.position + Vector2(1, 1), Vector2(4, 3))
+	var rect: Rect2 = Rect2(empty.position + Vector2(0.5, 0.5), Vector2(3, 3))
 	assert_false(sim.state.office_effects.has("focus_mult"))
 	assert_eq(BuildRoomCommand.new("brainstorm", rect).execute(sim), "")
 	assert_eq(float(sim.state.office_effects["focus_mult"]["concept"]), 1.1, "beyin fırtınası odası konsepte +%10")
@@ -144,6 +145,16 @@ func test_rooms_only_from_enlarged_office_on_empty_space() -> void:
 	assert_true(sim.build.layout(sim.state).all_reachable())
 	assert_true(DemolishRoomCommand.new(0).execute(sim))
 	assert_false(sim.state.office_effects.has("focus_mult"))
+
+
+## K-168: üstüne oda çizilebilen en büyük hazır alan (room_types "replaceable").
+static func replaceable_room(sim: Simulation) -> Rect2:
+	var best: Rect2 = Rect2()
+	for room: Dictionary in sim.build.layout(sim.state).rooms:
+		if bool(sim.data.room_types[room["type"]].get("replaceable", false)) and not bool(room["custom"]) \
+				and (room["rect"] as Rect2).get_area() > best.get_area():
+			best = room["rect"]
+	return best
 
 
 func test_room_effects_come_from_closed_rooms() -> void:

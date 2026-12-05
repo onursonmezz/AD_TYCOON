@@ -28,6 +28,9 @@ var _last_day: int = -1
 var _last_errors: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _environment: WorldEnvironment
+## K-169: seçili kat (Sims gibi); üstündeki katlar ve oradaki çalışanlar gizlenir. Katların düğümleri (0 = _building).
+var view_floor: int = 0
+var _level_nodes: Array[Node3D] = []
 
 
 ## Grafik kalitesi değişince ortam efektlerini yeniden uygular (kamera her karede kendini günceller).
@@ -67,6 +70,9 @@ func _build(level: int) -> void:
 	_place_of.clear()
 	_walls.clear()
 	_doors.clear()
+	_level_nodes.clear()
+	if moved:
+		view_floor = 0
 	_building = Node3D.new()
 	add_child(_building)
 	layout = GameState.sim.build.layout(GameState.sim.state)
@@ -77,19 +83,44 @@ func _build(level: int) -> void:
 	var ground: MeshInstance3D = _box(Vector3(layout.size.x * 0.5, -0.06, layout.size.y * 0.5),
 		Vector3(layout.size.x + maxf(float(margin[0]), town), 0.1, layout.size.y + maxf(float(margin[1]), town)), Color.WHITE)
 	ground.material_override = WorldLook.ground_material()
-	for room: Dictionary in layout.rooms:
-		var r: Rect2 = room["rect"]
-		var floor: MeshInstance3D = _box(Vector3(r.get_center().x, 0.0, r.get_center().y), Vector3(r.size.x, 0.04, r.size.y), Color.WHITE)
-		floor.material_override = WorldLook.floor_material(room["type"])
-	for seg: Dictionary in WallBuilder.wall_segments(layout):
-		_walls.append(WallBuilder.build_wall(_building, layout, seg))
-	for door: Dictionary in WallBuilder.doorways(layout):
-		_doors.append(WallBuilder.build_door(_building, layout, door))
+	# K-169: her kat kendi düğümünde (zeminler, duvarlar, kapılar).
+	var levels: Array[OfficeLayout] = layout.floors()
+	var per_floor: Array = OfficeStoreys.build_geometry(_building, layout, _walls, _doors, _level_nodes)
 	_dressing = OfficeDressing.new()
-	_dressing.build(_building, layout, GameState.sim.state, _walls)
+	_dressing.build(_building, layout, GameState.sim.state, per_floor[0])
+	for k: int in range(1, levels.size()):
+		_dressing.build_level(_level_nodes[k], levels[k], GameState.sim.state, per_floor[k])
 	if moved:
 		rig.frame(layout.size)
+	set_view_floor(view_floor)
+
+
+## K-169: kaç kat var (tek katlı ofiste 1).
+func floor_count() -> int:
+	return layout.floors().size() if layout != null else 1
+
+
+## Kat seçimi: üst katlar gizlenir, kamera o katın yüksekliğine çıkar, o katın kameraya bakan dış duvarları alçalır.
+func set_view_floor(k: int) -> void:
+	view_floor = clampi(k, 0, floor_count() - 1)
+	for i: int in _level_nodes.size():
+		_level_nodes[i].visible = i <= view_floor or tour != null
+	rig.set_floor_y(view_floor * OfficeStoreys.height())
 	_update_cut()
+	_update_floor_visibility()
+
+
+## Seçili katın üstündeki çalışanlar görünmez (gezintide hepsi görünür); izindekiler zaten gizli.
+func _update_floor_visibility() -> void:
+	var h: float = OfficeStoreys.height()
+	for c: OfficeCharacter in _chars.values():
+		var present: bool = bool(c.get_meta("present", true))
+		c.visible = present and (tour != null or c.floor_index(h) <= view_floor)
+
+
+func _process(_delta: float) -> void:
+	if floor_count() > 1:
+		_update_floor_visibility()
 
 
 func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
@@ -104,10 +135,12 @@ func _update_cut() -> void:
 	var view: Vector2 = rig.view_dir()
 	var normals: Dictionary = {"n": Vector2(0, -1), "s": Vector2(0, 1), "w": Vector2(-1, 0), "e": Vector2(1, 0)}
 	for d: Dictionary in _doors:
-		WallBuilder.apply_door_cut(d, tour == null and bool(d["outer"]) and (normals[d["side"]] as Vector2).dot(view) > 0.1,
-			cut_h)
+		WallBuilder.apply_door_cut(d, tour == null and int(d.get("floor", 0)) == view_floor and bool(d["outer"])
+			and (normals[d["side"]] as Vector2).dot(view) > 0.1, cut_h)
 	for w: Dictionary in _walls:
-		var cut: bool = tour == null and bool(w["outer"]) and (normals[w["side"]] as Vector2).dot(view) > 0.1
+		# K-169: yalnız seçili katın duvarı kesilir; alt katlar bina gibi tam boy durur.
+		var cut: bool = tour == null and int(w.get("floor", 0)) == view_floor and bool(w["outer"]) \
+			and (normals[w["side"]] as Vector2).dot(view) > 0.1
 		WallBuilder.apply_height(w, cut_h if cut else float(w["height"]))
 		if w.has("poster") and is_instance_valid(w["poster"]):
 			(w["poster"] as Node3D).visible = not cut
@@ -144,7 +177,7 @@ func sync() -> void:
 	var speed: float = float(Clock.speeds()[Clock.speed_index]) if Clock.is_running() else 1.0
 	for c: OfficeCharacter in _chars.values():
 		c.speed_mult = speed
-	_update_looks_and_activities(s)
+	OfficeActivity.update(s, _chars, _place_of, _last_day)
 
 
 func _spawn(emp: Dictionary) -> void:
@@ -215,17 +248,20 @@ static func allocate_desks(current: Dictionary, staff_ids: Array, desk_count: in
 
 
 func _go(c: OfficeCharacter, id: String, place: String, slot: int) -> void:
+	c.set_meta("present", place != "away")
 	c.visible = place != "away"
 	if place == "away":
-		c.teleport(layout.entrance)
+		c.teleport(layout.entrance, 0.0)
 		return
 	var target: Vector2
 	var face: Vector2 = Vector2(0, -1)
 	var sit: bool = true
+	var to_floor: int = 0
 	if place == "desk":
 		if _desk_of.has(id):
 			var desk: Dictionary = layout.desks[int(_desk_of[id])]
 			target = desk["seat"]
+			to_floor = int(desk.get("floor", 0))
 			face = desk.get("face", face)  # karşılıklı adada kuzey sırası güneye bakar
 		else:  # ne masa ne dinlenme alanı var: kapının yanında ayakta bekler
 			target = layout.entrance
@@ -233,47 +269,22 @@ func _go(c: OfficeCharacter, id: String, place: String, slot: int) -> void:
 	else:
 		var spots: Array = layout.spot_list(place)
 		target = spots[slot % spots.size()]
+		to_floor = layout.spot_floor(place, slot % spots.size())
 		sit = place != "kitchen"
 		if place == "meeting":
-			face = (layout.room_rect("meeting").get_center() - target).normalized()
-	var path: PackedVector2Array = layout.path(c.ground_pos(), target)
+			face = (layout.table_near(target, to_floor) - target).normalized()  # K-168: oda ortası değil, en yakın masa
+	# K-169: başka kattaysa merdivenden ya da asansörden gider (OfficeStoreys.route).
+	var h: float = OfficeStoreys.height()
+	var path: PackedVector3Array = OfficeStoreys.route(layout, c.floor_index(h), c.ground_pos(), to_floor, target)
 	if path.is_empty():
-		c.teleport(target)
-		path = PackedVector2Array([target])
+		c.teleport(target, to_floor * h)
+		path = PackedVector3Array([Vector3(target.x, to_floor * h, target.y)])
 	if place == "desk" and sit:
 		# Oturunca sandalyeyi masaya çeker (K-165): yürüme ızgarasındaki oturma noktası masadan uzak, eller klavyeye
 		# yetişmiyordu. Yalnız görüntü; düzenin oturma noktası (sim) değişmez.
-		path.append(target + face * float(DataDB.data.models["props"]["desk"]["seat_pull"]))
-	c.walk(path, face, sit)
-
-
-## Görünüş (dönem değişince kıyafet) ve etkinlik: masada ekip yazar ya da telefonla konuşur, mutfakta kahve,
-## toplantıda sunum; çok yorgun uyuklar, tükenmiş stres yapar (M8-B).
-func _update_looks_and_activities(s: SimState) -> void:
-	var cfg: Dictionary = DataDB.data.characters["activity"]
-	var team: Array = s.busy_staff()  # S3D: bütün kampanyaların ekipleri
-	var year: int = s.clock.year()
-	for id: String in _chars:
-		var emp: Dictionary = s.staff[id]
-		var c: OfficeCharacter = _chars[id]
-		c.apply_look(CharacterLook.make(DataDB.data, emp, year, CharacterLook.hire_year(s.clock, emp)))
-		var place: String = str(_place_of.get(id, "desk")).get_slice(":", 0)
-		var act: String = "sit"
-		match place:
-			"kitchen": act = "coffee"
-			"meeting": act = "present"
-			"lounge": act = "sit"
-			_:
-				if float(emp["energy"]) < float(cfg["sleep_energy"]):
-					act = "sleep"
-				elif float(emp["burnout"]) >= float(cfg["stress_burnout"]):
-					act = "stress"
-				elif team.has(id):
-					var dept: String = str(DataDB.data.positions[emp["role"]]["department"])
-					var phone: bool = (cfg["phone_departments"] as Array).has(dept) \
-						and absi((id + str(_last_day)).hash()) % 100 < int(100.0 * float(cfg["phone_chance"]))
-					act = "phone" if phone else "type"
-		c.set_activity(act)
+		var pulled: Vector2 = target + face * float(DataDB.data.models["props"]["desk"]["seat_pull"])
+		path.append(Vector3(pulled.x, to_floor * h, pulled.y))
+	c.walk3(path, face, sit)
 
 
 # --- gezinti modu (K-148) -----------------------------------------------------------
@@ -287,7 +298,7 @@ func begin_tour() -> void:
 	tour.start(layout, _environment.environment)
 	_life = TourLife.new(self)
 	add_child(_life)
-	_update_cut()
+	set_view_floor(view_floor)
 
 
 ## Kuşbakışına döner; gezintide kalkanlar gerçek yerlerine yürür, işleri simülasyondaki gibi olur.
@@ -299,7 +310,7 @@ func end_tour() -> void:
 	_life.queue_free()
 	_life = null
 	rig.camera.current = true
-	_update_cut()
+	set_view_floor(view_floor)
 	_place_of.clear()
 	sync()
 

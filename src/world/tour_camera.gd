@@ -7,6 +7,9 @@ const PITCH_LIMIT: float = 85.0
 
 var camera: Camera3D
 var _layout: OfficeLayout
+## K-169: çok katlı binada zemin katın düzeni (geçitler burada) ve bulunulan kat; _layout o katın düzeni.
+var _root: OfficeLayout
+var _floor: int = 0
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 
@@ -23,6 +26,8 @@ static func cfg() -> Dictionary:
 
 ## Girişin içinde, binanın ortasına bakarak başlar. env: dünyanın ortamı (kopyası gökyüzüyle bu kameraya verilir).
 func start(layout: OfficeLayout, env: Environment) -> void:
+	_root = layout
+	_floor = 0
 	_layout = layout
 	var c: Dictionary = cfg()
 	camera.fov = float(c["fov"])
@@ -53,9 +58,27 @@ func walk(input: Vector2, run: bool, delta: float) -> void:
 	var speed: float = float(c["walk_speed"]) * (float(c["run_mult"]) if run else 1.0)
 	var dir: Vector2 = input.normalized().rotated(-_yaw) * speed * delta
 	var here: Vector2 = ground_pos()
+	var was: float = TourCollision.on_ramp(_root, here)
 	var to: Vector2 = TourCollision.slide(_layout, here, here + dir, float(c["radius"]), float(c["street_margin"]))
+	var t: float = TourCollision.on_ramp(_root, to)
+	# K-169: merdivene yalnız alt ya da üst ağzından girilir (yandan atlayıp kat değiştirmesin).
+	if t >= 0.0 and was < 0.0 and not ((_floor == 0 and t < 0.15) or (_floor > 0 and t > 0.85)):
+		to = here
+		t = -1.0
 	position.x = to.x
 	position.z = to.y
+	var h: float = OfficeStoreys.height()
+	if t >= 0.0:
+		_floor = 1 if t > 0.5 else 0
+		position.y = t * h + float(c["eye_height"])
+	else:
+		position.y = _floor * h + float(c["eye_height"])
+	_layout = _root.floor_layout(_floor)
+
+
+## Bulunulan kat (K-169).
+func current_floor() -> int:
+	return _floor
 
 
 func ground_pos() -> Vector2:
@@ -88,7 +111,9 @@ func _sky_environment(env: Environment) -> Environment:
 func _add_ceiling() -> void:
 	var t: Dictionary = cfg()["ceiling"]
 	var thick: float = float(t["thickness"])
-	var height: float = float(WorldLook.cfg()["walls"]["outer_height"])
+	# K-169: çok katlıda alt katların tavanı üst katın döşemesi; tavan ve çatı en üst katta.
+	var top: float = (_layout.floors().size() - 1) * OfficeStoreys.height()
+	var height: float = top + float(WorldLook.cfg()["walls"]["outer_height"])
 	var box: BoxMesh = BoxMesh.new()
 	box.size = Vector3(_layout.size.x, thick, _layout.size.y)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
@@ -102,7 +127,7 @@ func _add_ceiling() -> void:
 	get_parent().add_child(m)
 	tree_exiting.connect(m.queue_free)
 	# Dışarıdan görünen kırma çatı (K-167): yalnız gezintide; kuşbakışında bina üstten açık kalır.
-	var roof: Node3D = TourRoof.build(get_parent(), _layout.size)
+	var roof: Node3D = TourRoof.build(get_parent(), _layout.size, top)
 	tree_exiting.connect(roof.queue_free)
 
 

@@ -18,11 +18,34 @@ static func blocked(layout: OfficeLayout, p: Vector2, radius: float, margin: flo
 	for prop: Dictionary in layout.props:
 		if bool(prop.get("flat", false)) or bool(prop.get("hanging", false)):
 			continue
+		if prop["kind"] == "stairs" and on_ramp(layout, p) >= 0.0:
+			continue  # K-169: merdivenin üstünde yürünür
 		var r: Rect2 = prop["rect"]
 		var nearest: Vector2 = p.clamp(r.position, r.end)
 		if nearest.distance_to(p) < radius:
 			return true
+	# K-169: döşemesiz alana (saha boşluğu, merdiven boşluğu) basılmaz; merdivenin çıkış ağzı hariç.
+	for v: Rect2 in layout.voids:
+		if v.grow(radius * 0.5).has_point(p) and on_ramp(layout, p) < 0.0:
+			return true
 	return false
+
+
+## K-169: nokta bir merdivenin üstündeyse 0 (alt basamak) – 1 (üst basamak) arası ilerleme, değilse -1.
+## Merdivenin genişliği models.json props.stairs boyutundan; uçlarda biraz pay.
+static func on_ramp(layout: OfficeLayout, p: Vector2) -> float:
+	for link: Dictionary in layout.links:
+		if link["kind"] != "stairs":
+			continue
+		var lo: Vector2 = Vector2(float(link["lo"][0]), float(link["lo"][1]))
+		var hi: Vector2 = Vector2(float(link["hi"][0]), float(link["hi"][1]))
+		var d: Vector2 = hi - lo
+		var t: float = (p - lo).dot(d) / d.length_squared()
+		var side: float = absf((p - lo).cross(d.normalized()))
+		var half: float = float(DataDB.data.models["props"]["stairs"]["size"][0]) * 0.5 - 0.15
+		if t >= -0.08 and t <= 1.08 and side <= half:
+			return clampf(t, 0.0, 1.0)
+	return -1.0
 
 
 ## from'dan to'ya gidiş; engel varsa duvar boyunca kayar (önce yalnız x, sonra yalnız z). Gidilemiyorsa from.

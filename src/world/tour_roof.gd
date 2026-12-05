@@ -5,14 +5,15 @@ extends RefCounted
 ## Gölge düşürmez (güneş içeriyi aydınlatmaya devam eder). Ayarlar data/look.json "tour" → "roof".
 
 ## Çatıyı kurar ve kökünü döndürür (TourCamera gezinti bitince siler).
-static func build(parent: Node3D, size: Vector2) -> Node3D:
+## base_y: altındaki katların yüksekliği (K-169: çok katlıda çatı en üst katın üstünde).
+static func build(parent: Node3D, size: Vector2, base_y: float = 0.0) -> Node3D:
 	var r: Dictionary = TourCamera.cfg()["roof"]
 	var walls: Dictionary = WorldLook.cfg()["walls"]
 	var root: Node3D = Node3D.new()
 	root.name = "TourRoof"
 	parent.add_child(root)
 	var ov: float = float(r["overhang"])
-	var base: float = float(walls["outer_height"]) + float(walls["trim_height"]) + 0.01
+	var base: float = base_y + float(walls["outer_height"]) + float(walls["trim_height"]) + 0.01
 	var x0: float = -ov
 	var x1: float = size.x + ov
 	var z0: float = -ov

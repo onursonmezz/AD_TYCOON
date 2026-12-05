@@ -81,6 +81,7 @@ func _build() -> void:
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	FloorPicker.new(_office).place(self)  # K-169: çok katlı ofiste kat seçici
 	var d: Dictionary = MainHud.dock(self)
 	_dock = d["dock"]
 	_build_menu(d["menu"])

@@ -1,5 +1,29 @@
 # Değişiklik günlüğü
 
+## Ofisler kat planlarına göre, kampüs iki katlı (2026-12-05)
+- Beş ofisin yerleşimi senin kat planlarındaki gibi: koridorlar, ayrı çalışma odaları, WC, müdür odası (kurucu artık
+  orada oturuyor), oyun odası (langırt, dart), resepsiyon, spor salonu, basket sahası, bahçe.
+- Kampüs (5. ofis) iki katlı, 30×20 m. Katlar arasında merdiven ve asansör var; çalışanlar başka kattaki masaya,
+  toplantıya, mutfağa merdivenden (uzak düşerse asansörle) gidiyor.
+- Sağ altta kat seçici: ▼ Zemin kat ▲ (Page Up / Page Down da çalışır). Üst katı seçince kamera yukarı çıkar, alt katı
+  seçince üst kat gizlenir.
+- Gezinti modunda (F) merdivenden yürüyerek üst kata çıkabiliyorsun.
+- Kampüsün kapasitesi 120 → 100 kişi (planda 45 + 55 masa).
+- Eski kayıtlar: planı değişen ofiste çektiğin duvarlar ve yeni plana sığmayan odalar/eşyalar kalkar, parası tam iade.
+- Yeni modeller: klozet, lavabo, langırt, dart tahtası, resepsiyon bankosu, alçak dolap, merdiven, asansör, koşu bandı,
+  kondisyon bisikleti, ağırlık rafı, basket potası.
+- Planla oyun yan yana: `docs/screenshots/kat_planlari/`.
+- Nasıl test ederim:
+  1. Yeni oyun aç: garajda üstte mutfak tezgâhı ve sağ üstte küçük WC, altta 3 masa ve kanepe olmalı.
+  2. 2–4. ofislere taşın (ya da `screenshot.tscn -- --plan --level=N`): ortada koridor, kapılar koridora açılmalı;
+     kurucu müdür odasında oturmalı.
+  3. Kampüse taşın: sağ altta "Zemin kat" kutusu çıkmalı. ▲ ya da Page Up ile 1. kata geç: üst kat görünmeli,
+     sol altta basket sahasının üstü boşluk ve korkuluk olmalı. ▼ ile dön: üst kat kaybolmalı.
+  4. 50'den fazla çalışanla (ya da `screenshot.tscn -- --level=5 --floor=1 --staff=60 --settle=25`) çalışanların
+     merdivenden çıkıp üst kattaki masalara oturduğunu gör.
+  5. F ile gezintiye gir, merdiven odasına yürü, merdivenin dibinden yukarı yürü: üst kata çıkmalısın; boşluğa düşmemelisin.
+  6. Eski bir kaydı aç: oyun açılmalı; yeni plana sığmayan eşyaların parası kasaya iade olarak gelmeli (Finans → Son hareketler).
+
 ## Gezinti modunda ofisin çatısı (2026-12-05)
 - Gezinti moduna (F) geçince ofisin üstünde kiremitli, saçaklı bir kırma çatı görünüyor; normal görünümde çatı yok,
   içerisi yine yukarıdan görünüyor.

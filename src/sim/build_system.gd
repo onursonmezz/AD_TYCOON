@@ -24,9 +24,24 @@ static func empty_build() -> Dictionary:
 func layout(state: SimState) -> OfficeLayout:
 	var key: String = "%d:%d" % [state.office_level, int(state.build.get("version", 0))]
 	if key != _cache_key:
-		_cache = OfficeLayout.build(data.office_layouts["office_%d" % state.office_level], state.build, data.furniture)
+		_cache = trial_layout(state, state.build)
 		_cache_key = key
 	return _cache
+
+
+## Verilen inşa kaydıyla (deneme) bu ofisin düzeni; önbelleğe girmez.
+func trial_layout(state: SimState, custom: Dictionary) -> OfficeLayout:
+	return OfficeLayout.build(data.office_layouts["office_%d" % state.office_level], custom, data.furniture,
+		data.models.get("props", {}))
+
+
+## K-168: kalabalık ve konfor hesabında çalışma alanı sayılan oda türleri (room_types.json "work_area").
+func work_area_types() -> Array:
+	var out: Array = []
+	for type: String in data.room_type_ids:
+		if bool(data.room_types[type].get("work_area", false)):
+			out.append(type)
+	return out
 
 
 func _changed(state: SimState) -> void:
@@ -77,7 +92,7 @@ func place_error(state: SimState, id: String, pos: Vector2, rot: int, full: bool
 		return ""
 	var trial: Dictionary = state.build.duplicate(true)
 	(trial["furniture"] as Array).append({"id": id, "pos": [pos.x, pos.y], "rot": rot})
-	if not OfficeLayout.build(data.office_layouts["office_%d" % state.office_level], trial, data.furniture).all_reachable():
+	if not trial_layout(state, trial).all_reachable():
 		return "ERR_PLACE_PATH"
 	return ""
 
@@ -145,7 +160,7 @@ func room_cost(state: SimState, type: String, rect: Rect2) -> float:
 	return float(data.room_types[type]["cost_per_m2_1990"]) * rect.get_area() * Economy.inflation(data, state.clock.year())
 
 
-## Oda yalnızca boş alana (hazır "empty" odalar) çizilir, en az 3×3 m, başka çizilmiş odayla çakışmaz,
+## Oda yalnızca boş alana (hazır "empty" odalar; K-168: room_types "replaceable" olan süs odaları da) çizilir, en az 3×3 m, başka çizilmiş odayla çakışmaz,
 ## içinde mobilya olmaz ve kimsenin yolunu kesmez.
 func room_error(state: SimState, type: String, rect: Rect2) -> String:
 	if not can_build_rooms(state):
@@ -159,21 +174,17 @@ func room_error(state: SimState, type: String, rect: Rect2) -> String:
 	if rect.size.x < min_size or rect.size.y < min_size:
 		return "ERR_ROOM_SMALL"
 	var l: OfficeLayout = layout(state)
-	var inside_empty: bool = false
 	for room: Dictionary in l.rooms:
-		var r: Rect2 = room["rect"]
-		if bool(room["custom"]) and r.intersects(rect):
+		if bool(room["custom"]) and (room["rect"] as Rect2).intersects(rect):
 			return "ERR_ROOM_OVERLAP"
-		if room["type"] == "empty" and not bool(room["custom"]) and r.encloses(rect):
-			inside_empty = true
-	if not inside_empty:
+	if not _inside_replaceable(l, rect):
 		return "ERR_ROOM_NOT_EMPTY"
 	for prop: Dictionary in l.props:
 		if prop["kind"] == "furniture" and (prop["rect"] as Rect2).intersects(rect):
 			return "ERR_ROOM_OVERLAP"
 	var trial: Dictionary = state.build.duplicate(true)
 	(trial["rooms"] as Array).append({"type": type, "rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y]})
-	if not OfficeLayout.build(data.office_layouts["office_%d" % state.office_level], trial, data.furniture).all_reachable():
+	if not trial_layout(state, trial).all_reachable():
 		return "ERR_PLACE_PATH"
 	return ""
 
@@ -191,6 +202,26 @@ func room_requirement_error(state: SimState, type: String) -> String:
 	if req.has("room") and not layout(state).has_closed_room(str(req["room"])):
 		return "ERR_ROOM_NEEDS_" + str(req["room"]).to_upper()
 	return ""
+
+
+func _inside_replaceable(l: OfficeLayout, rect: Rect2) -> bool:
+	for room: Dictionary in l.rooms:
+		if bool(data.room_types[room["type"]].get("replaceable", false)) and not bool(room["custom"]) 				and (room["rect"] as Rect2).encloses(rect):
+			return true
+	return false
+
+
+## K-168 (LayoutMigration): çizilmiş oda, şu anki (henüz yalnız kabul edilmiş odaları taşıyan) düzende yerinde kalabilir mi.
+func room_fits(state: SimState, rect: Rect2) -> bool:
+	var l: OfficeLayout = trial_layout(state, state.build)
+	for room: Dictionary in l.rooms:
+		if bool(room["custom"]) and (room["rect"] as Rect2).intersects(rect):
+			return false
+	if not _inside_replaceable(l, rect):
+		return false
+	var trial: Dictionary = state.build.duplicate(true)
+	(trial["rooms"] as Array).append({"type": "empty", "rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y]})
+	return trial_layout(state, trial).all_reachable()
 
 
 func build_room(state: SimState, economy: Economy, type: String, rect: Rect2) -> String:
@@ -230,6 +261,7 @@ func on_move(state: SimState) -> float:
 	var tier: String = str(state.build.get("desk_tier", "basic"))
 	state.build = empty_build()
 	state.build["desk_tier"] = tier
+	state.build["layout_rev"] = int(data.office_layouts["office_%d" % state.office_level].get("rev", 1))
 	refresh(state)
 	return refund
 
@@ -240,7 +272,7 @@ func on_move(state: SimState) -> float:
 ## Dönüş: { base, comfort, variety, crowding, total }.
 func quality_parts(state: SimState) -> Dictionary:
 	var l: OfficeLayout = layout(state)
-	var area: float = maxf(1.0, l.work_area())
+	var area: float = maxf(1.0, l.work_area(work_area_types()))
 	var comfort: float = float(_b("desk_tiers")[state.build["desk_tier"]]["comfort"]) * l.desks.size()
 	var kinds: Dictionary = {}
 	for prop: Dictionary in l.props:

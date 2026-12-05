@@ -7,6 +7,9 @@ extends Node
 ##   [--tour] (yalnızca gezinti modu, K-148: giriş, dönüş, çalışma alanı, canlılık, sokak)
 ##   [--closeup] (gezintide göz hizasından: bina önü, çit çalısı, mutfak lavabosu, karşıdan çatı; K-166/K-167)
 ##   [--edge] (yalnızca kamera sınırı: en uzak yakınlıkta dört köşeye kaydırılmış kuşbakışı)
+##   [--plan] (K-168: tam tepeden dik çekim, örnek eşya yok; kat planıyla yan yana koymak için → plan.png)
+##   [--floor=1] (K-169: çok katlı binada gösterilecek kat) [--staff=60] (ek çalışan: üst kattaki masalar da dolsun)
+##   [--settle=40] (ilk çekimden önce çalışanlar yerine yürüsün diye fazladan bekleme, sn)
 
 const W: int = 1920
 const H: int = 1080
@@ -18,6 +21,10 @@ var _level: int = 2
 var _tour: bool = false
 var _edge: bool = false
 var _closeup: bool = false
+var _plan: bool = false
+var _floor: int = 0
+var _staff: int = 0
+var _settle: float = 0.0
 var _year: int = 2000  # başlangıç yılı (--year=2020: kadro karakterlerini görmek için)
 
 
@@ -37,6 +44,14 @@ func _ready() -> void:
 			_tour = true
 		elif arg == "--edge":
 			_edge = true
+		elif arg.begins_with("--settle="):
+			_settle = float(arg.trim_prefix("--settle="))
+		elif arg.begins_with("--staff="):
+			_staff = int(arg.trim_prefix("--staff="))
+		elif arg.begins_with("--floor="):
+			_floor = int(arg.trim_prefix("--floor="))
+		elif arg == "--plan":
+			_plan = true
 		elif arg == "--closeup":
 			_closeup = true
 		elif arg == "--no-era-lock":
@@ -71,11 +86,18 @@ func _run() -> void:
 		await _edge_shots()
 		get_tree().quit()
 		return
+	if _plan:
+		await _plan_shot()
+		get_tree().quit()
+		return
 	# 1) Yalnızca dünya (referanslar gibi tam ekran 3D).
 	var view: OfficeView = OfficeView.new()
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	await _wait(3.0)
+	view.world.set_view_floor(_floor)
+	if _settle > 0.0:
+		Clock.set_speed(2)
+	await _wait(3.0 + _settle)
 	await _shot("world_default")
 	view.world.rig.rotate_quarter(1)
 	await _wait(1.0)
@@ -164,6 +186,29 @@ func _edge_shots() -> void:
 	view.queue_free()
 
 
+## K-168: binanın tamamı tam tepeden, dik (ortografik) kamerayla; kuzey ekranın üstünde, kat planı gibi.
+func _plan_shot() -> void:
+	var view: OfficeView = OfficeView.new()
+	add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await _wait(2.0)
+	view.world.set_view_floor(_floor)
+	await _wait(4.0)
+	Clock.set_paused(true)
+	var size: Vector2 = view.world.layout.size
+	var cam: Camera3D = Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = maxf(size.y, size.x * float(H) / float(W)) * 1.12
+	cam.far = 200.0
+	view.world.add_child(cam)
+	cam.global_position = Vector3(size.x * 0.5, 60.0, size.y * 0.5)
+	cam.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	cam.make_current()
+	await _wait(1.5)
+	await _shot("plan")
+	view.queue_free()
+
+
 ## Gezinti modu (K-148): ana ekrandan F ile girilmiş gibi; bakış ve konum elle verilir.
 func _tour_shots() -> void:
 	var screen: Control = load("res://src/ui/screens/main.tscn").instantiate()
@@ -198,6 +243,23 @@ func _tour_shots() -> void:
 	cam.look(Vector2.ZERO)
 	await _wait(0.5)
 	await _shot("tour_street")
+	if world.floor_count() > 1:  # K-169: merdivenden üst kata
+		var foot: Dictionary = world.layout.links[0]
+		cam.position = Vector3(float(foot["a"][0]), cam.position.y, float(foot["a"][1]))
+		cam.set("_yaw", PI)
+		cam.set("_pitch", deg_to_rad(10.0))
+		cam.look(Vector2.ZERO)
+		for i: int in 40:
+			cam.walk(Vector2(0.0, -1.0), false, 1.0 / 30.0)
+		await _wait(0.5)
+		await _shot("tour_stairs")
+		for i: int in 80:
+			cam.walk(Vector2(0.0, -1.0), false, 1.0 / 30.0)
+		cam.set("_yaw", PI * 0.5)
+		cam.set("_pitch", deg_to_rad(-5.0))
+		cam.look(Vector2.ZERO)
+		await _wait(0.5)
+		await _shot("tour_upstairs")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -212,6 +274,8 @@ func _make_agency() -> void:
 	sim.state.office_level = _level
 	sim.state.hardware = "g4"
 	var roles: Array[String] = ["art_director", "copywriter", "account", "planner", "producer", "graphic_designer", "media_planner"]
+	for i: int in _staff:
+		roles.append(roles[i % 7])
 	for i: int in roles.size():
 		var p: Dictionary = sim.staff._blank(sim.state, roles[i], 3)
 		p["stats"] = {"strategy": 55.0, "creative": 60.0, "technical": 50.0, "communication": 55.0, "speed": 50.0, "attention": 50.0}
@@ -222,7 +286,7 @@ func _make_agency() -> void:
 		sim.state.staff[p["id"]] = p
 	sim.build.refresh(sim.state)
 	var placed: int = 0
-	for id: String in ["plant_big", "bookshelf", "whiteboard", "plant_small", "water_cooler", "mood_board", "plant_small", "record_player"]:
+	for id: String in [] if _plan else ["plant_big", "bookshelf", "whiteboard", "plant_small", "water_cooler", "mood_board", "plant_small", "record_player"]:
 		for y: int in range(1, 30):
 			var done: bool = false
 			for x: int in range(1, 40):

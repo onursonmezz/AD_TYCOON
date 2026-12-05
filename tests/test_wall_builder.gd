@@ -51,15 +51,15 @@ func test_doorways_found_for_entrance_and_rooms() -> void:
 func test_player_door_gets_frame() -> void:
 	var sim: Simulation = _sim()
 	var before: int = WallBuilder.doorways(sim.build.layout(sim.state)).size()
-	# Toplantı ile mutfak arasındaki duvara (y = 5) oyuncu kapısı işlemi; kurallar test_walls'ta, burada yalnız görünüş.
+	# Müdür odası ile toplantı odası arasındaki duvara (x = 8.5) oyuncu kapısı; kurallar test_walls'ta, burada yalnız görünüş.
 	var build: Dictionary = sim.state.build.duplicate(true)
-	build["wall_ops"] = [{"op": "door", "a": [10.6, 5.0], "b": [11.8, 5.0]}]
+	build["wall_ops"] = [{"op": "door", "a": [8.5, 6.6], "b": [8.5, 7.8]}]
 	var layout: OfficeLayout = OfficeLayout.build(data.office_layouts["office_2"], build, data.furniture)
 	var after: Array[Dictionary] = WallBuilder.doorways(layout)
 	assert_eq(after.size(), before + 1, "oyuncunun açtığı kapı da kasalı")
 	var found: bool = false
 	for d: Dictionary in after:
-		found = found or ((d["mid"] as Vector2).distance_to(Vector2(11.2, 5.0)) < 0.01 and is_equal_approx(float(d["width"]), 1.2))
+		found = found or ((d["mid"] as Vector2).distance_to(Vector2(8.5, 7.2)) < 0.01 and is_equal_approx(float(d["width"]), 1.2))
 	assert_true(found, "kasa kapının yerinde ve genişliğinde")
 
 

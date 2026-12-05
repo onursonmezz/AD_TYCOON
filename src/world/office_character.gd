@@ -16,7 +16,10 @@ var employee_id: String = ""
 var speed_mult: float = 1.0
 ## Ayağının bastığı yükseklik (ofiste 0; sokakta kaldırımın üstü, K-162).
 var ground_y: float = 0.0
-var _path: PackedVector2Array = PackedVector2Array()
+## Yol noktaları (x, y, z). K-169: çok katlı binada y kat yüksekliği; merdivende eğimli, asansörde dikey çıkar.
+var _path: PackedVector3Array = PackedVector3Array()
+## Düz yol (walk): yükseklik her karede ground_y'yi izler (sokaktaki yayalar kaldırımdan yola iner).
+var _flat: bool = true
 var _face_dir: Vector2 = Vector2(0, -1)
 var _seated: bool = false
 var _body: CharacterRig
@@ -78,14 +81,32 @@ func ground_pos() -> Vector2:
 	return Vector2(position.x, position.z)
 
 
-func teleport(p: Vector2) -> void:
-	position = Vector3(p.x, ground_y, p.y)
-	_path = PackedVector2Array()
+func teleport(p: Vector2, y: float = NAN) -> void:
+	position = Vector3(p.x, ground_y if is_nan(y) else y, p.y)
+	_path = PackedVector3Array()
+
+
+## Bulunduğu kat (K-169): yüksekliğinin kat boyuna bölümü; merdivenin ortasında üst kata geçmiş sayılır.
+func floor_index(storey_height: float) -> int:
+	return roundi(position.y / storey_height) if storey_height > 0.0 else 0
+
+
+## K-169: yükseklikli yol (kat değiştirirken). Varınca face yönüne döner; sit: hedefte oturur.
+func walk3(path: PackedVector3Array, face: Vector2, sit: bool) -> void:
+	_path = path
+	_flat = false
+	_face_dir = face
+	_seated = false
+	set_meta("sit_on_arrival", sit)
+	_body.position.y = 0.0
 
 
 ## Yeni yol; varınca face yönüne döner. sit: hedefte oturur (masa, kanepe, toplantı).
 func walk(path: PackedVector2Array, face: Vector2, sit: bool) -> void:
-	_path = path
+	_path = PackedVector3Array()
+	for p: Vector2 in path:
+		_path.append(Vector3(p.x, ground_y, p.y))
+	_flat = true
 	_face_dir = face
 	_seated = false
 	set_meta("sit_on_arrival", sit)
@@ -128,22 +149,22 @@ func _process(delta: float) -> void:
 	if _path.is_empty():
 		_turn_towards(_face_dir, delta)
 		return
-	var target: Vector2 = _path[0]
-	var here: Vector2 = ground_pos()
+	var target: Vector3 = _path[0]
+	if _flat:
+		target.y = ground_y
 	var step: float = WALK_SPEED * speed_mult * delta
-	var to_target: Vector2 = target - here
+	var to_target: Vector3 = target - position
 	if to_target.length() <= step:
-		position = Vector3(target.x, ground_y, target.y)
+		position = target
 		_path.remove_at(0)
 		if _path.is_empty() and bool(get_meta("sit_on_arrival", false)):
 			_seated = true
 			if not _body.has_animations():
 				_body.position.y = -SIT_DROP
 		return
-	var dir: Vector2 = to_target.normalized()
-	position += Vector3(dir.x, 0.0, dir.y) * step
-	position.y = ground_y
-	_turn_towards(dir, delta)
+	position += to_target.normalized() * step
+	var flat: Vector2 = Vector2(to_target.x, to_target.z)
+	_turn_towards(flat.normalized() if flat.length() > 0.01 else Vector2.ZERO, delta)
 
 
 func _turn_towards(dir: Vector2, delta: float) -> void:

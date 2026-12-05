@@ -1,5 +1,5 @@
 [
-	{ "id": "work", "name_key": "ROOM_WORK", "desc_key": "ROOM_WORK_DESC", "buildable": true, "cost_per_m2_1990": 400, "effects": {} },
+	{ "id": "work", "name_key": "ROOM_WORK", "desc_key": "ROOM_WORK_DESC", "buildable": true, "cost_per_m2_1990": 400, "effects": {}, "work_area": true },
 	{ "id": "meeting", "name_key": "ROOM_MEETING", "desc_key": "ROOM_MEETING_DESC", "buildable": true, "cost_per_m2_1990": 700,
 		"effects": { "satisfaction": 2.0 } },
 	{ "id": "brainstorm", "name_key": "ROOM_BRAINSTORM", "desc_key": "ROOM_BRAINSTORM_DESC", "buildable": true, "cost_per_m2_1990": 600,
@@ -7,12 +7,21 @@
 	{ "id": "kitchen", "name_key": "ROOM_KITCHEN", "desc_key": "ROOM_KITCHEN_DESC", "buildable": true, "cost_per_m2_1990": 800,
 		"effects": { "energy_rest_mult": 1.25 } },
 	{ "id": "lounge", "name_key": "ROOM_LOUNGE", "desc_key": "ROOM_LOUNGE_DESC", "buildable": true, "cost_per_m2_1990": 600,
-		"effects": { "burnout_recovery_mult": 1.5 } },
+		"effects": { "burnout_recovery_mult": 1.5 }, "replaceable": true },
 	{ "id": "award_lobby", "name_key": "ROOM_AWARD_LOBBY", "desc_key": "ROOM_AWARD_LOBBY_DESC", "buildable": true, "cost_per_m2_1990": 900,
 		"effects": { "pitch_mult": 1.05 } },
 	{ "id": "rd_lab", "name_key": "ROOM_RD_LAB", "desc_key": "ROOM_RD_LAB_DESC", "buildable": true, "cost_per_m2_1990": 1200,
 		"requires": { "position": "planner", "title_index": 2 }, "effects": { "research_weekly": 3.0 } },
 	{ "id": "studio", "name_key": "ROOM_STUDIO", "desc_key": "ROOM_STUDIO_DESC", "buildable": true, "cost_per_m2_1990": 1500,
 		"requires": { "position": "producer", "room": "rd_lab" }, "effects": { "focus_mult": { "production": 1.1 } } },
-	{ "id": "empty", "name_key": "ROOM_EMPTY", "desc_key": "ROOM_EMPTY_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {} }
+	{ "id": "empty", "name_key": "ROOM_EMPTY", "desc_key": "ROOM_EMPTY_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "replaceable": true },
+	{ "id": "corridor", "name_key": "ROOM_CORRIDOR", "desc_key": "ROOM_CORRIDOR_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "work_area": true },
+	{ "id": "manager", "name_key": "ROOM_MANAGER", "desc_key": "ROOM_MANAGER_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "work_area": true },
+	{ "id": "wc", "name_key": "ROOM_WC", "desc_key": "ROOM_WC_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {} },
+	{ "id": "game_room", "name_key": "ROOM_GAME", "desc_key": "ROOM_GAME_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "replaceable": true },
+	{ "id": "stairs", "name_key": "ROOM_STAIRS", "desc_key": "ROOM_STAIRS_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {} },
+	{ "id": "gym", "name_key": "ROOM_GYM", "desc_key": "ROOM_GYM_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "replaceable": true },
+	{ "id": "archive", "name_key": "ROOM_ARCHIVE", "desc_key": "ROOM_ARCHIVE_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {} },
+	{ "id": "court", "name_key": "ROOM_COURT", "desc_key": "ROOM_COURT_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {} },
+	{ "id": "garden", "name_key": "ROOM_GARDEN", "desc_key": "ROOM_GARDEN_DESC", "buildable": false, "cost_per_m2_1990": 0, "effects": {}, "replaceable": true }
 ]

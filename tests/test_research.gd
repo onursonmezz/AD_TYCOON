@@ -96,11 +96,8 @@ func test_rd_lab_needs_strategy_director_and_makes_points() -> void:
 	var sim: Simulation = _sim()
 	sim.state.office_level = 3
 	sim.build.refresh(sim.state)
-	var empty: Rect2 = Rect2()
-	for room: Dictionary in sim.build.layout(sim.state).rooms:
-		if room["type"] == "empty":
-			empty = room["rect"]
-	var rect: Rect2 = Rect2(empty.position + Vector2(1, 1), Vector2(4, 3))
+	var empty: Rect2 = load("res://tests/test_build.gd").replaceable_room(sim)
+	var rect: Rect2 = Rect2(empty.position + Vector2(0.5, 0.5), Vector2(3, 3))
 	assert_eq(sim.build.room_error(sim.state, "rd_lab", rect), "ERR_ROOM_NEEDS_PLANNER")
 	var p: Dictionary = sim.staff._blank(sim.state, "planner", 7)
 	p["stats"] = {"strategy": 70.0, "creative": 40.0, "technical": 40.0, "communication": 60.0, "speed": 50.0, "attention": 50.0}

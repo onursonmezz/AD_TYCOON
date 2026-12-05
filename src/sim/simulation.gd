@@ -106,6 +106,7 @@ func _init(game_data: GameData, seed_value: int, background: String = "", start_
 	var founder: Dictionary = staff.create_founder(state, background)
 	clients.create_starting(state, int(data.backgrounds[founder["background"]]["extra_start_clients"]))
 	rivals.ensure(state)
+	LayoutMigration.run(state, data, build)  # K-168: kat planı değiştiyse eski yapımları uydur
 	build.refresh(state)
 	tools.start(state)
 	research.start(state)
@@ -120,6 +121,7 @@ func load_state(saved: Dictionary) -> void:
 	state = SimState.from_dict(data, saved)
 	scoring.era_offset = state.clock.start_year - data.bali("time.base_year")
 	rivals.ensure(state)
+	LayoutMigration.run(state, data, build)  # K-168: kat planı değiştiyse eski yapımları uydur
 	build.refresh(state)
 	if state.tools.is_empty():
 		tools.start(state)

@@ -42,7 +42,7 @@ func wall_cost(state: SimState, a: Vector2, b: Vector2) -> float:
 func _trial_reachable(state: SimState, op: Dictionary) -> bool:
 	var trial: Dictionary = state.build.duplicate(true)
 	(trial.get_or_add("wall_ops", []) as Array).append(op)
-	return OfficeLayout.build(data.office_layouts["office_%d" % state.office_level], trial, data.furniture).all_reachable()
+	return build.trial_layout(state, trial).all_reachable()
 
 
 ## "" = çekilebilir; değilse hata anahtarı (para hariç). full = false: yol kontrolü atlanır (fare gezinirken).

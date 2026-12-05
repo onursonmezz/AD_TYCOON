@@ -71,6 +71,22 @@ func build(parent: Node3D, layout: OfficeLayout, state: SimState, walls: Array[D
 	refresh_visuals(state)
 
 
+## K-169: çok katlı binanın üst katı: yalnız eşyalar, duvar süsleri, köşe saksıları ve oda ışıkları (sokak, mahalle ve
+## kampanya görselleri zemin katla bir kez kurulur).
+func build_level(parent: Node3D, level: OfficeLayout, state: SimState, walls: Array[Dictionary]) -> void:
+	var keep_layout: OfficeLayout = _layout
+	var keep_walls: Array[Dictionary] = _walls
+	_layout = level
+	_walls = walls
+	_props(parent, level, state)
+	_wall_decor(parent)
+	_room_decor(parent)
+	OfficeLights.rooms(parent, level)
+	OfficeStoreys.rails(parent, level)
+	_layout = keep_layout
+	_walls = keep_walls
+
+
 func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 	var data: GameData = DataDB.data
 	var props: Dictionary = _m()["props"]
@@ -89,7 +105,7 @@ func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 				ModelLibrary.multiply(t["node"], color_of(_m()["dry_plant_multiply"]))
 			continue
 		if prop["kind"] == "counter" and props.has("kitchen_sink"):
-			_counter(parent, pr, props)
+			CounterBuilder.build(parent, pr, props, float(prop.get("turn", 0.0)))
 			continue
 		var def2: Dictionary = props[prop["kind"]]
 		var h: float = float(def2["height"])
@@ -101,7 +117,14 @@ func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 		# (merkez odaya doğru kayar). Düzendeki engel kutusu değişmez.
 		var grow: float = float(def2.get("grow", 1.0))
 		var at: Vector2 = pr.get_center() + seat_dir * unrotated.y * (grow - 1.0) * 0.5
-		thing(parent, str(def2["model"]), at, unrotated * grow, h * grow, color_of(def2["color"]), float(def2.get("yaw", 0.0)) + turn)
+		thing(parent, str(def2["model"]), at, unrotated * grow, h * grow, color_of(def2["color"]), float(def2.get("yaw", 0.0)) + turn,
+			float(def2.get("mount_y", 0.0)), bool(def2.get("stretch", false)))
+		# K-168: hazır masaların sandalyeleri (RoomFixtures oturma yerleri), masaya dönük.
+		for seat: Dictionary in prop.get("seats", []):
+			var chair_def: Dictionary = props["chair"]
+			var f: Vector2 = seat["face"]
+			thing(parent, str(chair_def["model"]), seat["pos"], _v2(chair_def["size"]), float(chair_def["height"]),
+				color_of(chair_def["color"]), float(chair_def.get("yaw", 0.0)) + rad_to_deg(atan2(-f.x, -f.y)))
 		if prop["kind"] == "desk":
 			var chair: Dictionary = props["chair"]
 			var pull: float = float(def2.get("seat_pull", 0.0))
@@ -111,43 +134,6 @@ func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 				thing(parent, str(equip["model"]), pr.get_center() + seat_dir * float(def2.get("equip_toward_seat", -0.1)), _v2(equip["size"]),
 					float(equip["height"]), color_of(equip["color"]), turn, h)
 			OfficeLights.desk_lamp(parent, pr, h, turn)
-
-
-## Mutfak tezgâhı: tezgâh modüllere bölünür; ortadaki lavabolu dolap, diğerleri düz tezgâh.
-func _counter(parent: Node3D, pr: Rect2, props: Dictionary) -> void:
-	var sink: Dictionary = props["kitchen_sink"]
-	var unit: float = float(sink["size"][0])
-	var n: int = maxi(1, roundi(pr.size.x / unit))
-	var w: float = pr.size.x / n
-	# Tek lavabo ortada; kalan modüller düz tezgâh (aynı renk ve yükseklikte kutu). Önceden her modül lavaboydu.
-	var mid: int = n / 2
-	# K-166: lavabo ve tezgâh karakterlere göre küçük kalıyordu; görüntüde grow kadar büyür (boy ve derinlik), arkası
-	# duvarda kalır, odaya doğru taşar. Düzendeki engel kutusu değişmez.
-	var grow: float = float(sink.get("grow", 1.0))
-	var h: float = float(sink["height"]) * grow
-	var depth: float = pr.size.y * grow
-	var cy: float = pr.get_center().y + pr.size.y * (grow - 1.0) * 0.5
-	# Lavabo modülü tam doldurur (orantılı sığdırınca yanındaki tezgâhtan alçak ve dar kalıyordu).
-	# Modelin boyuna musluk da dahil: tezgâh yüzeyi top_ratio kadar yükseklikte, yan tezgâhlarla aynı hizaya gelsin.
-	thing(parent, str(sink["model"]), Vector2(pr.position.x + w * (mid + 0.5), cy), Vector2(w, depth),
-		h / float(sink["top_ratio"]), color_of(sink["color"]), 0.0, 0.0, true)
-	var top: Color = color_of(sink["counter_color"])
-	var body: Color = color_of(sink["cabinet_color"])
-	var slab: float = float(sink["top_thickness"])
-	for side: Vector2i in [Vector2i(0, mid), Vector2i(mid + 1, n)]:
-		var span: float = w * (side.y - side.x)
-		if span <= 0.0:
-			continue
-		var cx: float = pr.position.x + w * side.x + span * 0.5
-		# Yan modüller: dolap gövdesi, kapak araları, kulplar ve taşkın tezgâh tablası (lavabo dolabıyla aynı dil).
-		box(parent, Vector3(cx, (h - slab) * 0.5, cy - 0.02), Vector3(span - 0.02, h - slab, depth * 0.9), body)
-		box(parent, Vector3(cx, h - slab * 0.5, cy), Vector3(span, slab, depth), top)
-		box(parent, Vector3(cx, 0.05, cy + depth * 0.43), Vector3(span - 0.02, 0.1, 0.04), top)
-		var doors: int = maxi(1, roundi(span / float(sink["door_width"])))
-		for d: int in doors:
-			var dx: float = cx - span * 0.5 + (d + 0.5) * span / doors
-			box(parent, Vector3(dx - span / doors * 0.5, (h - slab) * 0.5, cy + depth * 0.43), Vector3(0.02, h - slab - 0.2, 0.02), top)
-			box(parent, Vector3(dx + span / doors * 0.25, h - slab - 0.22, cy + depth * 0.44), Vector3(0.1, 0.025, 0.03), color_of(sink["handle_color"]))
 
 
 ## Duvar süsleri (G3): altıgen raf ve çıtalı panel, uzun dış duvarlarda posterin (duvar ortası) yanına,
@@ -231,10 +217,7 @@ func _near_entrance(p: Vector2, keep: float) -> bool:
 	if p.distance_to(_layout.entrance) < keep:
 		return true
 	for room: Dictionary in _layout.rooms:
-		var r: Rect2 = room["rect"]
-		var doors: Dictionary = {"n": Vector2(r.get_center().x, r.position.y), "s": Vector2(r.get_center().x, r.end.y),
-			"w": Vector2(r.position.x, r.get_center().y), "e": Vector2(r.end.x, r.get_center().y)}
-		var door: Vector2 = doors.get(str(room["door"]), Vector2.INF)
+		var door: Vector2 = room.get("door_pos", Vector2.INF)  # K-168: kapı kenarın ortasında olmayabilir
 		if p.distance_to(door) < keep:
 			return true
 	return false

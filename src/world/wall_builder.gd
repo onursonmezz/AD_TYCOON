@@ -6,7 +6,8 @@ extends RefCounted
 
 ## Duvar parçaları: { a, b, side, outer, height, ext_a, ext_b }. Bina köşelerinde kuzey/güney dış duvarlarının
 ## cephe katmanı yarım kalınlık uzar (ext_*), köşe dik ve boşluksuz kapanır; doğu/batı köşeye kadar gider.
-static func wall_segments(layout: OfficeLayout) -> Array[Dictionary]:
+## outer_height >= 0: dış duvar boyu (K-169: çok katlıda alt katların duvarı üst katın döşemesine kadar).
+static func wall_segments(layout: OfficeLayout, outer_height: float = -1.0) -> Array[Dictionary]:
 	var w: Dictionary = WorldLook.cfg()["walls"]
 	var half: float = float(w["thickness"]) * 0.5
 	var size: Vector2 = layout.size
@@ -28,7 +29,7 @@ static func wall_segments(layout: OfficeLayout) -> Array[Dictionary]:
 				if b.distance_to(c) < 0.01:
 					ext_b = half
 		out.append({"a": a, "b": b, "side": wall["side"], "outer": outer, "ext_a": ext_a, "ext_b": ext_b,
-			"height": float(w["outer_height"]) if outer else float(w["partition_height"])})
+			"height": (outer_height if outer_height >= 0.0 else float(w["outer_height"])) if outer else float(w["partition_height"])})
 	return out
 
 
@@ -61,10 +62,25 @@ static func doorways(layout: OfficeLayout) -> Array[Dictionary]:
 			var mid: Vector2 = (e[0] + e[1]) * 0.5
 			if _crossed(layout, mid, list[i][2], list[i + 1][2]):
 				continue
+			# K-169: iki ucunda da dik duvar biten boşluk kapı değil, koridorun odalar arasından geçtiği açıklık.
+			if not bool(list[i][2]["outer"]) and _corner(layout, e[0], list[i][2]) and _corner(layout, e[1], list[i + 1][2]):
+				continue
 			var wall: Dictionary = list[i][2]
 			out.append({"a": e[0], "b": e[1], "mid": mid, "width": width, "outer": bool(wall["outer"]),
 				"side": wall["side"]})
 	return out
+
+
+## Noktada (boşluğun ucu) bu çizgiye dik başka bir duvar var mı (oda köşesi).
+static func _corner(layout: OfficeLayout, p: Vector2, own: Dictionary) -> bool:
+	var along: Vector2 = ((own["b"] as Vector2) - (own["a"] as Vector2)).normalized()
+	for wall: Dictionary in layout.walls:
+		var d: Vector2 = (wall["b"] as Vector2) - (wall["a"] as Vector2)
+		if d.length() < 0.01 or absf(d.normalized().dot(along)) > 0.1:
+			continue
+		if Geometry2D.get_closest_point_to_segment(p, wall["a"], wall["b"]).distance_to(p) < 0.05:
+			return true
+	return false
 
 
 static func _crossed(layout: OfficeLayout, p: Vector2, skip_a: Dictionary, skip_b: Dictionary) -> bool:

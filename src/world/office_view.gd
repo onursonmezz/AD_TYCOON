@@ -109,6 +109,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		world.rig.rotate_quarter(-1)
 	elif key.keycode == KEY_E:
 		world.rig.rotate_quarter(1)
+	elif key.keycode == KEY_PAGEUP:  # K-169: kat seçimi (Sims gibi)
+		world.set_view_floor(world.view_floor + 1)
+	elif key.keycode == KEY_PAGEDOWN:
+		world.set_view_floor(world.view_floor - 1)
 
 
 func _process(delta: float) -> void:

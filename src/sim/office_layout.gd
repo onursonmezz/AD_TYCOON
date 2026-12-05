@@ -1,11 +1,10 @@
 class_name OfficeLayout
-extends RefCounted
+extends LayoutGrid
 ## Bir ofisin yerleşimi (GDD 12.1–12.3), saf veri: hazır odalar + oyuncunun çizdiği odalar, duvar parçaları, masalar,
 ## mobilyalar, mutfak/toplantı/dinlenme noktaları ve yürüme ızgarası (AStarGrid2D, K-060).
 ## Hem simülasyon (yerleştirme kuralları, oda kalitesi) hem 3D sahne kullanır. Koordinatlar metre, Vector2(x, z).
+## Yürüme ızgarası ve eşya sığdırma LayoutGrid'de (K-168: dosya bölündü).
 
-const CELL: float = 0.5
-const WALL_CLEARANCE: float = 0.3
 const DOOR_WIDTH: float = 1.6
 const ENTRANCE_WIDTH: float = 2.0
 const DESK_SIZE: Vector2 = Vector2(1.4, 0.7)
@@ -16,21 +15,7 @@ const SPOT_STEP: float = 1.0
 const MAX_SPOTS: int = 8
 const SIDES: Array[String] = ["n", "w", "e", "s"]
 
-var size: Vector2 = Vector2.ZERO
-## { "type", "rect": Rect2, "open", "door", "custom": bool }
-var rooms: Array[Dictionary] = []
-## { "a": Vector2, "b": Vector2, "outer": bool, "side": "n"|"s"|"e"|"w" }
-var walls: Array[Dictionary] = []
-## { "pos": Vector2, "seat": Vector2, "face": Vector2 (oturanın baktığı yön), "flip": bool (masa 180° dönük) }
-var desks: Array[Dictionary] = []
-## Engel kutuları: { "kind": "desk"|"counter"|"table"|"sofa"|"furniture", "rect": Rect2, "id" (mobilya), "index", "flat" }
-## flat (halı): yürüme ızgarasına engel olarak işlenmez.
-var props: Array[Dictionary] = []
-## oda tipi → yürünebilir bekleme noktaları
-var spots: Dictionary = {}
 var entrance: Vector2 = Vector2.ZERO
-## Giriş kapısının ağzı (bina kenarına çok yakın): yol kontrolü buradan başlar; girişi kapatan duvar çekilemesin.
-var doorway: Vector2 = Vector2.ZERO
 ## Kapalı odaların kapı ortaları: masalar bunların önüne dizilmez (yol kapanmasın).
 var _doors: Array[Vector2] = []
 const DOOR_KEEP_CLEAR: float = 1.4
@@ -38,29 +23,59 @@ const DOOR_KEEP_CLEAR: float = 1.4
 const CLOSED_MAX_GAP: float = 2.0
 ## İç duvarlar çizgi tablosu olarak (OfficeWalls); silme ve kapı araçları buradan bakar.
 var wall_lines: Dictionary = {}
-var _grid: AStarGrid2D = AStarGrid2D.new()
+## K-169: çok katlı binada zemin katın düzeninde bütün katlar (0 = kendisi); tek katlıda boş.
+## Zemin katın desks listesi bütün katların masalarını taşır ("floor" alanıyla); duvar, eşya ve noktalar her katın kendi düzeninde.
+var levels: Array[OfficeLayout] = []
+## Katlar arası geçitler (office_layouts.json "links"): merdiven { a, lo, hi, b }, asansör { door, inside }.
+var links: Array = []
+## Döşemesiz alanların kayıtları ({ rect, rail }: korkuluk hangi kenarlarda).
+var void_rails: Array = []
 
 
 ## custom: { "rooms": [{type, rect: [x, z, w, d]}], "furniture": [{id, pos: [x, z], rot}] }; furniture_defs: id → kayıt.
-static func build(rec: Dictionary, custom: Dictionary = {}, furniture_defs: Dictionary = {}) -> OfficeLayout:
+## prop_defs: data/models.json "props" (K-168: duvara asılı hazır eşyalar yürüme yolunu kapatmaz).
+static func build(rec: Dictionary, custom: Dictionary = {}, furniture_defs: Dictionary = {}, prop_defs: Dictionary = {}) -> OfficeLayout:
+	if rec.has("floors"):
+		return _build_floors(rec, custom, furniture_defs, prop_defs)
 	var l: OfficeLayout = OfficeLayout.new()
 	l.size = Vector2(float(rec["size"][0]), float(rec["size"][1]))
+	for v: Dictionary in rec.get("voids", []):
+		l.voids.append(_rect(v["rect"]))
+		l.void_rails.append(v)
 	for r: Dictionary in rec["rooms"]:
 		l.rooms.append({"type": r["type"], "rect": _rect(r["rect"]), "open": bool(r.get("open", false)),
-			"door": str(r.get("door", "")), "custom": false})
+			"door": str(r.get("door", "")), "custom": false, "rec": r,
+			"door_at": float(r.get("door_at", -1.0)), "door_width": float(r.get("door_width", DOOR_WIDTH))})
 	for r: Dictionary in custom.get("rooms", []):
 		var rect: Rect2 = _rect(r["rect"])
-		l.rooms.append({"type": r["type"], "rect": rect, "open": false, "door": l._auto_door(rect), "custom": true})
-	l._outer_walls(str(rec.get("entrance", "s")))
+		l.rooms.append({"type": r["type"], "rect": rect, "open": false, "door": l._auto_door(rect), "custom": true,
+			"door_at": -1.0, "door_width": DOOR_WIDTH})
+	l._outer_walls(str(rec.get("entrance", "s")), float(rec.get("entrance_at", -1.0)))
 	for room: Dictionary in l.rooms:
+		room["door_pos"] = Vector2.INF
 		if not bool(room["open"]) and not str(room["door"]).is_empty():
-			var seg: Array[Vector2] = l._edge(room["rect"], room["door"])
-			l._doors.append((seg[0] + seg[1]) * 0.5)
+			room["door_pos"] = l.door_mid(room)
+			l._doors.append(room["door_pos"])
+	var custom_rects: Array[Rect2] = []
+	for room: Dictionary in l.rooms:
+		if bool(room["custom"]):
+			custom_rects.append(room["rect"])
+	var skip: Callable = func(r: Rect2) -> bool:
+		for c: Rect2 in custom_rects:
+			if c.intersects(r):
+				return true
+		return false
 	for room: Dictionary in l.rooms:
 		if not bool(room["open"]):
 			l._room_walls(room)
-		if not (bool(room["type"] == "empty") or l._covered(room)):
-			l._furnish(room)
+		if bool(room["type"] == "empty") or l._covered(room):
+			continue
+		var rec_room: Dictionary = room.get("rec", {})
+		if rec_room.has("desks") or rec_room.has("items"):
+			RoomFixtures.apply(l, room, rec_room, prop_defs, skip)
+		else:
+			RoomFixtures.auto(l, room)
+	l._founder_first()
 	l._apply_wall_ops(custom.get("wall_ops", []))
 	var i: int = 0
 	for f: Dictionary in custom.get("furniture", []):
@@ -74,6 +89,80 @@ static func build(rec: Dictionary, custom: Dictionary = {}, furniture_defs: Dict
 	for kind: Variant in l.spots.keys():
 		l.spots[kind] = (l.spots[kind] as Array).filter(func(p: Vector2) -> bool: return l.is_walkable(p))
 	return l
+
+
+## K-169: çok katlı bina. Oyuncunun yapımları (custom) yalnız zemin katta. Üst katın "kapısı" (taşkın doldurmanın
+## başladığı yer) merdivenin vardığı nokta.
+static func _build_floors(rec: Dictionary, custom: Dictionary, furniture_defs: Dictionary, prop_defs: Dictionary) -> OfficeLayout:
+	var floors: Array = rec["floors"]
+	var base: Dictionary = rec.duplicate()
+	base.erase("floors")
+	base["rooms"] = floors[0]["rooms"]
+	base["voids"] = floors[0].get("voids", [])
+	var g: OfficeLayout = build(base, custom, furniture_defs, prop_defs)
+	g.links = rec.get("links", [])
+	g.levels = [g]
+	for k: int in range(1, floors.size()):
+		var up: Dictionary = {"size": rec["size"], "rooms": floors[k]["rooms"], "voids": floors[k].get("voids", []), "entrance": ""}
+		var lv: OfficeLayout = build(up, {}, furniture_defs, prop_defs)
+		lv.floor = k
+		lv.links = g.links
+		lv.doorway = g.arrival(k)
+		lv.entrance = lv.doorway
+		g.levels.append(lv)
+		for d: Dictionary in lv.desks:
+			d["floor"] = k
+			g.desks.append(d)
+	return g
+
+
+## Kat listesi (tek katlıda yalnız kendisi).
+func floors() -> Array[OfficeLayout]:
+	if levels.is_empty():
+		return [self]
+	return levels
+
+
+func floor_layout(k: int) -> OfficeLayout:
+	var all: Array[OfficeLayout] = floors()
+	return all[clampi(k, 0, all.size() - 1)]
+
+
+## Geçit bu katlar arasında mı (JSON sayıları ondalık gelir; Array.has tür duyarlı).
+static func link_has(link: Dictionary, k: int) -> bool:
+	for f: Variant in link["floors"]:
+		if int(f) == k:
+			return true
+	return false
+
+
+## Geçidin o kattaki ucu: merdivende alt katta a, üst katta b; asansörde kapının önü.
+static func link_end(link: Dictionary, k: int) -> Vector2:
+	var at: Array = link["door"] if link["kind"] == "elevator" else (link["a"] if k == int(link["floors"][0]) else link["b"])
+	return Vector2(float(at[0]), float(at[1]))
+
+
+## Bir kata ilk varılan yer (ilk geçidin o kattaki ucu).
+func arrival(k: int) -> Vector2:
+	for link: Dictionary in links:
+		if link_has(link, k):
+			return link_end(link, k)
+	return entrance
+
+
+## Çok katlıda her kat kendi başlangıcından, geçitlerin uçları da kendi katından ulaşılabilir olmalı.
+func all_reachable() -> bool:
+	if not super():
+		return false
+	for lv: OfficeLayout in levels.slice(1):
+		if not lv.all_reachable():
+			return false
+	for link: Dictionary in links:
+		for k: Variant in link["floors"]:
+			var lv: OfficeLayout = floor_layout(int(k))
+			if lv.path(lv.doorway, link_end(link, int(k))).is_empty():
+				return false
+	return true
 
 
 static func _rect(a: Array) -> Rect2:
@@ -100,12 +189,13 @@ func _covered(room: Dictionary) -> bool:
 
 # --- duvarlar --------------------------------------------------------------------
 
-func _outer_walls(entrance_side: String) -> void:
+## at: girişin kenar boyunca konumu (x ya da z, metre); verilmezse kenarın ortası (K-168: koridorun ucu).
+func _outer_walls(entrance_side: String, at: float = -1.0) -> void:
 	var r: Rect2 = Rect2(Vector2.ZERO, size)
 	for side: String in SIDES:
 		var seg: Array[Vector2] = _edge(r, side)
 		if side == entrance_side:
-			var mid: Vector2 = (seg[0] + seg[1]) * 0.5
+			var mid: Vector2 = _point_on(seg, at)
 			entrance = mid + _inward(side) * 0.6
 			doorway = mid + _inward(side) * 0.25
 			_add_with_gap(seg[0], seg[1], mid, ENTRANCE_WIDTH, true, side)
@@ -121,7 +211,7 @@ func _room_walls(room: Dictionary) -> void:
 		if _on_perimeter(seg[0], seg[1]):
 			continue
 		if side == room["door"]:
-			_add_with_gap(seg[0], seg[1], (seg[0] + seg[1]) * 0.5, DOOR_WIDTH, false, side)
+			_add_with_gap(seg[0], seg[1], door_mid(room), float(room.get("door_width", DOOR_WIDTH)), false, side)
 		else:
 			walls.append({"a": seg[0], "b": seg[1], "outer": false, "side": side})
 
@@ -141,6 +231,29 @@ func _in_closed_room(p: Vector2) -> bool:
 		if not bool(room["open"]) and (room["rect"] as Rect2).has_point(p):
 			return true
 	return false
+
+
+## Odanın kapı ortası: door_at (kenar boyunca x ya da z) verilmişse orası, yoksa kenarın ortası.
+func door_mid(room: Dictionary) -> Vector2:
+	return _point_on(_edge(room["rect"], room["door"]), float(room.get("door_at", -1.0)))
+
+
+func _point_on(seg: Array[Vector2], at: float) -> Vector2:
+	if at < 0.0:
+		return (seg[0] + seg[1]) * 0.5
+	return Vector2(at, seg[0].y) if is_equal_approx(seg[0].y, seg[1].y) else Vector2(seg[0].x, at)
+
+
+## K-168: kurucunun masası her zaman ilk masa (allocate_desks 0 numarayı ona ayırır); müdür odasındaysa oradaki.
+## Hiçbir masa işaretli değilse sıra değişmez (eski davranış: ilk masa kurucunun).
+func _founder_first() -> void:
+	for i: int in desks.size():
+		if bool(desks[i].get("founder", false)):
+			if i > 0:
+				var d: Dictionary = desks[i]
+				desks.remove_at(i)
+				desks.push_front(d)
+			return
 
 
 func _edge(r: Rect2, side: String) -> Array[Vector2]:
@@ -203,52 +316,26 @@ func _add_with_gap(a: Vector2, b: Vector2, mid: Vector2, width: float, outer: bo
 	walls.append({"a": mid + dir * width * 0.5, "b": b, "outer": outer, "side": side})
 
 
-# --- hazır mobilya ve noktalar -------------------------------------------------------
+# --- noktalar ---------------------------------------------------------------------
 
-func _furnish(room: Dictionary) -> void:
-	var r: Rect2 = room["rect"]
-	var list: Array[Vector2] = []
-	match str(room["type"]):
-		"work":
-			# OF-2: karşılıklı masa adaları (DeskLayout); masa adedi eski dizilişle aynı.
-			for d: Dictionary in DeskLayout.work_desks(r, _near_door):
-				desks.append(d)
-				var footprint: Vector2 = DESK_SIZE if int(d.get("turn", 0.0)) % 180 == 0 else Vector2(DESK_SIZE.y, DESK_SIZE.x)
-				props.append({"kind": "desk", "rect": Rect2((d["pos"] as Vector2) - footprint * 0.5, footprint), "flip": d["flip"],
-					"turn": float(d.get("turn", 0.0)), "founder": bool(d.get("founder", false))})
-		"kitchen":
-			props.append({"kind": "counter", "rect": Rect2(r.position + Vector2(0.3, 0.2), Vector2(r.size.x - 0.6, 0.6))})
-			list = _row(r.position.x + 0.8, r.end.x - 0.8, minf(r.position.y + 1.4, r.end.y - 0.6))
-		"meeting", "brainstorm", "rd_lab", "studio":
-			var table: Rect2 = Rect2(r.get_center() - r.size * Vector2(0.25, 0.15), r.size * Vector2(0.5, 0.3))
-			props.append({"kind": "table", "rect": table})
-			list = _row(table.position.x + 0.4, table.end.x - 0.4, table.position.y - 0.6)
-			list.append_array(_row(table.position.x + 0.4, table.end.x - 0.4, table.end.y + 0.6))
-		"lounge", "award_lobby":
-			props.append({"kind": "sofa", "rect": Rect2(r.position + Vector2(0.4, 0.3), Vector2(minf(r.size.x - 0.8, 3.0), 0.8))})
-			list = _row(r.position.x + 0.8, r.end.x - 0.8, minf(r.position.y + 1.7, r.end.y - 0.6))
-	if not list.is_empty():
-		(spots.get_or_add(room["type"], []) as Array).append_array(list.slice(0, MAX_SPOTS))
-
-
-func _near_door(r: Rect2) -> bool:
-	for d: Vector2 in _doors:
-		if r.grow(DOOR_KEEP_CLEAR).has_point(d):
-			return true
-	return false
-
-
-func _row(x0: float, x1: float, z: float) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	var x: float = x0
-	while x <= x1 + 0.001:
-		out.append(Vector2(x, z))
-		x += SPOT_STEP
+## Bekleme noktaları; çok katlıda bütün katlarınki art arda (hangi katta olduğu spot_floor).
+func spot_list(kind: String) -> Array:
+	if levels.is_empty():
+		return spots.get(kind, [])
+	var out: Array = []
+	for lv: OfficeLayout in levels:
+		out.append_array(lv.spots.get(kind, []))
 	return out
 
 
-func spot_list(kind: String) -> Array:
-	return spots.get(kind, [])
+func spot_floor(kind: String, index: int) -> int:
+	var i: int = index
+	for lv: OfficeLayout in floors():
+		var n: int = (lv.spots.get(kind, []) as Array).size()
+		if i < n:
+			return lv.floor
+		i -= n
+	return 0
 
 
 func room_rect(kind: String) -> Rect2:
@@ -267,165 +354,47 @@ func room_at(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Noktaya en yakın masanın (toplantı/mutfak masası) ortası; masa yoksa noktanın bulunduğu odanın ortası.
+func table_near(p: Vector2, k: int = 0) -> Vector2:
+	if k != floor:
+		return floor_layout(k).table_near(p, k)
+	var best: Vector2 = Vector2.INF
+	for prop: Dictionary in props:
+		if prop["kind"] == "table":
+			var c: Vector2 = (prop["rect"] as Rect2).get_center()
+			if c.distance_to(p) < best.distance_to(p):
+				best = c
+	if best == Vector2.INF:
+		var room: Dictionary = room_at(p)
+		return (room["rect"] as Rect2).get_center() if not room.is_empty() else p + Vector2(0, -1)
+	return best
+
+
 func has_room(kind: String) -> bool:
 	return room_rect(kind).has_area()
 
 
 ## Oda etkileri yalnızca kapalı (kapılı) odalardan gelir; ev odasındaki açık köşeler süstür (K-062).
 func has_closed_room(kind: String) -> bool:
-	for room: Dictionary in rooms:
-		if room["type"] == kind and not bool(room["open"]) and not _covered(room):
-			return true
+	for lv: OfficeLayout in floors():
+		for room: Dictionary in lv.rooms:
+			if room["type"] == kind and not bool(room["open"]) and not lv._covered(room):
+				return true
 	return false
 
 
-## Kalabalık ve mobilya konforu için çalışma alanı (m²).
-func work_area() -> float:
+## Kalabalık ve mobilya konforu için çalışma alanı (m²). K-168: types (room_types "work_area") türlerinin toplamı;
+## plan odalara bölününce çalışma odaları küçüldü, koridor ve müdür odası da yaşanan alan sayılır.
+func work_area(types: Array = ["work"]) -> float:
 	var a: float = 0.0
-	for room: Dictionary in rooms:
-		if room["type"] == "work" and not _covered(room):
-			a += (room["rect"] as Rect2).get_area()
+	for lv: OfficeLayout in floors():
+		a += lv._own_work_area(types)
 	return a
 
 
-# --- yürüme ---------------------------------------------------------------------
-
-## Duvarlar ve kutular hücre hücre işaretlenir (her hücrede tüm engelleri dolaşmak yerine; inşa modunda hızlı olsun).
-func _build_grid() -> void:
-	_grid.region = Rect2i(0, 0, int(ceilf(size.x / CELL)), int(ceilf(size.y / CELL)))
-	_grid.cell_size = Vector2(CELL, CELL)
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_grid.update()
-	for w: Dictionary in walls:
-		var a: Vector2 = w["a"]
-		var b: Vector2 = w["b"]
-		var box: Rect2 = Rect2(a, Vector2.ZERO).expand(b).grow(WALL_CLEARANCE)
-		_mark(box, func(c: Vector2) -> bool:
-			return Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < WALL_CLEARANCE)
-	for prop: Dictionary in props:
-		if bool(prop.get("flat", false)):  # halı gibi yere serilen eşyanın üstünden yürünür
-			continue
-		_mark(prop["rect"], func(c: Vector2) -> bool: return (prop["rect"] as Rect2).has_point(c))
-
-
-func _mark(box: Rect2, test: Callable) -> void:
-	var c0: Vector2i = cell_of(box.position)
-	var c1: Vector2i = cell_of(box.end)
-	for cx: int in range(c0.x, c1.x + 1):
-		for cz: int in range(c0.y, c1.y + 1):
-			if test.call(Vector2((cx + 0.5) * CELL, (cz + 0.5) * CELL)):
-				_grid.set_point_solid(Vector2i(cx, cz))
-
-
-func cell_of(p: Vector2) -> Vector2i:
-	return Vector2i(clampi(int(p.x / CELL), 0, _grid.region.size.x - 1), clampi(int(p.y / CELL), 0, _grid.region.size.y - 1))
-
-
-func is_walkable(p: Vector2) -> bool:
-	return not _grid.is_point_solid(cell_of(p))
-
-
-## Noktadaki oyuncu eşyası (yoksa {}). Halının üstünde başka eşya varsa önce o seçilir (silme önce üsttekini alır).
-func furniture_at(p: Vector2) -> Dictionary:
-	var under: Dictionary = {}
-	for prop: Dictionary in props:
-		if prop["kind"] != "furniture" or not (prop["rect"] as Rect2).has_point(p):
-			continue
-		if not bool(prop.get("flat", false)):
-			return prop
-		under = prop
-	return under
-
-
-## Alanın tamamı boş mu (duvar ve kutu yok, bina içinde)?
-## Eşya yerleştirme (S6): ızgaradan bağımsız; eşya binanın içinde, duvarın gövdesine (kalınlık) ve başka eşyaya değmiyor.
-## Eskiden yürüme ızgarası kullanılıyordu: duvarın 30 cm yakınındaki hücreler dolu sayıldığı için eşya duvara
-## yaslanamıyor, arada yarım metre kalıyordu. Yolun kapanmaması ayrıca (all_reachable) denetlenir.
-## hanging (S6): asılı eşya (saksı) yerdeki eşyaların üstünde durur; yalnız başka asılı eşyaya çarpar.
-func furniture_free(r: Rect2, wall_thickness: float, hanging: bool = false) -> bool:
-	if not Rect2(Vector2.ZERO, size).encloses(r):
-		return false
-	var inner: Rect2 = r.grow(-0.01)
-	for w: Dictionary in walls:
-		var body: Rect2 = Rect2(w["a"], Vector2.ZERO).expand(w["b"]).grow(wall_thickness * 0.5)
-		if inner.intersects(body):
-			return false
-	for prop: Dictionary in props:
-		if bool(prop.get("flat", false)):  # halı gibi yere serilen eşyanın üstüne eşya konur
-			continue
-		if bool(prop.get("hanging", false)) != hanging:  # asılı saksı ile yerdeki eşya farklı yükseklikte
-			continue
-		if inner.intersects(prop["rect"]):
-			return false
-	return true
-
-
-## Eşyayı yakınındaki duvara yaslar (S6): kenarı duvar yüzüne snap mesafesinden yakınsa yüzüne kaydırır.
-func snap_to_walls(r: Rect2, wall_thickness: float, snap: float) -> Rect2:
-	var out: Rect2 = r
-	var half: float = wall_thickness * 0.5
-	for w: Dictionary in walls:
-		var a: Vector2 = w["a"]
-		var b: Vector2 = w["b"]
-		if is_equal_approx(a.x, b.x):  # dikey duvar (x sabit)
-			if out.end.y <= minf(a.y, b.y) or out.position.y >= maxf(a.y, b.y):
-				continue
-			if absf(out.position.x - (a.x + half)) < snap:
-				out.position.x = a.x + half
-			elif absf(out.end.x - (a.x - half)) < snap:
-				out.position.x = a.x - half - out.size.x
-		elif is_equal_approx(a.y, b.y):  # yatay duvar (z sabit)
-			if out.end.x <= minf(a.x, b.x) or out.position.x >= maxf(a.x, b.x):
-				continue
-			if absf(out.position.y - (a.y + half)) < snap:
-				out.position.y = a.y + half
-			elif absf(out.end.y - (a.y - half)) < snap:
-				out.position.y = a.y - half - out.size.y
-	return out
-
-
-func is_free(r: Rect2) -> bool:
-	if not Rect2(Vector2.ZERO, size).encloses(r):
-		return false
-	var c0: Vector2i = cell_of(r.position + Vector2(0.01, 0.01))
-	var c1: Vector2i = cell_of(r.end - Vector2(0.01, 0.01))
-	for cx: int in range(c0.x, c1.x + 1):
-		for cz: int in range(c0.y, c1.y + 1):
-			if _grid.is_point_solid(Vector2i(cx, cz)):
-				return false
-	return true
-
-
-## Girişten ulaşılabilen hücreler (taşkın doldurma). Tüm masa koltukları ve noktalar ulaşılabilir olmalı.
-func all_reachable() -> bool:
-	var seen: Dictionary = {}
-	var queue: Array[Vector2i] = [cell_of(doorway)]
-	if _grid.is_point_solid(queue[0]):
-		return false
-	seen[queue[0]] = true
-	while not queue.is_empty():
-		var c: Vector2i = queue.pop_back()
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + d
-			if _grid.is_in_boundsv(n) and not seen.has(n) and not _grid.is_point_solid(n):
-				seen[n] = true
-				queue.append(n)
-	for d: Dictionary in desks:
-		if not seen.has(cell_of(d["seat"])):
-			return false
-	for list: Variant in spots.values():
-		for p: Variant in list:
-			if not seen.has(cell_of(p)):
-				return false
-	return true
-
-
-## İki nokta arası yol (metre). Ulaşılamazsa boş.
-func path(from: Vector2, to: Vector2) -> PackedVector2Array:
-	var cells: Array[Vector2i] = _grid.get_id_path(cell_of(from), cell_of(to), true)
-	var out: PackedVector2Array = PackedVector2Array()
-	for c: Vector2i in cells:
-		out.append(Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL))
-	if not out.is_empty():
-		out[out.size() - 1] = to
-	return out
+func _own_work_area(types: Array) -> float:
+	var a: float = 0.0
+	for room: Dictionary in rooms:
+		if types.has(room["type"]) and not _covered(room):
+			a += (room["rect"] as Rect2).get_area()
+	return a

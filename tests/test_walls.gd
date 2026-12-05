@@ -1,6 +1,7 @@
 extends GutTest
 ## K-116: inşa modunda iç duvar çekme, silme, kapı açma; oda kapalılığı duvarlardan.
-## Ofis 2 (14×9): solda açık çalışma alanı, sağda kapısı batıda toplantı (üst) ve mutfak (alt).
+## Ofis 2 (14×9, K-168 pasaj planı): ortada koridor; üstte çalışma odası, mutfak, WC; altta oyun odası, müdür odası
+## (5–8.5) ve toplantı odası (8.5–14). Müdür ile toplantı odası arasındaki duvar x = 8.5.
 
 var data: GameData
 
@@ -36,34 +37,34 @@ func test_rules() -> void:
 	assert_eq(sim.walls.wall_error(sim.state, Vector2(1, 1), Vector2(3, 3)), "ERR_WALL_STRAIGHT")
 	assert_eq(sim.walls.wall_error(sim.state, Vector2(11, 7), Vector2(11, 7.5)), "ERR_WALL_SHORT")
 	assert_eq(sim.walls.wall_error(sim.state, Vector2(2, 0), Vector2(6, 0)), "ERR_WALL_OUTSIDE", "dış duvara dokunulmaz")
-	assert_eq(sim.walls.wall_error(sim.state, Vector2(9, 5), Vector2(14, 5)), "ERR_WALL_EXISTS")
-	assert_eq(sim.walls.wall_error(sim.state, Vector2(10, 2.5), Vector2(13, 2.5)), "ERR_PLACE_BLOCKED", "masanın içinden geçmez")
+	assert_eq(sim.walls.wall_error(sim.state, Vector2(8, 0), Vector2(8, 3.5)), "ERR_WALL_EXISTS")
+	assert_eq(sim.walls.wall_error(sim.state, Vector2(1, 2.0), Vector2(5, 2.0)), "ERR_PLACE_BLOCKED", "masanın içinden geçmez")
 
 
 func test_removing_builtin_wall_opens_room_and_drawing_closes_it() -> void:
 	var sim: Simulation = _sim()
 	assert_true(_layout(sim).has_closed_room("meeting"))
 	var cash0: float = sim.state.cash
-	assert_eq(RemoveWallCommand.new(Vector2(9, 0.8)).execute(sim), "")
+	assert_eq(RemoveWallCommand.new(Vector2(8.5, 7.0)).execute(sim), "")
 	assert_false(_layout(sim).has_closed_room("meeting"), "duvarı yıkılan oda açık sayılır")
 	assert_almost_eq(sim.state.cash, cash0, 0.01, "hazır duvarı yıkmak bedava, iade yok")
-	var cost: float = sim.walls.wall_cost(sim.state, Vector2(9, 0), Vector2(9, 2))
-	assert_almost_eq(cost, 2.0 * sim.walls.wall_cost_per_m(sim.state), 0.01)
-	assert_eq(BuildWallCommand.new(Vector2(9, 0), Vector2(9, 2)).execute(sim), "")
+	var cost: float = sim.walls.wall_cost(sim.state, Vector2(8.5, 5.5), Vector2(8.5, 9))
+	assert_almost_eq(cost, 3.5 * sim.walls.wall_cost_per_m(sim.state), 0.01)
+	assert_eq(BuildWallCommand.new(Vector2(8.5, 5.5), Vector2(8.5, 9)).execute(sim), "")
 	assert_true(_layout(sim).has_closed_room("meeting"), "duvar geri çekilince oda yine kapalı")
 	assert_almost_eq(sim.state.cash, cash0 - cost, 0.01)
 
 
 func test_own_wall_refunds_half() -> void:
 	var sim: Simulation = _sim()
-	var a: Vector2 = Vector2(11.5, 6.5)
-	var b: Vector2 = Vector2(11.5, 9.0)
+	var a: Vector2 = Vector2(3.5, 6.5)
+	var b: Vector2 = Vector2(3.5, 9.0)
 	assert_eq(BuildWallCommand.new(a, b).execute(sim), "")
 	assert_true(_layout(sim).all_reachable())
 	var cash0: float = sim.state.cash
-	assert_eq(RemoveWallCommand.new(Vector2(11.5, 8.0)).execute(sim), "")
+	assert_eq(RemoveWallCommand.new(Vector2(3.5, 8.0)).execute(sim), "")
 	assert_almost_eq(sim.state.cash, cash0 + 2.5 * sim.walls.wall_cost_per_m(sim.state) * 0.5, 0.01)
-	assert_eq(sim.walls.wall_at(sim.state, Vector2(11.5, 8.0)), {})
+	assert_eq(sim.walls.wall_at(sim.state, Vector2(3.5, 8.0)), {})
 
 
 func test_wall_cannot_lock_anyone_in() -> void:
@@ -76,13 +77,13 @@ func test_wall_cannot_lock_anyone_in() -> void:
 
 func test_door_opens_gap_and_closing_is_free() -> void:
 	var sim: Simulation = _sim()
-	assert_eq(BuildDoorCommand.new(Vector2(11.5, 5.0)).execute(sim), "ERR_DOOR_BLOCKED", "mutfak tezgâhının arkasına kapı yok")
-	# Toplantı odasının batı duvarının alt parçası (3.3–5 m).
-	var p: Vector2 = Vector2(9.0, 4.2)
+	assert_eq(BuildDoorCommand.new(Vector2(8.0, 0.5)).execute(sim), "ERR_DOOR_BLOCKED", "mutfak tezgâhının arkasına kapı yok")
+	# Müdür odası ile toplantı odası arasındaki duvar (x = 8.5).
+	var p: Vector2 = Vector2(8.5, 7.2)
 	var cash0: float = sim.state.cash
 	assert_eq(BuildDoorCommand.new(p).execute(sim), "")
 	assert_almost_eq(sim.state.cash, cash0 - sim.walls.door_cost(sim.state), 0.01)
-	p = Vector2(9.0, 4.1)
+	p = Vector2(8.5, 7.1)
 	assert_true(_layout(sim).is_walkable(p), "kapı boşluğundan geçilir")
 	assert_false(sim.walls.door_at(sim.state, p).is_empty())
 	assert_eq(RemoveWallCommand.new(p).execute(sim), "", "kapıya silme: kapı kapanır")
@@ -96,7 +97,7 @@ func test_door_opens_gap_and_closing_is_free() -> void:
 func test_moving_refunds_drawn_walls() -> void:
 	var sim: Simulation = _sim(1)
 	sim.state.clock.week_index = 48 * 3
-	assert_eq(BuildWallCommand.new(Vector2(5, 0), Vector2(5, 1.5)).execute(sim), "")
+	assert_eq(BuildWallCommand.new(Vector2(4.5, 2.5), Vector2(4.5, 4.0)).execute(sim), "")
 	var back: float = sim.walls.move_refund(sim.state)
 	assert_almost_eq(back, 1.5 * sim.walls.wall_cost_per_m(sim.state) * 0.5, 0.01)
 	var cash0: float = sim.state.cash
@@ -108,10 +109,10 @@ func test_moving_refunds_drawn_walls() -> void:
 
 func test_walls_survive_save() -> void:
 	var sim: Simulation = _sim()
-	assert_eq(RemoveWallCommand.new(Vector2(9, 0.8)).execute(sim), "")
-	assert_eq(BuildWallCommand.new(Vector2(13, 0), Vector2(13, 2.5)).execute(sim), "")
+	assert_eq(RemoveWallCommand.new(Vector2(8.5, 7.0)).execute(sim), "")
+	assert_eq(BuildWallCommand.new(Vector2(3.5, 6.5), Vector2(3.5, 9.0)).execute(sim), "")
 	var errors: Array[String] = []
 	var loaded: Simulation = SaveCodec.decode(data, SaveCodec.encode(sim), errors)
 	assert_eq(errors.size(), 0)
 	assert_false(_layout(loaded).has_closed_room("meeting"), "yıkılan duvar yüklemeden sonra da yok")
-	assert_false(loaded.walls.wall_at(loaded.state, Vector2(13, 1)).is_empty(), "çekilen duvar yüklemeden sonra yerinde")
+	assert_false(loaded.walls.wall_at(loaded.state, Vector2(3.5, 8.0)).is_empty(), "çekilen duvar yüklemeden sonra yerinde")

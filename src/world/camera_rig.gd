@@ -70,6 +70,11 @@ func pan(screen_delta: Vector2) -> void:
 	_target_pos.z = clampf(_target_pos.z + move.z, _bounds.position.y, _bounds.end.y)
 
 
+## K-169: seçili katın yüksekliği; bakılan nokta o kata çıkar (yumuşak geçiş).
+func set_floor_y(y: float) -> void:
+	_target_pos.y = y
+
+
 func rotate_quarter(direction: int) -> void:
 	quarter = posmod(quarter + direction, 4)
 	var tween: Tween = create_tween()

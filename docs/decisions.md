@@ -2300,3 +2300,67 @@ Orgo: "ofisimizin çatısı yok. ama bu çatı sadece fps moda geçince gözükm
 - **Ölçü:** eğim 28° (20° denendi: binanın dibinden yalnız ince bir şerit görünüyordu). Ayarlar `look.json tour.roof`.
 - **Araç:** `screenshot.tscn -- --closeup` artık yolun karşısından binayı da çeker (`close_roof`).
 - **Test (`test_tour`):** kuşbakışında çatı yok, gezintide var, çıkınca kalkıyor.
+
+## K-168 — Ofisler kat planlarına göre (2026-12-05)
+Orgo: "bunları incele ve ofisleri bu planlara benzer olacak şekilde uyarla" (plan: `docs/reference/kat_planlari/`
+Ajans-Kat-Planlari-Guncel.pdf; sayfa görüntüleri aynı klasörde). Bu parça ofis 1–4; kampüsün iki katı K-169'da.
+- **Biçim (`office_layouts.json`, `RoomFixtures`):** odalar artık plandaki gibi elle yerleşiyor. Odada `desks`
+  (tek tek, `row` sıra, `pairs` karşılıklı ada) ve `items` (eşya türü, kapladığı alan, yön, sandalye sayısı) varsa
+  kendiliğinden döşeme (DeskLayout) yerine bunlar kullanılır. Odanın kapısı kenarın ortasında olmak zorunda değil
+  (`door_at`, `door_width`), binanın girişi de (`entrance_at`): plandaki koridor uçları.
+- **Yerleşimler:** Garaj (mutfak şeridi + WC + açık çalışma alanı, kanepe); Pasaj (ortada 2 m koridor — planda 1,5 m,
+  yürüme ızgarasında tek hücre kalıyordu —, çalışma odası 3 karşılıklı çift, mutfak+masa, WC, oyun odası, müdür odası,
+  toplantı odası; giriş doğuda); Atölye (koridor, iki çalışma odası, toplantı, müdür, dinlenme, mutfak, WC; giriş batıda);
+  Plaza (koridor, üç çalışma odası + bir boş alan, merdiven/asansör, resepsiyon, toplantı, müdür, mutfak, WC).
+- **Kapasite aynı kaldı (2/6/12/30):** masa sayısı kapasiteyi karşılıyor (3/7/13/32). Plaza'nın planında 16 masa vardı;
+  kapasite 30 korunsun diye çalışma odalarına sıra eklendi (5'li üç sıra, 4'lü ikişer sıra). Kampüs (120 → 100) K-169'da.
+- **Kurucu müdür odasında:** müdür odası olan ofislerde kurucunun masası orada (her zaman 0 numaralı masa); garajda
+  planda büyük çizilen masa.
+- **Yeni oda türleri (`room_types.json`):** koridor, müdür odası, WC, oyun odası, merdiven. Hepsi etkisiz (görünüş ve
+  yürüme). Oyun odasındaki langırtın başı "dinlenme" bekleme noktası (masası olmayanlar oraya gider).
+- **Oda çizme alanı:** eskiden yalnız "boş alan"a oda çizilebiliyordu; planlarda boş alan yok. Artık `replaceable`
+  türlerin (boş alan, dinlenme odası, oyun odası) içine de çizilir, altta kalan eşyalar kalkar. Atölye: dinlenme odası
+  (4×5); Plaza: kuzeydoğudaki boş oda (7×9,5) + resepsiyon. Eskisine göre daha az yer (atölye 60 → 20 m²,
+  plaza 160 → 106 m²) — Orgo'ya soruldu.
+- **Çalışma alanı (kalabalık/konfor):** çalışma odaları küçüldü; koridor ve müdür odası da çalışma alanı sayılır
+  (`work_area`), yoksa pasajda 6 kişi kalabalık cezası alıyordu.
+- **Dinlenme odası kapandı:** atölye ve plazada dinlenme odası artık kapılı oda → tükenmişlik etkisi (×1,5) bu
+  ofislerde kendiliğinden geliyor (eskiden açık köşeydi, etkisizdi). Denge ölçümü aşağıda.
+- **Eski kayıtlar (`LayoutMigration`, `layout_rev`):** planı değişen ofiste oyuncunun duvar işlemleri silinir; çizdiği
+  odalar yeni planda yerine sığıyorsa kalır; eşyalar yerinde kalabiliyorsa kalır. Düşen her şeyin bedeli tam iade
+  (`build.layout_change_refund` 1,0), kasa defterine "iade" olarak yazılır.
+- **Modeller (`tools/blender/models_rooms.py`):** klozet, lavabo, langırt, dart tahtası (duvarda, yolu kapatmaz),
+  resepsiyon bankosu, alçak dolap, merdiven, asansör. Toplantı/mutfak masalarına sandalye çiziliyor; tezgâh dönebiliyor.
+- **Kod:** `OfficeLayout` 400 satırı geçti, yürüme ızgarası ve eşya sığdırma `LayoutGrid`'e (temel sınıf) ayrıldı.
+- **Araç:** `screenshot.tscn -- --plan --level=N` tam tepeden dik çekim (planla yan yana koymak için). Karşılaştırmalar
+  `docs/screenshots/kat_planlari/`.
+
+## K-169 — Kampüs iki katlı, merdiven, asansör ve kat seçici (2026-12-05)
+Orgo: "son binayı iki katlı yapma kararı aldım o yüzden merdiven ve iki kat arasında yukarı aşağı gitmemizi sağlayan bir
+araç da yapman lazım. aynı sims,inzoi vb. oyunlarındaki gibi". Plan: `docs/reference/kat_planlari/5_kampus_*.png`.
+- **Ölçü ve kapasite:** kampüs 44×32 tek kat → 30×20 iki kat (plandaki gibi). Masalar zeminde 45 (kurucu müdür
+  odasında), üstte 55 → kapasite 120 → 100 (`offices.json`; Orgo onayladı). Denge ölçümü aşağıda.
+- **Veri (`office_layouts.json` "floors", "links"):** her katın kendi odaları ve döşemesiz alanları (`voids`: iki kat
+  yüksekliğindeki basket sahası ve bahçe, merdiven boşluğu; `rail` korkuluklu kenarlar). Geçitler: merdiven
+  (`a` alt ayak, `lo`–`hi` basamaklar, `b` üst varış) ve asansör (`door` kapı önü, `inside` kabin).
+- **Düzen (`OfficeLayout`):** zemin katın düzeni bütün katları tutar (`levels`); her katın duvarı, eşyası, yürüme
+  ızgarası ayrı. Zemin katın `desks` listesi iki katın masalarını taşır ("floor" alanıyla) — masa sayısı, konfor ve
+  masa atama değişmeden çalışsın diye. Oda etkileri (kapalı oda) ve çalışma alanı iki kattan toplanır; üst kattaki
+  dinlenme odası kapalı olduğu için tükenmişlik etkisi kampüste geliyor (eskiden açık köşeydi).
+- **Yol (`FloorRoute`):** başka kattaki hedefe en kısa toplam yürüyüşle; asansöre binmek 4 m yürümeye bedel
+  (`look.json storeys.elevator_cost`) → kısa yolda merdiven, merdiven uzak kalınca asansör. Karakterler merdivende
+  eğimli, asansörde kabinin içinde dikey çıkar (`OfficeCharacter.walk3`).
+- **Görünüş (`OfficeStoreys`):** her kat kendi düğümünde, kat yüksekliği 3 m (`walls.floor_height`); üst katın
+  zemini 0,3 m döşeme, alttaki katın tavanı. Alt katların dış duvarı döşemeye kadar uzar. Boşluklarda döşeme delik,
+  kenarda korkuluk. Odalar arası 2 m'lik koridor açıklıklarına kapı kasası konmaz (iki ucu da oda köşesi).
+- **Kat seçici (Sims gibi):** sağ altta, dokla aynı hizada krem kapsül: ▼ "Zemin kat / 1. kat" ▲; Page Up / Page Down.
+  Seçili katın üstündeki katlar ve oradaki çalışanlar gizlenir, kamera o katın yüksekliğine çıkar, yalnız seçili katın
+  kameraya bakan dış duvarları alçalır. Tek katlı ofiste görünmez. Taslaklarda yok; Orgo istediği için eklendi.
+- **Gezinti modu:** merdivene alt ya da üst ağzından girilir, basamaklarda yükseklik kademeli artar, ortasında üst
+  kata geçilir; üst katta boşluklara basılmaz. Tavan ve çatı en üst katın üstünde.
+- **Şimdilik zemin katta:** inşa modu (eşya, duvar, oda çizme) yalnız zemin katta çalışıyor; üst kata eşya koymak
+  ayrı iş. Kampüste oda çizilebilecek alan spor salonu ve bahçe (46 m²; eskiden 320 m² boş alan).
+- **Modeller:** koşu bandı, kondisyon bisikleti, ağırlık rafı, basket potası (`models_rooms.py`); bahçede sokak bankı.
+- **Kod:** `OfficeWorld`/`OfficeDressing` 400 satırı geçmesin diye çalışan etkinlikleri `OfficeActivity`'ye, mutfak
+  tezgâhı `CounterBuilder`'a, kendiliğinden döşeme `RoomFixtures.auto`'ya taşındı.
+- **Araç:** `screenshot.tscn -- --floor=1 [--staff=60] [--settle=25]`, gezinti çekiminde `tour_stairs`, `tour_upstairs`.

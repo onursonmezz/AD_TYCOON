@@ -130,6 +130,10 @@ UI_NOTIFICATIONS,Bildirimler,Notifications
 TIP_CASH,Kasadaki nakit. 4 hafta üst üste eksi kalırsa ajans iflas eder.,Cash on hand. Four weeks in a row below zero means bankruptcy.
 TIP_REPUTATION,"Ajans ünü (0–100): iyi kampanyalarla artar, yeni müşteri getirir.",Agency reputation (0–100): grows with good campaigns and brings new clients.
 TIP_PAUSE,Duraklat / devam (Boşluk),Pause / resume (Space)
+TIP_FLOOR_UP,Üst kat (Page Up),Up a floor (Page Up)
+TIP_FLOOR_DOWN,Alt kat (Page Down),Down a floor (Page Down)
+UI_FLOOR_GROUND,Zemin kat,Ground floor
+UI_FLOOR_N,%d. kat,Floor %d
 TIP_SPEED,Hız (kısayol: %d),Speed (shortcut: %d)
 UI_SAVE,Kaydet,Save
 UI_MAIN_MENU,Ana Menü,Main Menu
@@ -828,6 +832,24 @@ ROOM_AWARD_LOBBY,Ödül lobisi,Award lobby
 ROOM_AWARD_LOBBY_DESC,Ödül lobisi: ziyaretçiler etkilenir; pitch skoru +%5,Award lobby: visitors are impressed; pitch score +5%
 ROOM_EMPTY,Boş alan,Empty space
 ROOM_EMPTY_DESC,Oda çizebileceğin boş alan.,Empty space where you can draw rooms.
+ROOM_CORRIDOR,Koridor,Corridor
+ROOM_CORRIDOR_DESC,Odaları birbirine bağlayan koridor.,Corridor connecting the rooms.
+ROOM_MANAGER,Müdür odası,Manager's office
+ROOM_MANAGER_DESC,Kurucunun kendi odası; masası burada.,The founder's own office; their desk is here.
+ROOM_WC,WC,Restroom
+ROOM_WC_DESC,Tuvalet ve lavabo.,Toilets and sinks.
+ROOM_GAME,Oyun odası,Game room
+ROOM_GAME_DESC,"Langırt ve dart; boş zamanlarında ekip burada takılır. Üstüne oda çizilebilir.","Foosball and darts; the team hangs out here. You can draw rooms over it."
+ROOM_STAIRS,Merdiven ve asansör,Stairs and elevator
+ROOM_STAIRS_DESC,Katlar arası merdiven ve asansör.,Stairs and elevator between floors.
+ROOM_GYM,Spor salonu,Gym
+ROOM_GYM_DESC,"Koşu bandı, bisiklet ve ağırlıklar. Üstüne oda çizilebilir.","Treadmill, bikes and weights. You can draw rooms over it."
+ROOM_ARCHIVE,Arşiv,Archive
+ROOM_ARCHIVE_DESC,Eski kampanyaların dosyaları ve rafları.,Shelves and files of past campaigns.
+ROOM_COURT,Basket sahası,Basketball court
+ROOM_COURT_DESC,"İki kat yüksekliğinde iç saha; üst kattan aşağısı görünür.","Double-height indoor court; you can see it from the upper floor."
+ROOM_GARDEN,Bahçe,Garden
+ROOM_GARDEN_DESC,"Saksılar ve banklar; çalışanlar burada mola verir. Üstüne oda çizilebilir.","Planters and benches; staff take breaks here. You can draw rooms over it."
 FURN_PLANT_SMALL,Küçük bitki,Small plant
 FURN_PLANT_BIG,Bitki rafı,Plant shelf
 FURN_TEA_URN,Semaver,Tea urn
