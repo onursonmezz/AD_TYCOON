@@ -2518,5 +2518,5 @@ Modeller işinin üçüncü grubu (Orgo: "Evet, devam et"). `models_detail.py`'d
 - **Akustik panel:** iki tonlu çıtalar, pirinç köşe başlıkları, önünde küçük raf, saksı ve kitap (derinlik 0,19 m).
 - Diğer bilgisayarlar (386, G4, M-çip), raflı bitki, kitaplık, kedi, asılı saksı, çiçek kasası, halı ve sokak
   eşyalarının çoğu Tripo modelleri; dokunulmadı. Tablo, pencere, tente K-175'te yeni yapılmıştı.
-- **Performans (5. ofis):** ort. 9,2 ms. Model denetimi 139/139.
+- **Performans (5. ofis):** ort. 9,4 ms (%99 13,9 ms). Model denetimi 139/139.
 - **Görüntü:** `docs/screenshots/gorunum/susler_once_sonra.png`.
