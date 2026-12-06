@@ -186,9 +186,10 @@ def toilet() -> None:
     b = Builder("toilet", soft=True)
     b.cylinder(0.12, 0.15, 0.3, (0, -0.05, 0), "white_soft", segments=16, bevel=0.03)
     b.cylinder(0.2, 0.17, 0.1, (0, -0.07, 0.28), "white_soft", segments=18, bevel=0.03)
-    _ring(b, 0.165, 0.035, (0, -0.07, 0.395), "cream", segments=18)
-    b.cylinder(0.13, 0.13, 0.01, (0, -0.07, 0.375), "water_blue", segments=16, bevel=0.0)
-    b.box((0.34, 0.03, 0.34), (0, 0.13, 0.57), "cream", bevel=0.03, rot_x=-0.12)
+    # Oturak: düz krem disk, ortası açık (içinden su görünür). Eskiden kısa kutulardan halkaydı, boncuk gibi duruyordu.
+    b.cylinder(0.195, 0.195, 0.022, (0, -0.07, 0.38), "cream", segments=28, bevel=0.006, bevel_segments=2)
+    b.cylinder(0.128, 0.128, 0.004, (0, -0.07, 0.4), "water_blue", segments=28, bevel=0.0)
+    b.box((0.34, 0.025, 0.36), (0, 0.13, 0.58), "cream", bevel=0.008, rot_x=-0.12)
     b.box((0.38, 0.16, 0.36), (0, 0.24, 0.6), "white_soft", bevel=0.035)
     b.box((0.4, 0.18, 0.035), (0, 0.24, 0.795), "white_soft", bevel=0.015)
     b.cylinder(0.035, 0.035, 0.012, (0, 0.24, 0.81), "steel", segments=12, bevel=0.004)

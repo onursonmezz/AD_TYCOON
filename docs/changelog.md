@@ -1,7 +1,7 @@
 # Değişiklik günlüğü
 
 ## Eşyaların köşeleri yumuşak (2026-12-06)
-- Kodla yapılmış bütün eşyaların (masa, dolap, resepsiyon, asansör, merdiven, kahve makineleri, spor aletleri, saksılar…) keskin köşeleri yuvarlandı.
+- Kodla yapılmış bütün eşyaların (masa, dolap, resepsiyon, asansör, merdiven, kahve makineleri, spor aletleri, saksılar…) keskin köşelerine gerçek mobilyadaki gibi ince pah kırıldı (şişkin değil). Klozet oturağı düzgün.
 - Dokular için ChatGPT'ye verilecek liste: art/malzeme_dokulari_listesi.pdf (dokular gelince eşyalara uygulanacak).
 - Önce/sonra: docs/screenshots/gorunum/yumusak_kose_once_sonra.png
 - Nasıl test ederim:

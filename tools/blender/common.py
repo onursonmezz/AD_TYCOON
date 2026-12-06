@@ -159,10 +159,10 @@ def reset() -> None:
     _MATERIAL = None
 
 
-# K-179 yumuşak köşe: soft=True Builder'larda her kutu ve silindirin keskin kenarı en az parçanın en küçük ölçüsü
-# × SOFT_FRAC kadar (en çok SOFT_CAP m) yuvarlanır. SOFT_MIN'den ince parçalar (çizgi, etiket) düz kalır.
-SOFT_FRAC = 0.35
-SOFT_CAP = 0.09
+# K-179 yumuşak köşe: soft=True Builder'larda her kutu ve silindirin keskin kenarına gerçek mobilyadaki gibi ince pah
+# (parçanın en küçük ölçüsü × SOFT_FRAC, en çok SOFT_CAP m). İlk denemede 9 cm'ye kadar yuvarlamak eşyaları şişirdi.
+SOFT_FRAC = 0.12
+SOFT_CAP = 0.015
 SOFT_MIN = 0.03
 SOFT_SEGMENTS = 2
 # Bu ölçüden küçük parçalarda tek basamaklı pah (üçgen sayısı şişmesin: oyuncu, dambıl, düğme).

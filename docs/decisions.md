@@ -2524,8 +2524,10 @@ Modeller işinin üçüncü grubu (Orgo: "Evet, devam et"). `models_detail.py`'d
 ## K-179 — Yumuşak köşeler (2026-12-06)
 Orgo: "bu yaptığın modellerde texture eksikliği … ve keskin köşeleri olması" gözüne batıyor; köşelerle başlandı
 (dokular için ChatGPT listesi `art/malzeme_dokulari_listesi.pdf` ve rehber 6.1'de; dokular gelince ayrı iş).
-- **`Builder(soft=True)` (`tools/blender/common.py`):** her kutu ve silindirin keskin kenarı parçanın en küçük ölçüsü
-  × 0,35 kadar (en çok 9 cm) yuvarlanır; 8 cm'den küçük parçalar tek basamaklı pah alır (üçgen şişmesin), 3 cm'den
+- **`Builder(soft=True)` (`tools/blender/common.py`):** her kutu ve silindirin keskin kenarına ince pah: parçanın en küçük
+  ölçüsü × 0,12 (en çok 1,5 cm). İlk sürümde × 0,35 / en çok 9 cm idi; Orgo "kenarları yumuşak derken kast ettiğim bu
+  değildi. hiçbir dolap böyle gözükmez" dedi (dolaplar şişkin yastık gibiydi). Klozet oturağı da kısa kutulardan
+  boncuklu halka yerine düz disk oldu; 8 cm'den küçük parçalar tek basamaklı pah alır (üçgen şişmesin), 3 cm'den
   ince çizgi/etiket parçaları düz kalır. Sayılar `SOFT_*` sabitlerinde.
 - **Kapsam:** kodla yapılmış bütün oda eşyaları, mobilyalar, süsler, merdiven, asansör, tablo, pencere, tente
   (`models_rooms.py`, `models_detail.py`, 36 model). Langırt ve ağırlık rafı yüzlerce küçük parçadan oluştuğu için
