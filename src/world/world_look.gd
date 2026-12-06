@@ -70,6 +70,8 @@ static func make_sun() -> DirectionalLight3D:
 	sun.rotation_degrees = Vector3(float(s["pitch"]), float(s["yaw"]), 0.0)
 	sun.shadow_enabled = true
 	sun.shadow_blur = float(s["shadow_blur"])
+	# K-174: güneşin görünen boyu (derece): gölge kenarları uzaklaştıkça yumuşar.
+	sun.light_angular_distance = float(s.get("angular_distance", 0.0))
 	sun.shadow_opacity = float(s["shadow_opacity"])
 	sun.shadow_bias = float(s["shadow_bias"])
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

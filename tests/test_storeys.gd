@@ -165,3 +165,27 @@ func test_furniture_on_upper_floor() -> void:
 	assert_eq(sim.build.place_error(sim.state, "plant_big", spot, 0, true, 0), "", "zeminde aynı yer boş")
 	assert_true(sim.build.sell(sim.state, int(l.floor_layout(1).furniture_at(spot + Vector2(0.2, 0.2))["index"])))
 	assert_true((sim.state.build["furniture"] as Array).is_empty())
+
+
+## K-174: kamera binanın uzun yüzüne karşıdan bakar; ön dış duvar zemine iner, enine bölmeler alçak, arka ve paralel
+## duvarlar tam boy.
+func test_front_view_cuts_walls_like_a_dollhouse() -> void:
+	GameState.new_game(31)
+	GameState.sim.state.office_level = 3
+	GameState.sim.build.refresh(GameState.sim.state)
+	var view: OfficeView = OfficeView.new()
+	add_child_autofree(view)
+	await wait_physics_frames(2)
+	var world: OfficeWorld = view.world
+	assert_true(world.rig.view_dir().is_equal_approx(Vector2(0, 1)), "kamera güneyden, karşıdan")
+	var w: Dictionary = WorldLook.cfg()["walls"]
+	var seen: Dictionary = {}
+	for wall: Dictionary in world.get("_walls"):
+		var h: float = ((wall["mesh"] as MeshInstance3D).mesh as BoxMesh).size.y
+		var key: String = ("outer_" if bool(wall["outer"]) else "inner_") + str(wall["side"])
+		seen[key] = h
+	assert_almost_eq(float(seen["outer_s"]), float(w["cut_height"]), 0.01, "ön dış duvar kesik")
+	assert_almost_eq(float(seen["outer_n"]), float(w["outer_height"]), 0.01, "arka dış duvar tam boy")
+	assert_almost_eq(float(seen["inner_n"]), float(w["partition_height"]), 0.01, "enine bölme alçak")
+	assert_almost_eq(float(seen["inner_w"]), float(w["outer_height"]), 0.01, "kameraya paralel bölme tam boy")
+	GameState.end_game()

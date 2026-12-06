@@ -96,6 +96,9 @@ func _build(level: int) -> void:
 	for k: int in range(1, levels.size()):
 		_dressing.build_level(_level_nodes[k], levels[k], GameState.sim.state, per_floor[k])
 	if moved:
+		# K-174: kamera binanın uzun yüzünün karşısında (bina ekranda yatay, örnek görseldeki gibi); girişler çoğu ofiste kısa
+		# kenarda, girişe bakınca bina ekranın derinliğine uzanıyordu.
+		rig.face_side("s" if layout.size.x >= layout.size.y else "e")
 		rig.frame(layout.size)
 	set_view_floor(view_floor)
 
@@ -136,30 +139,32 @@ func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 func _update_cut() -> void:
 	if rig == null:
 		return
-	var cut_h: float = float(WorldLook.cfg()["walls"]["cut_height"])
 	var view: Vector2 = rig.view_dir()
-	var normals: Dictionary = {"n": Vector2(0, -1), "s": Vector2(0, 1), "w": Vector2(-1, 0), "e": Vector2(1, 0)}
-	# K-171: kuşbakışında bölme duvarları partition_height'ta (içerisi görünsün), kapı kasaları da onlarla iner;
-	# gezintide hepsi tam boy, kapıların üstü dolu.
-	var low: float = float(WorldLook.cfg()["walls"]["partition_height"])
 	for d: Dictionary in _doors:
-		if not bool(d["outer"]):
-			WallBuilder.apply_door_cut(d, tour == null, low)
-			continue
-		WallBuilder.apply_door_cut(d, tour == null and int(d.get("floor", 0)) == view_floor
-			and (normals[d["side"]] as Vector2).dot(view) > 0.1, cut_h)
+		var h: float = _cut_height(d, view)
+		WallBuilder.apply_door_cut(d, h >= 0.0, maxf(h, 0.0))
 	for w: Dictionary in _walls:
-		# K-169: yalnız seçili katın duvarı kesilir; alt katlar bina gibi tam boy durur.
-		var cut: bool = tour == null and int(w.get("floor", 0)) == view_floor and bool(w["outer"]) \
-			and (normals[w["side"]] as Vector2).dot(view) > 0.1
-		var h: float = float(w["height"])
-		if not bool(w["outer"]) and tour == null:
-			h = low
-		WallBuilder.apply_height(w, cut_h if cut else h)
+		var h: float = _cut_height(w, view)
+		var cut: bool = h >= 0.0
+		WallBuilder.apply_height(w, h if cut else float(w["height"]))
 		if w.has("poster") and is_instance_valid(w["poster"]):
 			(w["poster"] as Node3D).visible = not cut
 		if w.has("decor") and is_instance_valid(w["decor"]):
 			(w["decor"] as Node3D).visible = not cut
+
+
+## K-174 kesik duvar (örnek görseldeki oyuncak ev, Sims'in kesik duvar görünümü): seçili katta kameraya bakan dış
+## duvar cut_height'a (zemin hizası) iner, kameranın önünden enine geçen bölme duvarları partition_height'a; arka dış
+## duvar ve kameraya paralel duvarlar tam boy. Alt katlar ve gezinti tam boy. Dönüş: kesik boy, kesilmiyorsa -1.
+func _cut_height(w: Dictionary, view: Vector2) -> float:
+	if tour != null or int(w.get("floor", 0)) != view_floor:
+		return -1.0
+	var walls_cfg: Dictionary = WorldLook.cfg()["walls"]
+	var normals: Dictionary = {"n": Vector2(0, -1), "s": Vector2(0, 1), "w": Vector2(-1, 0), "e": Vector2(1, 0)}
+	var n: Vector2 = normals[w["side"]]
+	if bool(w["outer"]):
+		return float(walls_cfg["cut_height"]) if n.dot(view) > 0.1 else -1.0
+	return float(walls_cfg["partition_height"]) if absf(n.dot(view)) > 0.5 else -1.0
 
 
 # --- çalışanlar -----------------------------------------------------------------

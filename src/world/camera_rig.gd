@@ -34,8 +34,23 @@ func _init() -> void:
 	camera.fov = float(WorldLook.cfg()["camera"]["fov"]) if DataDB.is_ok() else FOV
 	camera.current = true
 	_yaw_node.add_child(camera)
-	_yaw_node.rotation_degrees.y = 45.0
+	_yaw_node.rotation_degrees.y = yaw_deg()
 	_place_camera()
+
+
+## K-174: kameranın yönü (derece): look.json camera.yaw (0 = binaya güneyden, karşıdan) + 90° × quarter.
+func yaw_deg() -> float:
+	var base: float = float(WorldLook.cfg()["camera"].get("yaw", 45.0)) if DataDB.is_ok() else 45.0
+	return base + 90.0 * quarter
+
+
+## K-174: kamerayı binanın o yüzünün karşısına alır (açılışta giriş tarafı: ön cephe ekranın altında).
+func face_side(side: String) -> void:
+	var target: float = {"s": 0.0, "e": 90.0, "n": 180.0, "w": 270.0}.get(side, 0.0)
+	var base: float = float(WorldLook.cfg()["camera"].get("yaw", 45.0)) if DataDB.is_ok() else 45.0
+	quarter = posmod(roundi((target - base) / 90.0), 4)
+	_yaw_node.rotation_degrees.y = yaw_deg()
+	yaw_changed.emit(yaw_deg())
 
 
 ## Bina büyüklüğüne göre sınırlar ve başlangıç yakınlığı.
@@ -80,13 +95,13 @@ func rotate_quarter(direction: int) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_yaw_node, "rotation_degrees:y", _yaw_node.rotation_degrees.y + 90.0 * direction,
 		ROTATE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(func() -> void: _yaw_node.rotation_degrees.y = 45.0 + 90.0 * quarter)
-	yaw_changed.emit(45.0 + 90.0 * quarter)
+	tween.tween_callback(func() -> void: _yaw_node.rotation_degrees.y = yaw_deg())
+	yaw_changed.emit(yaw_deg())
 
 
 ## Kameranın binaya baktığı yön (xz): duvar kesiği bunun tersine bakan duvarları alçaltır.
 func view_dir() -> Vector2:
-	var yaw: float = deg_to_rad(45.0 + 90.0 * quarter)
+	var yaw: float = deg_to_rad(yaw_deg())
 	return Vector2(sin(yaw), cos(yaw))
 
 

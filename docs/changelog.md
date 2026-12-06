@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## Örnek görsel gibi: karşıdan kamera, oyuncak ev kesiği, yumuşak ışık (2026-12-06)
+- Kamera artık binaya çaprazdan değil, uzun yüzünün karşısından bakıyor; bina ekranda yatay ve ortada.
+- Öndeki dış duvar zemine kadar iniyor, öndeki bölme duvarları alçak; arka duvar ve yan duvarlar tam boy (örnekteki oyuncak ev gibi). Kapı açıklıklarının üstünden ahşap kiriş geçiyor.
+- Işık daha sıcak ve yumuşak, gölgelerin kenarı yumuşak; masa lambaları artık masaları turuncuya boyamıyor.
+- Parke açık bal rengi, koridor beyaz karo yerine parke.
+- Örnekle yan yana: docs/screenshots/gorunum/.
+- Nasıl test ederim:
+  1. Oyunu aç: bina karşıdan, yatay görünmeli; ön duvar yerde, içerisi tamamen görünmeli.
+  2. Q/E ile döndür: hangi yöne bakarsan bakan duvar inmeli, arka duvar tam boy kalmalı.
+  3. Koridor duvarlarındaki kapıların üstünde ahşap kiriş olmalı.
+  4. Masalara yaklaş: lambalar hafif yanmalı, masa turuncu parlamamalı.
+  5. F ile gezintiye gir: duvarlar yine tavana kadar olmalı.
+
 ## Oda içleri daha mantıklı (2026-12-05)
 - Mutfak tezgâhları artık duvara dayalı; odanın ortasında boşta duran tezgâh kalmadı.
 - Çalışma odalarında masalar köşeye yığılı değil, odanın ortasında karşılıklı adalar; beyaz tahta/kitaplık duvarın ortasında.

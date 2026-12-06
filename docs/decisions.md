@@ -2426,3 +2426,26 @@ Her ofis tepeden çekilip oda oda gözden geçirildi; düzeltilenler:
   kapatmaz; halı modelini kullanır).
 - **Test:** halı testleri 2×2 m boş köşe kalmayan pasajdan atölyeye taşındı; duvar testindeki örnek duvar oyun
   odasında sehpa/halıdan uzağa (x = 4) kaydı.
+
+## K-174 — Örnek görsel gibi: karşıdan kamera, oyuncak ev kesiği, yumuşak sıcak ışık (2026-12-06)
+Orgo: "oyun hala istediğim gibi gözükmüyor yaa. buradaki gibi temiz gözükmesi için ne yapmamız lazım" (örnek: tek katlı
+ofis, tepeden neredeyse izometrik, oyuncak ev gibi kesik). Beş maddelik planın 1. (kamera, kesik duvar) ve 2. (ışık,
+renk) maddeleri; 3–5 (duvar giydirme, dekor, dış cephe) ve modellerin ayrıntılandırılması sırada.
+- **Kamera:** 45° çapraz yerine binanın uzun yüzüne karşıdan (`camera.yaw` 0, `face_side`); bina ekranda yatay. Girişler
+  çoğu ofiste kısa kenarda olduğu için girişe bakmak binayı ekranın derinliğine uzatıyordu. Eğim −50°, açılış kadrajı
+  bina köşegeni × 1,2, bakılan nokta binanın ortası (`far_shift` 0). Q/E yine 90°.
+- **Kesik duvar (Sims kesiği, örnekteki gibi):** seçili katta kameraya bakan dış duvar zemin hizasına (`cut_height`
+  0,3 m) iner; kameranın önünden enine geçen bölme duvarları `partition_height` 1,05 m; arka dış duvar ve kameraya
+  paralel duvarlar tam boy (örnekte de odaları ayıran dik duvarlar ve arka duvar tam). Orgo'nun ilk tarifinde "bütün
+  duvarlar aynı alçak boy" vardı; örnek görsele göre yapıldı, Orgo'ya söylendi. Kesik bölmelerde kapı açıklığının
+  üstünden duvar kapağı hizasında ahşap kiriş geçer. Duvar kapağı (pervaz) 0,30 × 0,10 m.
+- **Işık:** AgX; pozlama 1,08, beyaz 8, kontrast 0,96; ortam ışığı sıcak ve daha güçlü (0,62); güneş 1,7, açısal boy
+  1,6° (yumuşak gölge kenarı), gölge bulanıklığı 6, gölge saydamlığı 0,55; SSAO daha geniş ve yumuşak; parlama 0,15,
+  bloom kapalı. Masa lambası 2,6 → 0,7 (ampul parıltısı 7 → 2), oda ışığı 0,6 → 0,4.
+- **Renk:** parke koyu kırmızıdan açık bal rengine; koridor beyaz karodan parkeye (örnekteki gibi); dinlenme ve müdür
+  odası parkesi de açıldı.
+- **Performans (5. ofis, 60 çalışan):** ort. 9,3 ms (önce ~7 ms), %99 10,6 ms; hedef 16,7 ms. Artış çoğunlukla yumuşak
+  gölgelerden (`sun.angular_distance`); gerekirse düşük kalitede kapatılabilir.
+- **Görüntüler:** `docs/screenshots/gorunum/ofis_3_ornek_once_sonra.png`, `ofis_5_ornek_once_sonra.png` (örnek | önce |
+  sonra).
+- **Test:** `test_storeys.test_front_view_cuts_walls_like_a_dollhouse`.

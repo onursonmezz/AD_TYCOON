@@ -191,7 +191,11 @@ static func build_door(parent: Node3D, layout: OfficeLayout, door: Dictionary) -
 			var tw: float = float(w["trim_width"])
 			var th: float = float(w["trim_height"])
 			OfficeDressing.box(top, Vector3(0, wall_h + th * 0.5, 0), Vector3(width, th, tw), WorldLook.col(w["trim_color"]))
-	return {"jambs": jambs, "top": top, "outer": door["outer"], "side": door["side"], "height": fh}
+	# K-174: kesik bölme duvarında açıklığın üstünden geçen ahşap kiriş (iki yandaki duvar kapağıyla aynı hizada).
+	var cap: MeshInstance3D = OfficeDressing.box(holder, Vector3(0, 0, 0),
+		Vector3(width + (jw - inset) * 2.0, float(w["trim_height"]), float(w["trim_width"])), WorldLook.col(w["trim_color"]))
+	cap.visible = false
+	return {"jambs": jambs, "top": top, "cap": cap, "outer": door["outer"], "side": door["side"], "height": fh}
 
 
 ## Duvarın görünen boyu (kesik duvar: diz hizası). Katmanlar ve pervaz birlikte iner.
@@ -213,6 +217,10 @@ static func apply_door_cut(d: Dictionary, cut: bool, cut_h: float) -> void:
 		(j.mesh as BoxMesh).size.y = h
 		j.position.y = h * 0.5
 	(d["top"] as Node3D).visible = not cut
+	var cap: MeshInstance3D = d.get("cap") as MeshInstance3D
+	if cap != null:
+		cap.visible = cut and not bool(d["outer"])  # giriş eşiğine kiriş konmaz
+		cap.position.y = h + float(WorldLook.cfg()["walls"]["trim_height"]) * 0.5
 
 
 static func _holder(parent: Node3D, a: Vector2, b: Vector2, mid: Vector2) -> Node3D:
