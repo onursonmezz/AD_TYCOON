@@ -5,6 +5,7 @@ Aynı adla build_all.py TARGETS'a eklenir ve eski sürümlerin yerine geçer. Ta
 """
 
 import math
+import random
 
 from common import Builder
 
@@ -320,6 +321,310 @@ def stall_partition() -> None:
     b.finish()
 
 
+# --- K-176 ikinci grup: satın alınan mobilyalar -------------------------------------------------
+
+def _cabinet2(b: Builder, width: float = 0.48, depth: float = 0.46, height: float = 0.7) -> float:
+    """İçecek dolabı: süpürgelik, iki çerçeveli kapak ve kulp, taşkın tezgâh; üst yüzeyin yüksekliğini döndürür."""
+    b.box((width - 0.04, depth - 0.06, 0.06), (0, 0.01, 0.03), "wood_dark", bevel=0.008, segments=1)
+    b.box((width, depth - 0.02, height - 0.1), (0, 0.01, 0.06 + (height - 0.1) / 2), "wood", bevel=0.012)
+    for s in (-1, 1):
+        x = s * width / 4
+        b.box((width / 2 - 0.025, 0.02, height - 0.18), (x, -depth / 2 + 0.005, 0.06 + (height - 0.1) / 2), "wood_light",
+              bevel=0.006, segments=1)
+        b.box((width / 2 - 0.08, 0.022, height - 0.3), (x, -depth / 2 + 0.003, 0.06 + (height - 0.1) / 2), "wood",
+              bevel=0.003, segments=1)
+        b.box((0.018, 0.025, 0.08), (x - s * (width / 4 - 0.05), -depth / 2 - 0.012, height - 0.2), "brass", bevel=0.005,
+              segments=1)
+    b.box((width + 0.03, depth + 0.02, 0.04), (0, 0, height - 0.02), "white_soft", bevel=0.01)
+    b.box((width + 0.03, 0.02, 0.3), (0, depth / 2 - 0.01, height + 0.15), "wall_cream", bevel=0.005, segments=1)
+    for k in range(4):
+        for j in range(3):
+            b.box((width / 4 - 0.01, 0.022, 0.09), (-width / 2 + (k + 0.5) * width / 4 + 0.01, depth / 2 - 0.012,
+                  height + 0.05 + j * 0.1), "pastel_mint" if (k + j) % 2 else "white_soft", bevel=0.0, segments=1)
+    return height
+
+
+def tea_urn() -> None:
+    """Semaver: kulplu pirinç gövde, kapak topuzu, ön musluk, üstte demlik; yanda tepside tabaklı ince belli çay
+    bardakları, şekerlik ve kaşık."""
+    b = Builder("tea_urn")
+    top = _cabinet2(b)
+    b.cylinder(0.07, 0.09, 0.04, (0, 0.06, top), "brass", segments=14)
+    b.cylinder(0.12, 0.1, 0.18, (0, 0.06, top + 0.04), "brass", segments=18, bevel=0.02)
+    b.cylinder(0.1, 0.06, 0.03, (0, 0.06, top + 0.22), "brass", segments=16)
+    for s in (-1, 1):
+        b.box((0.03, 0.02, 0.07), (s * 0.135, 0.06, top + 0.15), "wood_dark", bevel=0.008, segments=1)
+    b.box((0.03, 0.06, 0.02), (0, -0.07, top + 0.08), "brass", bevel=0.006, segments=1)
+    b.cylinder(0.012, 0.012, 0.03, (0, -0.1, top + 0.055), "brass", segments=8, bevel=0.0)
+    b.cylinder(0.065, 0.05, 0.08, (0, 0.06, top + 0.25), "terracotta", segments=14, bevel=0.01)
+    b.box((0.06, 0.02, 0.025), (0.07, 0.06, top + 0.29), "terracotta", bevel=0.006, segments=1)
+    b.blob(0.022, (0, 0.06, top + 0.345), "terracotta_dark")
+    b.box((0.24, 0.13, 0.012), (0.08, -0.15, top + 0.006), "brass", bevel=0.004, segments=1)
+    for i in range(3):
+        x = -0.0 + i * 0.07
+        b.cylinder(0.03, 0.03, 0.006, (x, -0.15, top + 0.012), "white_soft", segments=12, bevel=0.0)
+        b.cylinder(0.02, 0.016, 0.03, (x, -0.15, top + 0.018), "glass", segments=10, bevel=0.0)
+        b.cylinder(0.016, 0.022, 0.035, (x, -0.15, top + 0.048), "terracotta_dark", segments=10, bevel=0.003)
+    b.cylinder(0.035, 0.03, 0.05, (-0.15, -0.13, top), "white_soft", segments=12, bevel=0.008)
+    b.cylinder(0.02, 0.02, 0.01, (-0.15, -0.13, top + 0.05), "mustard", segments=10, bevel=0.0)
+    b.finish()
+
+
+def filter_coffee() -> None:
+    """Filtre kahve: su haznesi pencereli kömür gövde, yeşil ışıklı düğme, kulplu cam sürahi ve kahve, ısıtıcı
+    plaka; yanında kupa askısı, kupalar ve kahve paketi."""
+    b = Builder("filter_coffee")
+    top = _cabinet2(b)
+    x0 = -0.07
+    b.box((0.2, 0.2, 0.03), (x0, 0.03, top + 0.015), "charcoal", bevel=0.01)
+    b.box((0.2, 0.09, 0.32), (x0, 0.085, top + 0.16), "charcoal", bevel=0.02)
+    b.box((0.05, 0.01, 0.16), (x0 + 0.06, 0.038, top + 0.18), "water_blue", bevel=0.0, segments=1)
+    b.box((0.2, 0.2, 0.07), (x0, 0.03, top + 0.31), "charcoal", bevel=0.02)
+    b.cylinder(0.07, 0.06, 0.05, (x0, -0.01, top + 0.25), "ink", segments=12, bevel=0.008)
+    b.cylinder(0.06, 0.06, 0.006, (x0, -0.01, top + 0.03), "steel", segments=14, bevel=0.0)
+    b.cylinder(0.058, 0.052, 0.13, (x0, -0.01, top + 0.036), "glass", segments=14, bevel=0.012)
+    b.cylinder(0.054, 0.05, 0.07, (x0, -0.01, top + 0.04), "soil", segments=14, bevel=0.0)
+    b.box((0.02, 0.04, 0.08), (x0 + 0.07, -0.01, top + 0.1), "charcoal", bevel=0.006, segments=1)
+    b.cylinder(0.01, 0.01, 0.01, (x0 - 0.07, -0.08, top + 0.08), "leaf_light", segments=8, bevel=0.0)
+    b.cylinder(0.012, 0.012, 0.18, (0.15, 0.05, top), "wood_dark", segments=8, bevel=0.0)
+    for i, (col, z) in enumerate((("cream", 0.15), ("terracotta", 0.1))):
+        b.cylinder(0.032, 0.03, 0.075, (0.11 + i * 0.08, -0.1, top), col, segments=12, bevel=0.006)
+        b.box((0.012, 0.035, 0.04), (0.145 + i * 0.08, -0.1, top + 0.04), col, bevel=0.004, segments=1)
+    b.box((0.08, 0.05, 0.12), (0.17, 0.12, top + 0.06), "wood_light", bevel=0.01, segments=1)
+    b.box((0.082, 0.052, 0.03), (0.17, 0.12, top + 0.13), "terracotta", bevel=0.005, segments=1)
+    b.finish()
+
+
+def espresso() -> None:
+    """Espresso: kırmızı bantlı paslanmaz gövde, iki grup başlığı ve kollu portafiltre, çift manometre, buhar çubuğu,
+    ızgaralı damlama tepsisi, üstte fincan ısıtıcıda fincanlar; yanında hazneli değirmen."""
+    b = Builder("espresso")
+    top = _cabinet2(b)
+    b.box((0.32, 0.26, 0.24), (-0.04, 0.07, top + 0.12), "steel", bevel=0.03, segments=3)
+    b.box((0.33, 0.02, 0.05), (-0.04, -0.065, top + 0.2), "red", bevel=0.012)
+    for x in (-0.11, 0.03):
+        b.cylinder(0.035, 0.03, 0.04, (x, -0.045, top + 0.1), "charcoal", segments=10, bevel=0.006)
+        b.box((0.022, 0.1, 0.02), (x, -0.11, top + 0.11), "ink", bevel=0.006, segments=1)
+        b.cylinder(0.018, 0.018, 0.014, (x - 0.04 if x < 0 else x + 0.04, -0.07, top + 0.21), "cream", segments=10,
+                   bevel=0.0)
+    b.box((0.012, 0.012, 0.14), (0.1, -0.06, top + 0.08), "steel", bevel=0.0, segments=1, rot_y=0.2)
+    b.box((0.3, 0.12, 0.016), (-0.04, -0.12, top + 0.008), "charcoal", bevel=0.004, segments=1)
+    for k in range(8):
+        b.box((0.004, 0.1, 0.018), (-0.17 + k * 0.035, -0.12, top + 0.01), "steel", bevel=0.0, segments=1)
+    for i in range(4):
+        b.cylinder(0.022, 0.017, 0.035, (-0.15 + i * 0.07, 0.11, top + 0.24), "cream", segments=10, bevel=0.004)
+    b.box((0.08, 0.09, 0.1), (0.18, 0.08, top + 0.05), "charcoal", bevel=0.012, segments=1)
+    b.cylinder(0.045, 0.03, 0.1, (0.18, 0.08, top + 0.1), "glass", segments=12, bevel=0.005)
+    b.cylinder(0.04, 0.03, 0.05, (0.18, 0.08, top + 0.11), "soil", segments=12, bevel=0.0)
+    b.finish()
+
+
+def water_cooler() -> None:
+    """Su sebili: panelli beyaz gövde, girintili musluk yuvası ve sıcak/soğuk musluk, ızgaralı damlama tepsisi,
+    yanda bardak tüpü, üstte kapaklı mavi damacana (bilezikli)."""
+    b = Builder("water_cooler")
+    b.box((0.32, 0.32, 0.86), (0, 0, 0.43), "white_soft", bevel=0.04, segments=3)
+    b.box((0.26, 0.02, 0.3), (0, -0.162, 0.28), "cream", bevel=0.01, segments=1)
+    for k in range(5):
+        b.box((0.2, 0.022, 0.012), (0, -0.165, 0.18 + k * 0.05), "steel", bevel=0.0, segments=1)
+    b.box((0.24, 0.04, 0.22), (0, -0.15, 0.66), "steel", bevel=0.012)
+    b.box((0.2, 0.02, 0.18), (0, -0.168, 0.66), "ink", bevel=0.004, segments=1)
+    for x, col in ((-0.05, "red"), (0.05, "water_blue")):
+        b.box((0.035, 0.05, 0.04), (x, -0.185, 0.7), col, bevel=0.01, segments=1)
+        b.box((0.02, 0.02, 0.03), (x, -0.19, 0.67), "steel", bevel=0.005, segments=1)
+    b.box((0.2, 0.08, 0.02), (0, -0.18, 0.58), "charcoal", bevel=0.006, segments=1)
+    b.cylinder(0.035, 0.035, 0.3, (0.19, -0.05, 0.45), "white_soft", segments=10, bevel=0.0)
+    b.cylinder(0.04, 0.035, 0.03, (0.19, -0.05, 0.42), "cream", segments=10, bevel=0.0)
+    b.cylinder(0.05, 0.05, 0.04, (0, 0, 0.86), "white_soft", segments=12, bevel=0.0)
+    b.cylinder(0.04, 0.14, 0.08, (0, 0, 0.9), "water_blue", segments=18, bevel=0.0)
+    b.cylinder(0.14, 0.14, 0.26, (0, 0, 0.98), "water_blue", segments=18, bevel=0.03)
+    for z in (1.04, 1.13):
+        b.cylinder(0.143, 0.143, 0.015, (0, 0, z), "pastel_blue", segments=18, bevel=0.0)
+    b.cylinder(0.12, 0.08, 0.05, (0, 0, 1.24), "water_blue", segments=16, bevel=0.015)
+    b.cylinder(0.04, 0.04, 0.025, (0, 0, 1.28), "red", segments=10, bevel=0.005)
+    b.finish()
+
+
+def _board_stand2(b: Builder, width: float, board_color: str, frame_color: str) -> tuple:
+    """Tekerlekli pano ayağı (ayak, teker, dikme, ara bağlantı) ve çerçeveli pano."""
+    for x in (-width / 2 + 0.05, width / 2 - 0.05):
+        b.box((0.06, 0.46, 0.05), (x, 0, 0.08), "charcoal", bevel=0.015)
+        for y in (-0.19, 0.19):
+            b.cylinder(0.03, 0.03, 0.04, (x, y, 0.01), "ink", segments=10, bevel=0.008, bevel_segments=1)
+            b.box((0.04, 0.03, 0.04), (x, y, 0.05), "steel", bevel=0.005, segments=1)
+        b.box((0.045, 0.045, 1.5), (x, 0, 0.08 + 0.75), "steel", bevel=0.012)
+        b.box((0.07, 0.05, 0.05), (x, 0, 1.0), "charcoal", bevel=0.01, segments=1)
+    b.box((width - 0.12, 0.03, 0.03), (0, 0, 0.3), "steel", bevel=0.008, segments=1)
+    z0, z1 = 0.62, 1.52
+    b.box((width - 0.14, 0.05, z1 - z0 + 0.08), (0, 0, (z0 + z1) / 2), frame_color, bevel=0.015)
+    b.box((width - 0.2, 0.054, z1 - z0), (0, 0, (z0 + z1) / 2), board_color, bevel=0.005, segments=1)
+    return -0.027, z0, z1
+
+
+def whiteboard() -> None:
+    """Beyaz tahta: alüminyum çerçeve, çubuk grafik ve ok çizimi, karalama satırları, mıknatıslar, yapışkan notlar;
+    altta kalem rafında kalemler ve silgi."""
+    b = Builder("whiteboard")
+    y, z0, z1 = _board_stand2(b, 1.5, "white_soft", "steel")
+    for i, hgt in enumerate((0.12, 0.2, 0.16, 0.28)):
+        b.box((0.07, 0.006, hgt), (-0.45 + i * 0.1, y, z0 + 0.12 + hgt / 2), ("water_blue", "sage", "terracotta", "mustard")[i],
+              bevel=0.0, segments=1)
+    b.box((0.45, 0.006, 0.012), (-0.3, y, z0 + 0.11), "ink", bevel=0.0, segments=1)
+    b.box((0.012, 0.006, 0.36), (-0.52, y, z0 + 0.28), "ink", bevel=0.0, segments=1)
+    for i in range(4):
+        b.box((0.32 - i * 0.05, 0.006, 0.014), (-0.25, y, z1 - 0.1 - i * 0.07), ("red", "water_blue", "ink", "sage")[i],
+              bevel=0.0, segments=1, rot_y=0.03 * (i - 1))
+    b.box((0.3, 0.006, 0.016), (0.08, y, z0 + 0.4), "red", bevel=0.0, segments=1, rot_y=-0.5)
+    for i, col in enumerate(["pastel_yellow", "pastel_pink", "pastel_mint", "pastel_yellow", "pastel_blue", "pastel_pink"]):
+        b.box((0.1, 0.008, 0.1), (0.32 + (i % 3) * 0.12, y, z1 - 0.14 - (i // 3) * 0.13), col, bevel=0.003, segments=1,
+              rot_y=0.08 * ((i % 2) - 0.5))
+    for x in (0.05, 0.2, -0.05):
+        b.cylinder(0.014, 0.014, 0.012, (x, y - 0.004, z1 - 0.06), "red", segments=8, bevel=0.0)
+    b.box((1.0, 0.07, 0.025), (0, -0.045, z0 - 0.025), "steel", bevel=0.008, segments=1)
+    for i, col in enumerate(["red", "water_blue", "ink", "sage"]):
+        b.box((0.1, 0.018, 0.018), (-0.25 + i * 0.12, -0.055, z0 - 0.005), col, bevel=0.006, segments=1)
+    b.box((0.12, 0.04, 0.03), (0.32, -0.055, z0 - 0.0), "charcoal", bevel=0.008, segments=1)
+    b.finish()
+
+
+def mood_board() -> None:
+    """İlham panosu: ahşap çerçeveli mantar, beyaz kenarlı polaroidler, dergi kesikleri, renk kartelası, iple bağlı
+    iğneler, köşede kurutulmuş çiçek."""
+    b = Builder("mood_board")
+    y, z0, z1 = _board_stand2(b, 1.5, "cork", "wood")
+    rng = random.Random(9)
+    cols = ["pastel_blue", "pastel_pink", "pastel_mint", "pastel_yellow", "sage", "terracotta"]
+    pins = []
+    for i in range(8):
+        x = -0.52 + (i % 4) * 0.3 + rng.uniform(-0.03, 0.03)
+        z = z1 - 0.2 - (i // 4) * 0.34 + rng.uniform(-0.03, 0.03)
+        r = rng.uniform(-0.15, 0.15)
+        b.box((0.17, 0.008, 0.2), (x, y, z), "white_soft", bevel=0.002, segments=1, rot_y=r)
+        b.box((0.14, 0.01, 0.14), (x, y - 0.001, z + 0.02), rng.choice(cols), bevel=0.0, segments=1, rot_y=r)
+        b.blob(0.013, (x, y - 0.01, z + 0.09), "red" if i % 2 else "mustard", subdiv=1)
+        pins.append((x, z + 0.09))
+    for (x0, z0p), (x1, z1p) in zip(pins[:3], pins[1:4]):
+        mx, mz = (x0 + x1) / 2, (z0p + z1p) / 2
+        ln = math.hypot(x1 - x0, z1p - z0p)
+        b.box((ln, 0.004, 0.005), (mx, y - 0.012, mz - 0.02), "red", bevel=0.0, segments=1,
+              rot_y=-math.atan2(z1p - z0p, x1 - x0))
+    for i, col in enumerate(["terracotta", "mustard", "sage", "wall_deep", "pastel_pink", "pastel_blue"]):
+        b.box((0.07, 0.008, 0.1), (0.12 + i * 0.075, y, z0 + 0.1), col, bevel=0.002, segments=1)
+    b.box((0.012, 0.012, 0.22), (0.6, y - 0.01, z0 + 0.15), "leaf_dark", bevel=0.0, segments=1, rot_y=0.3)
+    for k in range(3):
+        b.blob(0.025, (0.6 + 0.03 * k - 0.03, y - 0.015, z0 + 0.26 + 0.02 * k), "pastel_pink", subdiv=1)
+    b.finish()
+
+
+def record_player() -> None:
+    """Pikap dolabı: konik ayaklı ahşap dolap, önde iki hoparlör ızgarası, ortada plak bölmesi ve plaklar, üstte
+    pikap (döner tabla, plak, ton kolu, düğmeler) ve yanında plak kapağı."""
+    b = Builder("record_player")
+    w, d, h = 1.0, 0.46, 0.66
+    for x in (-w / 2 + 0.08, w / 2 - 0.08):
+        for y in (-d / 2 + 0.08, d / 2 - 0.08):
+            b.cylinder(0.03, 0.018, 0.18, (x, y, 0), "wood_dark", segments=8, bevel=0.0)
+    b.box((w, d, h - 0.18), (0, 0, 0.18 + (h - 0.18) / 2), "wood", bevel=0.02)
+    for x in (-0.33, 0.33):
+        b.box((0.26, 0.02, 0.36), (x, -d / 2 - 0.005, 0.42), "wood_dark", bevel=0.008, segments=1)
+        b.box((0.22, 0.022, 0.32), (x, -d / 2 - 0.007, 0.42), "charcoal", bevel=0.0, segments=1)
+        for k in range(6):
+            b.box((0.2, 0.024, 0.008), (x, -d / 2 - 0.008, 0.29 + k * 0.05), "ink", bevel=0.0, segments=1)
+    b.box((0.36, 0.02, 0.36), (0, -d / 2 + 0.01, 0.42), "wood_dark", bevel=0.006, segments=1)
+    rng = random.Random(4)
+    for i in range(9):
+        col = rng.choice(["charcoal", "terracotta", "mustard", "sage", "pastel_blue", "cream"])
+        b.box((0.015, 0.34, 0.3), (-0.13 + i * 0.03, 0.0, 0.42), col, bevel=0.003, segments=1)
+    b.box((0.5, 0.38, 0.07), (-0.12, 0, h + 0.035), "wood_dark", bevel=0.02)
+    b.cylinder(0.15, 0.15, 0.02, (-0.18, 0.0, h + 0.07), "steel", segments=24, bevel=0.005)
+    b.cylinder(0.145, 0.145, 0.006, (-0.18, 0.0, h + 0.09), "charcoal", segments=24, bevel=0.0)
+    b.cylinder(0.045, 0.045, 0.004, (-0.18, 0.0, h + 0.096), "mustard", segments=14, bevel=0.0)
+    b.cylinder(0.025, 0.025, 0.05, (0.06, 0.12, h + 0.07), "steel", segments=8, bevel=0.0)
+    b.box((0.22, 0.012, 0.012), (-0.03, 0.08, h + 0.12), "steel", bevel=0.004, segments=1, rot_z=0.45)
+    b.box((0.03, 0.02, 0.015), (-0.13, 0.03, h + 0.115), "ink", bevel=0.004, segments=1, rot_z=0.45)
+    for k in range(2):
+        b.cylinder(0.015, 0.015, 0.015, (0.03 + k * 0.05, -0.13, h + 0.07), "cream", segments=8, bevel=0.0)
+    b.box((0.3, 0.3, 0.01), (0.3, 0.02, h + 0.005), "pastel_pink", bevel=0.003, segments=1, rot_z=0.15)
+    b.cylinder(0.08, 0.08, 0.012, (0.3, 0.02, h + 0.01), "mustard", segments=14, bevel=0.0)
+    b.finish()
+
+
+def award_case() -> None:
+    """Ödül vitrini: koyu ahşap kasa, cam kapak çerçevesi ve pirinç kulp, raf altı ışık bantları, pirinç raf kenarları;
+    çeşitli kupalar (çift kulplu, yıldızlı), plaketler ve madalya."""
+    b = Builder("award_case")
+    w, d, h = 1.0, 0.45, 1.8
+    b.box((w, d, 0.12), (0, 0, 0.06), "wood_dark", bevel=0.02)
+    b.box((w + 0.04, d + 0.03, 0.08), (0, 0, h - 0.04), "wood_dark", bevel=0.02)
+    for x in (-w / 2 + 0.03, w / 2 - 0.03):
+        b.box((0.06, d, h - 0.16), (x, 0, h / 2), "wood_dark", bevel=0.012)
+    b.box((w - 0.08, 0.02, h - 0.16), (0, d / 2 - 0.02, h / 2), "wall_deep", bevel=0.004, segments=1)
+    shelves = [0.12, 0.62, 1.12]
+    for z in shelves[1:]:
+        b.box((w - 0.1, d - 0.06, 0.025), (0, 0, z), "wood", bevel=0.008, segments=1)
+        b.box((w - 0.1, 0.012, 0.03), (0, -d / 2 + 0.035, z), "brass", bevel=0.0, segments=1)
+    for z in (0.6, 1.1, h - 0.1):
+        b.box((w - 0.14, 0.03, 0.012), (0, 0.05, z), "pastel_yellow", bevel=0.0, segments=1)
+    for row, z in enumerate(shelves):
+        for i, x in enumerate((-0.28, 0.0, 0.28)):
+            kind = (row + i) % 3
+            if kind == 2:
+                b.box((0.16, 0.03, 0.2), (x, 0.1, z + 0.12), "wood", bevel=0.01, segments=1, rot_x=-0.15)
+                b.box((0.11, 0.006, 0.09), (x, 0.08, z + 0.14), "brass", bevel=0.002, segments=1, rot_x=-0.15)
+                b.box((0.08, 0.008, 0.02), (x, 0.075, z + 0.1), "ink", bevel=0.0, segments=1, rot_x=-0.15)
+                continue
+            s = 0.8 + 0.2 * ((row + i) % 2)
+            b.box((0.11 * s, 0.11 * s, 0.05), (x, 0, z + 0.04), "wood_dark", bevel=0.01, segments=1)
+            b.box((0.08 * s, 0.006, 0.025), (x, -0.06 * s, z + 0.04), "brass", bevel=0.0, segments=1)
+            b.cylinder(0.015, 0.015, 0.1 * s, (x, 0, z + 0.065), "mustard", segments=8, bevel=0.0)
+            if kind == 0:
+                b.cylinder(0.035 * s, 0.075 * s, 0.13 * s, (x, 0, z + 0.065 + 0.1 * s), "mustard", segments=14, bevel=0.01)
+                for side in (-1, 1):
+                    b.box((0.03, 0.012, 0.07 * s), (x + side * 0.088 * s, 0, z + 0.065 + 0.17 * s), "mustard",
+                          bevel=0.005, segments=1)
+            else:
+                b.prism(5, 0.06 * s, 0.02, (x, 0, z + 0.065 + 0.17 * s), "mustard", rot_x=math.pi / 2, bevel=0.003,
+                        start_angle=math.pi / 2)
+    # Cam kapak çerçevesi (cam saydam çizilemiyor: palet opak; yalnız çerçeve ve kulp).
+    fz0, fz1 = 0.13, h - 0.09
+    for x in (-w / 2 + 0.07, w / 2 - 0.07):
+        b.box((0.03, 0.02, fz1 - fz0), (x, -d / 2 + 0.01, (fz0 + fz1) / 2), "wood_dark", bevel=0.004, segments=1)
+    for z in (fz0, fz1):
+        b.box((w - 0.14, 0.02, 0.03), (0, -d / 2 + 0.01, z), "wood_dark", bevel=0.004, segments=1)
+    b.box((0.03, 0.02, 0.18), (w / 2 - 0.1, -d / 2 - 0.01, 0.95), "brass", bevel=0.005, segments=1)
+    b.finish()
+
+
+def neon_sign() -> None:
+    """Neon tabela: ayaklı ahşap kaide, koyu yeşil pano ve çerçevesi, mesafe vidalarıyla takılı pembe ampul biçimli
+    neon tüp, arka kablo ve güç kutusu."""
+    b = Builder("neon_sign")
+    b.box((0.9, 0.4, 0.06), (0, 0, 0.03), "wood_light", bevel=0.02)
+    b.box((0.86, 0.36, 0.02), (0, 0, 0.065), "wood", bevel=0.005, segments=1)
+    for x in (-0.3, 0.3):
+        b.box((0.04, 0.04, 0.4), (x, 0.06, 0.26), "charcoal", bevel=0.01, segments=1)
+    b.box((0.98, 0.05, 0.76), (0, 0.06, 0.46 + 0.36), "wood_dark", bevel=0.02)
+    b.box((0.92, 0.054, 0.7), (0, 0.06, 0.46 + 0.36), "lamp_green", bevel=0.01, segments=1)
+    tube, y = 0.03, 0.0
+    cx, cz, r = 0.0, 0.92, 0.2
+    n = 16
+    for k in range(n):
+        a0 = math.radians(-50) + (math.radians(280) / n) * (k + 0.5)
+        seg = 2 * r * math.sin(math.radians(280) / n / 2) + 0.012
+        b.box((seg, tube, tube), (cx + math.cos(a0) * r, y, cz + math.sin(a0) * r), "neon_pink", bevel=0.012,
+              segments=2, rot_y=-(a0 + math.pi / 2))
+    for x in (-0.1, 0.1):
+        b.box((tube, tube, 0.16), (x, y, cz - r * 0.8 - 0.06), "neon_pink", bevel=0.012, segments=2)
+    for i in range(3):
+        b.box((0.22 - i * 0.03, tube, tube), (0, y, 0.6 - i * 0.05), "neon_pink", bevel=0.012, segments=2)
+    b.box((tube, tube, 0.14), (0, y, cz - 0.02), "neon_pink", bevel=0.012, segments=2, rot_y=0.4)
+    for (x, z) in ((-0.2, 0.92), (0.2, 0.92), (0, 1.12), (0, 0.55)):
+        b.cylinder(0.01, 0.01, 0.03, (x, 0.02, z), "steel", segments=6, bevel=0.0)
+    b.box((0.1, 0.06, 0.06), (0.35, 0.11, 0.5), "charcoal", bevel=0.01, segments=1)
+    b.box((0.012, 0.012, 0.42), (0.35, 0.13, 0.25), "ink", bevel=0.0, segments=1)
+    b.finish()
+
+
 TARGETS = {
     "meeting_table": ("props/meeting_table.glb", meeting_table),
     "reception": ("props/reception.glb", reception),
@@ -331,4 +636,13 @@ TARGETS = {
     "exercise_bike": ("props/exercise_bike.glb", exercise_bike),
     "basket_hoop": ("props/basket_hoop.glb", basket_hoop),
     "stall_partition": ("props/stall_partition.glb", stall_partition),
+    "tea_urn": ("furniture/tea_urn.glb", tea_urn),
+    "filter_coffee": ("furniture/filter_coffee.glb", filter_coffee),
+    "espresso": ("furniture/espresso.glb", espresso),
+    "water_cooler": ("furniture/water_cooler.glb", water_cooler),
+    "whiteboard": ("furniture/whiteboard.glb", whiteboard),
+    "mood_board": ("furniture/mood_board.glb", mood_board),
+    "record_player": ("furniture/record_player.glb", record_player),
+    "award_case": ("furniture/award_case.glb", award_case),
+    "neon_sign": ("furniture/neon_sign.glb", neon_sign),
 }

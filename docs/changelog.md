@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## Mobilyalar daha ayrıntılı (2026-12-06)
+- Semaver, filtre kahve, espresso, su sebili, beyaz tahta, ilham panosu, pikap dolabı, ödül vitrini ve neon tabela yeniden yapıldı (çay bardakları, portafiltre, grafik çizimi, polaroidler, hoparlör ızgarası, yıldızlı ödüller vb.).
+- Önce/sonra: docs/screenshots/gorunum/mobilyalar_once_sonra.png
+- Nasıl test ederim:
+  1. İnşa modunda Mobilya sekmesinden semaver, espresso ve su sebilini koy: dolapların kapakları, bardaklar ve makinelerin ayrıntıları görünmeli.
+  2. Beyaz tahta ve ilham panosu koy: tahtada grafik ve notlar, panoda polaroidler ve ip görünmeli.
+  3. Pikap ve ödül vitrini koy: pikapta hoparlör ızgaraları, vitrinde kupalar görünmeli.
+
 ## Ofis eşyaları daha ayrıntılı (2026-12-06)
 - Toplantı masası, resepsiyon, alçak dolap, langırt, klozet, lavabo, koşu bandı, kondisyon bisikleti, basket potası ve tuvalet bölmesi yeniden yapıldı; üstlerinde ve üzerlerinde küçük ayrıntılar var (dizüstü, defter, vazo, logo plakası, kale, file vb.).
 - Toplantı masası ve langırt artık olması gereken boyda (önceden küçülüyordu).

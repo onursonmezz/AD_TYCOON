@@ -2489,3 +2489,20 @@ modeller; ilk grup ofis eşyaları.
 - **Performans (5. ofis):** ort. 9,3 ms. Model denetimi 139/139 sorunsuz.
 - **Araç:** `model_preview.tscn -- --close --only=props.` (ölçü küpsüz yakın çekim).
 - **Görüntü:** `docs/screenshots/gorunum/modeller_once_sonra.png` (her model için önce | sonra).
+
+## K-177 — Mobilya modelleri ayrıntılandı (2026-12-06)
+Modeller işinin ikinci grubu (Orgo: "Evet, mobilyalara geç"). Kodla yapılmış 9 satın alınan mobilya
+`models_detail.py`'de ikinci sürüme geçti: semaver, filtre kahve, espresso, su sebili, beyaz tahta, ilham panosu,
+pikap dolabı, ödül vitrini, neon tabela. Saksılar, raflı bitki, kitaplık, kedi, asılı saksı, çiçek kasası ve yuvarlak
+halı Tripo modelleri; dokunulmadı.
+- **Ortak:** içecek makinelerinin dolabı iki çerçeveli kapak, kulp, süpürgelik, taş tezgâh ve fayans arkalık;
+  panoların ayağında tekerlek yuvası, ara bağlantı ve yükseklik ayarı.
+- **Ayrıntılar:** semaverde kulp, musluk, tabaklı çay bardakları, şekerlik; filtre kahvede su haznesi penceresi,
+  sürahide kahve, ışıklı düğme, kupa askısı, kahve paketi; espressoda portafiltre kolları, çift manometre, buhar
+  çubuğu, ızgaralı tepsi, değirmen; sebilde bardak tüpü, ızgara, bilezikli damacana; beyaz tahtada çubuk grafik,
+  mıknatıs, silgi; panoda polaroidler, iple bağlı iğneler, kartela, kuru çiçek; pikapta hoparlör ızgaraları, plak
+  bölmesi, ton kolu, plak kapağı; vitrinde kapak çerçevesi, raf ışıkları, yıldızlı ödüller, plaketler; neonda vida,
+  kablo ve güç kutusu.
+- **Not:** paletteki "cam" rengi opak; vitrine cam konunca kupalar görünmüyordu, yalnız kapak çerçevesi kaldı.
+- **Performans (5. ofis):** ort. 9,4 ms. Model denetimi 139/139.
+- **Görüntü:** `docs/screenshots/gorunum/mobilyalar_once_sonra.png`.
