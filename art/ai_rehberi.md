@@ -396,6 +396,27 @@ cozy warm muted colors, soft and even lighting, no shadows, no objects, no text,
 | `ground_cobble.png` | kaldırım | gray and warm beige cobblestone pavement with rounded stones |
 | `ground_asphalt.png` | yol | dark gray asphalt road surface with subtle cracks |
 
+### 6.1 Malzeme dokuları (kodla yapılmış eşyalar için, 2026-12-06)
+
+Kodla yaptığım eşyalar (masa, dolap, resepsiyon, langırt, spor aletleri, kahve makineleri…) düz renkli; Orgo "texture
+eksikliği gözüme batıyor" dedi. Bu dokular eşyanın rengini değiştirmeden **yüzeyine malzeme hissi** verecek: oyun
+dokuyu eşyanın kendi rengiyle boyar. O yüzden renk önemli değil, **desen** önemli; açık ve sade olsun.
+
+Kurallar bölüm 6'daki gibi (1024 × 1024, tam tepeden, kendini tekrarlayan, gölgesiz). Şablona ek olarak sonuna şunu
+ekle: `light neutral colors, low contrast, subtle detail`.
+
+| Dosya adı (`art/incoming/textures/`) | Hangi eşyalarda | [DOKU] |
+|---|---|---|
+| `mat_wood.png` | bütün ahşap parçalar (masa, dolap, raf, banko, ayak) | light oak wood grain, long straight grain lines running horizontally, no knots, no plank gaps |
+| `mat_metal.png` | metal parçalar (ayaklar, makineler, korkuluk, asansör) | brushed steel surface with very fine horizontal brush lines |
+| `mat_fabric.png` | kumaş (koltuk minderi, sele, kilim, yolluk) | close-up woven upholstery fabric, fine linen weave |
+| `mat_ceramic.png` | porselen ve plastik (klozet, lavabo, sebil, beyaz kapaklar) | glossy white ceramic glaze with very faint speckles |
+| `mat_paint.png` | boyalı yüzeyler (krem dolap kapakları, panolar) | matte painted wood surface with very subtle brush strokes |
+| `mat_clay.png` | toprak saksılar | terracotta clay surface with fine grain and tiny pores |
+| `mat_stone.png` | tezgâh ve banko üstleri | light terrazzo stone with small soft speckles |
+| `mat_leaf.png` | saksı bitkilerinin yaprak kümeleri | dense layer of small overlapping leaves seen from above, stylized, flat |
+| `mat_cork.png` | mantar panolar, fare altlığı | natural cork board with small granules |
+
 Gönderdiğin dokuları `godot --headless --script res://tools/prepare_textures.gd` hazırlar: desen tekrar aralığında kırpılır (kenarlar birleşsin), 1024 px yapılır, renkler ofis ışığına göre biraz yumuşatılır. Hangi dokunun nereye gideceği `data/look.json`'da.
 
 ---
