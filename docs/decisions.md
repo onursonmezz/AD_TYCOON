@@ -2506,3 +2506,17 @@ halı Tripo modelleri; dokunulmadı.
 - **Not:** paletteki "cam" rengi opak; vitrine cam konunca kupalar görünmüyordu, yalnız kapak çerçevesi kaldı.
 - **Performans (5. ofis):** ort. 9,4 ms. Model denetimi 139/139.
 - **Görüntü:** `docs/screenshots/gorunum/mobilyalar_once_sonra.png`.
+
+## K-178 — Bilgisayar ve süs modelleri ayrıntılandı (2026-12-06)
+Modeller işinin üçüncü grubu (Orgo: "Evet, devam et"). `models_detail.py`'de ikinci sürüm:
+- **2010'lar bilgisayarı (`imak`):** ekranda masaüstü pencereleri, kamera noktası; önde ince klavye, fare ve mantar
+  altlık (taban 0,6 × 0,28 m; models.json güncellendi).
+- **Saksılar (küçük, orta):** tabaklı saksı, ağız bileziği ve süs bandı, toprakta çakıllar, kümelere uzanan dallar.
+  Kümelerden taşan tek tek yaprak kartları denendi; düz çubuk gibi durduğu için kaldırıldı.
+- **Petek raf:** açık renk arka panolar; saksı, mum, kitaplar ve kitap desteği, pirinç vazoda kuru dal, çerçeveli
+  fotoğraf.
+- **Akustik panel:** iki tonlu çıtalar, pirinç köşe başlıkları, önünde küçük raf, saksı ve kitap (derinlik 0,19 m).
+- Diğer bilgisayarlar (386, G4, M-çip), raflı bitki, kitaplık, kedi, asılı saksı, çiçek kasası, halı ve sokak
+  eşyalarının çoğu Tripo modelleri; dokunulmadı. Tablo, pencere, tente K-175'te yeni yapılmıştı.
+- **Performans (5. ofis):** ort. 9,2 ms. Model denetimi 139/139.
+- **Görüntü:** `docs/screenshots/gorunum/susler_once_sonra.png`.

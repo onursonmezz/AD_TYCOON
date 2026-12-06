@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## Bilgisayar ve süsler daha ayrıntılı (2026-12-06)
+- 2010'lar bilgisayarında ekranda pencereler, önde klavye, fare ve fare altlığı var.
+- Saksılar tabaklı ve bantlı, toprakta çakıllar ve dallar var.
+- Petek rafta ve duvar panelinde daha çok küçük eşya (mum, fotoğraf, kuru dal, saksı) var.
+- Önce/sonra: docs/screenshots/gorunum/susler_once_sonra.png
+- Nasıl test ederim:
+  1. Oyunu 2010'larda başlat (ya da o yıla gel): masalardaki bilgisayarların önünde klavye ve fare görünmeli.
+  2. Odaların köşelerindeki saksılara ve duvarlardaki petek raf/çıtalı panele yakından bak.
+
 ## Mobilyalar daha ayrıntılı (2026-12-06)
 - Semaver, filtre kahve, espresso, su sebili, beyaz tahta, ilham panosu, pikap dolabı, ödül vitrini ve neon tabela yeniden yapıldı (çay bardakları, portafiltre, grafik çizimi, polaroidler, hoparlör ızgarası, yıldızlı ödüller vb.).
 - Önce/sonra: docs/screenshots/gorunum/mobilyalar_once_sonra.png

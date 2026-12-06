@@ -33,7 +33,7 @@
 	"equipment": {
 		"pc386": { "model": "equipment/pc386.glb", "size": [0.45, 0.45], "height": 0.4, "color": [0.86, 0.82, 0.7] },
 		"g4": { "model": "equipment/g4.glb", "size": [0.45, 0.45], "height": 0.42, "color": [0.45, 0.7, 0.8] },
-		"imak": { "model": "equipment/imak.glb", "size": [0.55, 0.18], "height": 0.45, "color": [0.92, 0.92, 0.9] },
+		"imak": { "model": "equipment/imak.glb", "size": [0.6, 0.28], "height": 0.45, "color": [0.92, 0.92, 0.9] },
 		"mchip": { "model": "equipment/mchip.glb", "size": [0.7, 0.6], "height": 0.36, "color": [0.55, 0.56, 0.6] }
 	},
 	"street": {
@@ -134,7 +134,7 @@
 		"wall_art_c": { "model": "decor/wall_art_c.glb", "size": [0.9, 0.05], "height": 0.65, "color": [0.55, 0.42, 0.3] },
 		"window": { "model": "decor/window.glb", "size": [1.6, 0.15], "height": 1.3, "color": [0.17, 0.29, 0.23] },
 		"awning": { "model": "decor/awning.glb", "size": [1.6, 0.67], "height": 0.5, "color": [0.36, 0.5, 0.4] },
-		"wall_panel": { "model": "decor/wall_panel.glb", "size": [1.24, 0.06], "height": 1.0, "color": [0.79, 0.64, 0.4] }
+		"wall_panel": { "model": "decor/wall_panel.glb", "size": [1.25, 0.19], "height": 1, "color": [0.79, 0.64, 0.4] }
 	},
 	"_garden": "Bina çevresi (sokak tarafı hariç): inner–outer arası halkada çalılar, trees_from ötesinde ağaçlar; ızgara adımı step, sapma jitter. Yalnızca görünüş.",
 	"garden": { "inner": 0.9, "outer": 13.0, "trees_from": 4.5, "step": 2.8, "jitter": 1.4, "tree_every": 2, "bush_every": 2, "street_keep": 2.0 },

@@ -625,6 +625,132 @@ def neon_sign() -> None:
     b.finish()
 
 
+# --- K-176 üçüncü grup: bilgisayar ve süsler ------------------------------------------------------
+
+def imak() -> None:
+    """2010'lar hepsi-bir-arada: alüminyum ayak, ince beyaz ekran ve alt çene, kamera noktası, ekranda masaüstü
+    pencereleri; önde ince klavye, fare ve mantar fare altlığı."""
+    b = Builder("imak")
+    b.box((0.2, 0.16, 0.012), (0, 0.02, 0.006), "steel", bevel=0.004, segments=1)
+    b.box((0.08, 0.02, 0.16), (0, 0.06, 0.09), "steel", bevel=0.006, rot_x=0.15)
+    b.box((0.55, 0.03, 0.33), (0, 0.02, 0.12 + 0.165), "white_soft", bevel=0.012)
+    b.box((0.51, 0.006, 0.25), (0, 0.004, 0.31), "screen", bevel=0.002, segments=1)
+    for (x, z, w, h, col) in ((-0.12, 0.33, 0.2, 0.14, "screen_glow"), (0.1, 0.29, 0.18, 0.12, "pastel_blue"),
+                              (0.0, 0.41, 0.5, 0.02, "white_soft")):
+        b.box((w, 0.007, h), (x, 0.002, z), col, bevel=0.0, segments=1)
+    b.box((0.55, 0.031, 0.06), (0, 0.02, 0.15), "white_soft", bevel=0.01)
+    b.cylinder(0.005, 0.005, 0.004, (0, 0.003, 0.445), "ink", segments=8, bevel=0.0)
+    b.box((0.36, 0.11, 0.012), (-0.03, -0.13, 0.006), "white_soft", bevel=0.004, segments=1)
+    for r in range(4):
+        b.box((0.33, 0.018, 0.004), (-0.03, -0.165 + r * 0.023, 0.014), "steel", bevel=0.0, segments=1)
+    b.box((0.16, 0.13, 0.004), (0.24, -0.12, 0.002), "cork", bevel=0.002, segments=1)
+    b.box((0.045, 0.07, 0.018), (0.24, -0.12, 0.013), "white_soft", bevel=0.009, segments=1)
+    b.finish()
+
+
+POT2 = {
+    "small": {"height": 0.7, "radius": 0.17, "pot_h": 0.26, "clusters": 5, "color": "terracotta", "band": "cream"},
+    "medium": {"height": 1.1, "radius": 0.24, "pot_h": 0.36, "clusters": 7, "color": "pot_sage", "band": "white_soft"},
+}
+
+
+def pot(size: str = "small", seed: int = 3) -> None:
+    """Saksıda bitki: tabaklı konik saksı, ağız bileziği ve süs bandı, toprakta çakıllar, gövde ve kümelere uzanan dallar,
+    tombul yaprak kümeleri."""
+    p = POT2[size]
+    b = Builder("plant_" + size)
+    rng = random.Random(seed + len(size))
+    r = p["radius"]
+    ph = p["pot_h"]
+    b.cylinder(r * 0.95, r * 0.9, 0.03, (0, 0, 0), p["color"], segments=20, bevel=0.01)
+    b.cylinder(r * 0.72, r, ph, (0, 0, 0.02), p["color"], segments=20, bevel=0.015)
+    b.cylinder(r * 0.86, r * 0.9, ph * 0.1, (0, 0, 0.02 + ph * 0.45), p["band"], segments=20, bevel=0.0)
+    b.cylinder(r * 1.08, r * 1.08, ph * 0.16, (0, 0, ph * 0.9), p["color"], segments=20, bevel=0.02)
+    b.cylinder(r * 0.98, r * 0.98, 0.02, (0, 0, ph * 0.98), "soil", segments=20, bevel=0.0)
+    for k in range(5):
+        a = k * 1.3
+        b.blob(0.018, (math.cos(a) * r * 0.6, math.sin(a) * r * 0.6, ph + 0.005), "steel" if k % 2 else "pot_cream",
+               subdiv=1, rng=rng)
+    foliage_h = p["height"] - ph
+    trunk_h = foliage_h * 0.3
+    b.cylinder(r * 0.12, r * 0.08, trunk_h + 0.05, (0, 0, ph * 0.95), "wood_dark", segments=8, bevel=0.0)
+    top = p["height"]
+    shades = ["leaf", "leaf_light", "leaf_dark"]
+    n = p["clusters"]
+    spread = r * (1.5 if size != "small" else 1.25)
+    for i in range(n):
+        a = i / n * math.tau + rng.uniform(-0.3, 0.3)
+        ring = 0.0 if i == 0 else rng.uniform(0.35, 0.75)
+        rad = foliage_h * (0.3 if i == 0 else rng.uniform(0.18, 0.25))
+        z_lo = ph + trunk_h * 0.8 + rad * 0.6
+        z = top - rad if i == 0 else rng.uniform(z_lo, top - rad * 1.1)
+        x, y = math.cos(a) * spread * ring, math.sin(a) * spread * ring
+        b.blob(rad, (x, y, z), shades[i % 3], subdiv=2, squash=(1.0, 1.0, 0.85), rng=rng)
+        if i > 0:
+            b.box((0.012, 0.012, z - ph), (x * 0.5, y * 0.5, ph + (z - ph) / 2), "leaf_dark", bevel=0.0, segments=1,
+                  rot_x=-y * 1.2, rot_y=x * 1.2)
+    b.finish()
+
+
+def hex_shelf(cell: float = 0.32, depth: float = 0.16, seed: int = 11) -> None:
+    """Petek duvar rafı: üç altıgen ahşap çerçeve, açık renk arka panolar; içlerinde saksı, kitaplar ve kitap desteği,
+    mum ve çerçeveli küçük fotoğraf, pirinç vazoda kuru dal. Arka yüz +Y (duvara)."""
+    b = Builder("hex_shelf")
+    rng = random.Random(seed)
+    t = 0.035
+    w = cell * math.sqrt(3) / 2
+    lift = cell
+    centers = [(-w, lift), (w, lift), (0.0, lift + cell * 1.5)]
+    for cx, cz in centers:
+        for k in range(6):
+            a = math.radians(60 * k)
+            mx = cx + math.cos(a) * (w - t / 2)
+            mz = cz + math.sin(a) * (w - t / 2)
+            b.box((t, depth, cell + t * 0.6), (mx, 0, mz), "wood", bevel=0.008, rot_y=-a)
+        b.prism(6, cell - t, 0.012, (cx, depth / 2 - 0.006, cz), "wood_light", rot_x=math.pi / 2,
+                bevel=0.0, start_angle=math.radians(30))
+    floor = lambda c: c[1] - w + t * 1.2
+    c0, c1, c2 = centers
+    b.cylinder(0.05, 0.06, 0.08, (c0[0] - 0.03, -0.01, floor(c0)), "terracotta", segments=10)
+    b.blob(0.07, (c0[0] - 0.03, -0.01, floor(c0) + 0.13), "leaf_light", rng=rng)
+    b.blob(0.045, (c0[0] + 0.0, -0.02, floor(c0) + 0.19), "leaf", rng=rng)
+    b.cylinder(0.022, 0.022, 0.06, (c0[0] + 0.1, -0.01, floor(c0)), "cream", segments=8, bevel=0.004)
+    b.box((0.005, 0.005, 0.015), (c0[0] + 0.1, -0.01, floor(c0) + 0.068), "ink", bevel=0.0, segments=1)
+    for i, col in enumerate(["mustard", "sage", "pastel_pink", "pastel_blue"]):
+        hb = 0.17 - (i % 2) * 0.03
+        b.box((0.03, depth * 0.7, hb), (c1[0] - 0.08 + i * 0.035, -0.005, floor(c1) + hb / 2), col, bevel=0.005, segments=1)
+    b.box((0.02, depth * 0.6, 0.11), (c1[0] + 0.07, -0.005, floor(c1) + 0.055), "brass", bevel=0.004, segments=1)
+    b.cylinder(0.035, 0.05, 0.12, (c2[0] - 0.06, -0.01, floor(c2)), "brass", segments=10)
+    for k in range(3):
+        b.box((0.008, 0.008, 0.18), (c2[0] - 0.06 + (k - 1) * 0.02, -0.01, floor(c2) + 0.2), "wood_dark", bevel=0.0,
+              segments=1, rot_y=(k - 1) * 0.3)
+    b.box((0.1, 0.02, 0.12), (c2[0] + 0.06, 0.0, floor(c2) + 0.06), "wood_dark", bevel=0.004, segments=1, rot_x=0.15)
+    b.box((0.075, 0.022, 0.09), (c2[0] + 0.06, -0.003, floor(c2) + 0.062), "pastel_blue", bevel=0.0, segments=1, rot_x=0.15)
+    b.finish()
+
+
+def wall_panel(width: float = 1.2, height: float = 1.0, depth: float = 0.05, slats: int = 9) -> None:
+    """Akustik duvar paneli: keçe zemin üstünde yuvarlak uçlu ahşap çıtalar, alt ve üst koyu çıta, pirinç köşe
+    başlıkları ve panelin önünde küçük asılı raf ile saksı."""
+    b = Builder("wall_panel")
+    b.box((width, 0.02, height), (0, depth / 2 - 0.01, height / 2), "wall_deep", bevel=0.008)
+    gap = width / slats
+    sw = gap * 0.62
+    for i in range(slats):
+        x = -width / 2 + gap * (i + 0.5)
+        b.box((sw, depth - 0.02, height - 0.04), (x, -0.01, height / 2), "wood" if i % 3 else "wood_light",
+              bevel=min(0.02, sw * 0.4), segments=3)
+    for z in (0.02, height - 0.02):
+        b.box((width + 0.04, depth + 0.01, 0.04), (0, -0.005, z), "wood_dark", bevel=0.012)
+        for x in (-width / 2 - 0.01, width / 2 + 0.01):
+            b.box((0.03, depth + 0.02, 0.05), (x, -0.005, z), "brass", bevel=0.006, segments=1)
+    b.box((0.4, 0.14, 0.025), (0.2, -depth / 2 - 0.06, height * 0.45), "wood_dark", bevel=0.006, segments=1)
+    b.cylinder(0.04, 0.035, 0.07, (0.3, -depth / 2 - 0.06, height * 0.45 + 0.0125), "pot_sage", segments=10, bevel=0.005)
+    b.blob(0.05, (0.3, -depth / 2 - 0.06, height * 0.45 + 0.12), "leaf", subdiv=1)
+    b.box((0.03, 0.1, 0.12), (0.1, -depth / 2 - 0.06, height * 0.45 + 0.07), "terracotta", bevel=0.004, segments=1)
+    b.finish()
+
+
 TARGETS = {
     "meeting_table": ("props/meeting_table.glb", meeting_table),
     "reception": ("props/reception.glb", reception),
@@ -645,4 +771,9 @@ TARGETS = {
     "record_player": ("furniture/record_player.glb", record_player),
     "award_case": ("furniture/award_case.glb", award_case),
     "neon_sign": ("furniture/neon_sign.glb", neon_sign),
+    "imak": ("equipment/imak.glb", imak),
+    "plant_small": ("furniture/plant_small.glb", lambda: pot("small")),
+    "plant_medium": ("decor/plant_medium.glb", lambda: pot("medium")),
+    "hex_shelf": ("decor/hex_shelf.glb", hex_shelf),
+    "wall_panel": ("decor/wall_panel.glb", wall_panel),
 }
