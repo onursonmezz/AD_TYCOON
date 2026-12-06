@@ -27,7 +27,7 @@ def _ring(b: Builder, radius: float, thick: float, center, color: str, segments:
 def meeting_table(width: float = 2.4, depth: float = 1.2, height: float = 0.75) -> None:
     """Toplantı masası: koyu kenar bantlı açık meşe tabla, ortada keçe şerit ve priz kutusu, iki sehpa ayak ve ayak
     bağlantısı; üstünde dizüstü bilgisayar, defterler, kalem, su sürahisi ve bardaklar, küçük saksı."""
-    b = Builder("meeting_table")
+    b = Builder("meeting_table", soft=True)
     top = 0.06
     b.box((width, depth, top), (0, 0, height - top / 2), "wood_dark", bevel=0.03, segments=3)
     b.box((width - 0.06, depth - 0.06, top + 0.004), (0, 0, height - top / 2), "wood_light", bevel=0.02, segments=2)
@@ -59,7 +59,7 @@ def meeting_table(width: float = 2.4, depth: float = 1.2, height: float = 0.75) 
 def reception() -> None:
     """Resepsiyon bankosu: önde (-Y, ziyaretçi) ahşap çıtalı panel ve krem taş üst tabla, kaide; arkada çalışma
     tablası, ekran, klavye, telefon, zil, evrak tepsisi, kalemlik ve saksı; önde pirinç logo plakası."""
-    b = Builder("reception")
+    b = Builder("reception", soft=True)
     w, d = 2.4, 0.8
     b.box((w, 0.14, 0.1), (0, -d / 2 + 0.07, 0.05), "wood_dark", bevel=0.01, segments=1)
     b.box((w, 0.1, 1.0), (0, -d / 2 + 0.07, 0.6), "wood", bevel=0.015)
@@ -100,7 +100,7 @@ def reception() -> None:
 def sideboard() -> None:
     """Alçak dolap: ince sivri ayaklar, koyu ahşap gövde, dört çerçeveli kapak ve yuvarlak pirinç topuz; üstünde
     kitap sırası, iki kitap arası destek, çiçekli vazo ve çerçeveli fotoğraf."""
-    b = Builder("sideboard")
+    b = Builder("sideboard", soft=True)
     w, d, h = 2.0, 0.45, 0.75
     leg = 0.14
     for x in (-w / 2 + 0.1, w / 2 - 0.1):
@@ -135,7 +135,7 @@ def sideboard() -> None:
 def foosball() -> None:
     """Langırt: kalın yan panelli ahşap kasa, çizgili yeşil saha, iki kale, çapraz bağlantılı dört ayak, sekiz çubukta
     başlı oyuncular, iki yanda kauçuk saplar, ortada top ve iki yanda sayı boncukları. Uzun kenar x."""
-    b = Builder("foosball")
+    b = Builder("foosball")  # K-179: yüzlerce küçük parça; yumuşatma üçgen sınırını aşıyor, gövdede elle pah var
     w, d, h = 1.4, 0.75, 0.9
     for x in (-w / 2 + 0.09, w / 2 - 0.09):
         for y in (-d / 2 + 0.09, d / 2 - 0.09):
@@ -183,7 +183,7 @@ def foosball() -> None:
 def toilet() -> None:
     """Klozet: yuvarlatılmış ayak, oval çanak (gövdeden geniş), krem oturak halkası, açık kapak rezervuara yaslı,
     rezervuar kapağı ve krom çift basmalı düğme, yanda duvar tarafında kâğıt askısı."""
-    b = Builder("toilet")
+    b = Builder("toilet", soft=True)
     b.cylinder(0.12, 0.15, 0.3, (0, -0.05, 0), "white_soft", segments=16, bevel=0.03)
     b.cylinder(0.2, 0.17, 0.1, (0, -0.07, 0.28), "white_soft", segments=18, bevel=0.03)
     _ring(b, 0.165, 0.035, (0, -0.07, 0.395), "cream", segments=18)
@@ -202,7 +202,7 @@ def toilet() -> None:
 def wc_basin() -> None:
     """Lavabo: ayaklı porselen gövde, yuvarlatılmış çanak, krom batarya ve kol; üstte ahşap çerçeveli ayna, rafta
     sabunluk ve diş fırçası bardağı, yanda havlu askısı ve havlu."""
-    b = Builder("wc_basin")
+    b = Builder("wc_basin", soft=True)
     b.cylinder(0.09, 0.07, 0.7, (0, 0.05, 0), "white_soft", segments=14, bevel=0.01)
     b.box((0.5, 0.38, 0.14), (0, 0.0, 0.79), "white_soft", bevel=0.06, segments=3)
     b.box((0.38, 0.24, 0.03), (0, -0.01, 0.855), "water_blue", bevel=0.01, segments=1)
@@ -223,7 +223,7 @@ def wc_basin() -> None:
 def treadmill() -> None:
     """Koşu bandı: önde kapaklı motor gövdesi, kenar basamaklı kaymaz bant, yan korkuluklar, kavisli dikmeler, ekranlı
     ve düğmeli konsol, bardaklık. Koşan -Y'ye bakar."""
-    b = Builder("treadmill")
+    b = Builder("treadmill", soft=True)
     w, d = 0.8, 1.9
     b.box((w, d - 0.2, 0.1), (0, 0.12, 0.08), "charcoal", bevel=0.02)
     for x in (-w / 2 + 0.06, w / 2 - 0.06):
@@ -250,7 +250,7 @@ def treadmill() -> None:
 def exercise_bike() -> None:
     """Kondisyon bisikleti: tekerlekli ön ayak ve arka ayak, kalın gövde borusu, önde kapaklı volan, krank ve pedallar,
     minderli sele, kavisli gidon ve küçük ekran. Süren -Y'ye bakar."""
-    b = Builder("exercise_bike")
+    b = Builder("exercise_bike", soft=True)
     for y, wheels in ((-0.44, True), (0.44, False)):
         b.box((0.55, 0.08, 0.05), (0, y, 0.035), "charcoal", bevel=0.02)
         for x in (-0.25, 0.25):
@@ -281,7 +281,7 @@ def exercise_bike() -> None:
 def basket_hoop() -> None:
     """Basket potası: ağırlıklı kaide, öne eğilen dirsekli direk ve sünger kaplama, kenarı kırmızı beyaz pano ve iç
     kare, turuncu çember, örgü file, pano altında koruma."""
-    b = Builder("basket_hoop")
+    b = Builder("basket_hoop", soft=True)
     b.box((0.9, 1.0, 0.18), (0, 0.3, 0.09), "charcoal", bevel=0.04)
     b.box((0.7, 0.8, 0.04), (0, 0.3, 0.2), "ink", bevel=0.01, segments=1)
     b.box((0.16, 0.16, 2.3), (0, 0.45, 1.33), "steel", bevel=0.025)
@@ -308,7 +308,7 @@ def basket_hoop() -> None:
 def stall_partition() -> None:
     """Tuvalet bölmesi: krem laminat panel, alüminyum üst ray ve kenar profili, kromlu ayaklar, askılık ve dolu/boş
     göstergesi."""
-    b = Builder("stall_partition")
+    b = Builder("stall_partition", soft=True)
     length, t, h = 1.3, 0.05, 1.8
     b.box((length - 0.04, t, h - 0.17), (0, 0, 0.15 + (h - 0.17) / 2), "wall_cream", bevel=0.012, segments=1)
     b.box((length, t + 0.012, 0.035), (0, 0, h - 0.0175), "steel", bevel=0.005, segments=1)
@@ -347,7 +347,7 @@ def _cabinet2(b: Builder, width: float = 0.48, depth: float = 0.46, height: floa
 def tea_urn() -> None:
     """Semaver: kulplu pirinç gövde, kapak topuzu, ön musluk, üstte demlik; yanda tepside tabaklı ince belli çay
     bardakları, şekerlik ve kaşık."""
-    b = Builder("tea_urn")
+    b = Builder("tea_urn", soft=True)
     top = _cabinet2(b)
     b.cylinder(0.07, 0.09, 0.04, (0, 0.06, top), "brass", segments=14)
     b.cylinder(0.12, 0.1, 0.18, (0, 0.06, top + 0.04), "brass", segments=18, bevel=0.02)
@@ -373,7 +373,7 @@ def tea_urn() -> None:
 def filter_coffee() -> None:
     """Filtre kahve: su haznesi pencereli kömür gövde, yeşil ışıklı düğme, kulplu cam sürahi ve kahve, ısıtıcı
     plaka; yanında kupa askısı, kupalar ve kahve paketi."""
-    b = Builder("filter_coffee")
+    b = Builder("filter_coffee", soft=True)
     top = _cabinet2(b)
     x0 = -0.07
     b.box((0.2, 0.2, 0.03), (x0, 0.03, top + 0.015), "charcoal", bevel=0.01)
@@ -398,7 +398,7 @@ def filter_coffee() -> None:
 def espresso() -> None:
     """Espresso: kırmızı bantlı paslanmaz gövde, iki grup başlığı ve kollu portafiltre, çift manometre, buhar çubuğu,
     ızgaralı damlama tepsisi, üstte fincan ısıtıcıda fincanlar; yanında hazneli değirmen."""
-    b = Builder("espresso")
+    b = Builder("espresso", soft=True)
     top = _cabinet2(b)
     b.box((0.32, 0.26, 0.24), (-0.04, 0.07, top + 0.12), "steel", bevel=0.03, segments=3)
     b.box((0.33, 0.02, 0.05), (-0.04, -0.065, top + 0.2), "red", bevel=0.012)
@@ -422,7 +422,7 @@ def espresso() -> None:
 def water_cooler() -> None:
     """Su sebili: panelli beyaz gövde, girintili musluk yuvası ve sıcak/soğuk musluk, ızgaralı damlama tepsisi,
     yanda bardak tüpü, üstte kapaklı mavi damacana (bilezikli)."""
-    b = Builder("water_cooler")
+    b = Builder("water_cooler", soft=True)
     b.box((0.32, 0.32, 0.86), (0, 0, 0.43), "white_soft", bevel=0.04, segments=3)
     b.box((0.26, 0.02, 0.3), (0, -0.162, 0.28), "cream", bevel=0.01, segments=1)
     for k in range(5):
@@ -464,7 +464,7 @@ def _board_stand2(b: Builder, width: float, board_color: str, frame_color: str) 
 def whiteboard() -> None:
     """Beyaz tahta: alüminyum çerçeve, çubuk grafik ve ok çizimi, karalama satırları, mıknatıslar, yapışkan notlar;
     altta kalem rafında kalemler ve silgi."""
-    b = Builder("whiteboard")
+    b = Builder("whiteboard", soft=True)
     y, z0, z1 = _board_stand2(b, 1.5, "white_soft", "steel")
     for i, hgt in enumerate((0.12, 0.2, 0.16, 0.28)):
         b.box((0.07, 0.006, hgt), (-0.45 + i * 0.1, y, z0 + 0.12 + hgt / 2), ("water_blue", "sage", "terracotta", "mustard")[i],
@@ -490,7 +490,7 @@ def whiteboard() -> None:
 def mood_board() -> None:
     """İlham panosu: ahşap çerçeveli mantar, beyaz kenarlı polaroidler, dergi kesikleri, renk kartelası, iple bağlı
     iğneler, köşede kurutulmuş çiçek."""
-    b = Builder("mood_board")
+    b = Builder("mood_board", soft=True)
     y, z0, z1 = _board_stand2(b, 1.5, "cork", "wood")
     rng = random.Random(9)
     cols = ["pastel_blue", "pastel_pink", "pastel_mint", "pastel_yellow", "sage", "terracotta"]
@@ -519,7 +519,7 @@ def mood_board() -> None:
 def record_player() -> None:
     """Pikap dolabı: konik ayaklı ahşap dolap, önde iki hoparlör ızgarası, ortada plak bölmesi ve plaklar, üstte
     pikap (döner tabla, plak, ton kolu, düğmeler) ve yanında plak kapağı."""
-    b = Builder("record_player")
+    b = Builder("record_player", soft=True)
     w, d, h = 1.0, 0.46, 0.66
     for x in (-w / 2 + 0.08, w / 2 - 0.08):
         for y in (-d / 2 + 0.08, d / 2 - 0.08):
@@ -552,7 +552,7 @@ def record_player() -> None:
 def award_case() -> None:
     """Ödül vitrini: koyu ahşap kasa, cam kapak çerçevesi ve pirinç kulp, raf altı ışık bantları, pirinç raf kenarları;
     çeşitli kupalar (çift kulplu, yıldızlı), plaketler ve madalya."""
-    b = Builder("award_case")
+    b = Builder("award_case", soft=True)
     w, d, h = 1.0, 0.45, 1.8
     b.box((w, d, 0.12), (0, 0, 0.06), "wood_dark", bevel=0.02)
     b.box((w + 0.04, d + 0.03, 0.08), (0, 0, h - 0.04), "wood_dark", bevel=0.02)
@@ -598,7 +598,7 @@ def award_case() -> None:
 def neon_sign() -> None:
     """Neon tabela: ayaklı ahşap kaide, koyu yeşil pano ve çerçevesi, mesafe vidalarıyla takılı pembe ampul biçimli
     neon tüp, arka kablo ve güç kutusu."""
-    b = Builder("neon_sign")
+    b = Builder("neon_sign", soft=True)
     b.box((0.9, 0.4, 0.06), (0, 0, 0.03), "wood_light", bevel=0.02)
     b.box((0.86, 0.36, 0.02), (0, 0, 0.065), "wood", bevel=0.005, segments=1)
     for x in (-0.3, 0.3):
@@ -612,11 +612,11 @@ def neon_sign() -> None:
         a0 = math.radians(-50) + (math.radians(280) / n) * (k + 0.5)
         seg = 2 * r * math.sin(math.radians(280) / n / 2) + 0.012
         b.box((seg, tube, tube), (cx + math.cos(a0) * r, y, cz + math.sin(a0) * r), "neon_pink", bevel=0.012,
-              segments=2, rot_y=-(a0 + math.pi / 2))
+              segments=1, rot_y=-(a0 + math.pi / 2))
     for x in (-0.1, 0.1):
-        b.box((tube, tube, 0.16), (x, y, cz - r * 0.8 - 0.06), "neon_pink", bevel=0.012, segments=2)
+        b.box((tube, tube, 0.16), (x, y, cz - r * 0.8 - 0.06), "neon_pink", bevel=0.012, segments=1)
     for i in range(3):
-        b.box((0.22 - i * 0.03, tube, tube), (0, y, 0.6 - i * 0.05), "neon_pink", bevel=0.012, segments=2)
+        b.box((0.22 - i * 0.03, tube, tube), (0, y, 0.6 - i * 0.05), "neon_pink", bevel=0.012, segments=1)
     b.box((tube, tube, 0.14), (0, y, cz - 0.02), "neon_pink", bevel=0.012, segments=2, rot_y=0.4)
     for (x, z) in ((-0.2, 0.92), (0.2, 0.92), (0, 1.12), (0, 0.55)):
         b.cylinder(0.01, 0.01, 0.03, (x, 0.02, z), "steel", segments=6, bevel=0.0)
@@ -630,7 +630,7 @@ def neon_sign() -> None:
 def imak() -> None:
     """2010'lar hepsi-bir-arada: alüminyum ayak, ince beyaz ekran ve alt çene, kamera noktası, ekranda masaüstü
     pencereleri; önde ince klavye, fare ve mantar fare altlığı."""
-    b = Builder("imak")
+    b = Builder("imak", soft=True)
     b.box((0.2, 0.16, 0.012), (0, 0.02, 0.006), "steel", bevel=0.004, segments=1)
     b.box((0.08, 0.02, 0.16), (0, 0.06, 0.09), "steel", bevel=0.006, rot_x=0.15)
     b.box((0.55, 0.03, 0.33), (0, 0.02, 0.12 + 0.165), "white_soft", bevel=0.012)
@@ -658,7 +658,7 @@ def pot(size: str = "small", seed: int = 3) -> None:
     """Saksıda bitki: tabaklı konik saksı, ağız bileziği ve süs bandı, toprakta çakıllar, gövde ve kümelere uzanan dallar,
     tombul yaprak kümeleri."""
     p = POT2[size]
-    b = Builder("plant_" + size)
+    b = Builder("plant_" + size, soft=True)
     rng = random.Random(seed + len(size))
     r = p["radius"]
     ph = p["pot_h"]
@@ -695,7 +695,7 @@ def pot(size: str = "small", seed: int = 3) -> None:
 def hex_shelf(cell: float = 0.32, depth: float = 0.16, seed: int = 11) -> None:
     """Petek duvar rafı: üç altıgen ahşap çerçeve, açık renk arka panolar; içlerinde saksı, kitaplar ve kitap desteği,
     mum ve çerçeveli küçük fotoğraf, pirinç vazoda kuru dal. Arka yüz +Y (duvara)."""
-    b = Builder("hex_shelf")
+    b = Builder("hex_shelf", soft=True)
     rng = random.Random(seed)
     t = 0.035
     w = cell * math.sqrt(3) / 2
@@ -732,7 +732,7 @@ def hex_shelf(cell: float = 0.32, depth: float = 0.16, seed: int = 11) -> None:
 def wall_panel(width: float = 1.2, height: float = 1.0, depth: float = 0.05, slats: int = 9) -> None:
     """Akustik duvar paneli: keçe zemin üstünde yuvarlak uçlu ahşap çıtalar, alt ve üst koyu çıta, pirinç köşe
     başlıkları ve panelin önünde küçük asılı raf ile saksı."""
-    b = Builder("wall_panel")
+    b = Builder("wall_panel", soft=True)
     b.box((width, 0.02, height), (0, depth / 2 - 0.01, height / 2), "wall_deep", bevel=0.008)
     gap = width / slats
     sw = gap * 0.62

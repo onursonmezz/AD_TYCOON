@@ -2520,3 +2520,16 @@ Modeller işinin üçüncü grubu (Orgo: "Evet, devam et"). `models_detail.py`'d
   eşyalarının çoğu Tripo modelleri; dokunulmadı. Tablo, pencere, tente K-175'te yeni yapılmıştı.
 - **Performans (5. ofis):** ort. 9,4 ms (%99 13,9 ms). Model denetimi 139/139.
 - **Görüntü:** `docs/screenshots/gorunum/susler_once_sonra.png`.
+
+## K-179 — Yumuşak köşeler (2026-12-06)
+Orgo: "bu yaptığın modellerde texture eksikliği … ve keskin köşeleri olması" gözüne batıyor; köşelerle başlandı
+(dokular için ChatGPT listesi `art/malzeme_dokulari_listesi.pdf` ve rehber 6.1'de; dokular gelince ayrı iş).
+- **`Builder(soft=True)` (`tools/blender/common.py`):** her kutu ve silindirin keskin kenarı parçanın en küçük ölçüsü
+  × 0,35 kadar (en çok 9 cm) yuvarlanır; 8 cm'den küçük parçalar tek basamaklı pah alır (üçgen şişmesin), 3 cm'den
+  ince çizgi/etiket parçaları düz kalır. Sayılar `SOFT_*` sabitlerinde.
+- **Kapsam:** kodla yapılmış bütün oda eşyaları, mobilyalar, süsler, merdiven, asansör, tablo, pencere, tente
+  (`models_rooms.py`, `models_detail.py`, 36 model). Langırt ve ağırlık rafı yüzlerce küçük parçadan oluştuğu için
+  yumuşatılmadı (üçgen sınırını aşıyordu); gövdelerinde zaten elle pah var. Neon tüplerde tek basamak.
+- **Denetim:** 139/139 model sınırlar içinde. **Performans (5. ofis):** ort. 10,4 ms (önce 9,4), %99 13,6 ms;
+  hedef 16,7 ms.
+- **Görüntü:** `docs/screenshots/gorunum/yumusak_kose_once_sonra.png`.

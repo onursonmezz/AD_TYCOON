@@ -159,11 +159,22 @@ def reset() -> None:
     _MATERIAL = None
 
 
+# K-179 yumuşak köşe: soft=True Builder'larda her kutu ve silindirin keskin kenarı en az parçanın en küçük ölçüsü
+# × SOFT_FRAC kadar (en çok SOFT_CAP m) yuvarlanır. SOFT_MIN'den ince parçalar (çizgi, etiket) düz kalır.
+SOFT_FRAC = 0.35
+SOFT_CAP = 0.09
+SOFT_MIN = 0.03
+SOFT_SEGMENTS = 2
+# Bu ölçüden küçük parçalarda tek basamaklı pah (üçgen sayısı şişmesin: oyuncu, dambıl, düğme).
+SOFT_ROUND_FROM = 0.08
+
+
 class Builder:
     """Parçaları tek bir bmesh'te toplar; her parça kendi renk karesine eşlenir."""
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, soft: bool = False):
         self.name = name
+        self.soft = soft
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
 
@@ -193,6 +204,9 @@ class Builder:
              @ Matrix.Diagonal(Vector((*size, 1.0))))
         bmesh.ops.transform(self.bm, matrix=m, verts=verts)
         faces = {f for v in verts for f in v.link_faces}
+        if self.soft and min(size) >= SOFT_MIN:
+            bevel = max(bevel, min(min(size) * SOFT_FRAC, SOFT_CAP))
+            segments = max(segments, SOFT_SEGMENTS) if min(size) >= SOFT_ROUND_FROM else max(segments, 1)
         bevel = min(bevel, min(size) * 0.45)
         self._paint(faces, color)  # bevel yeni yüzlere aynı UV'yi aktarır
         self._bevel(verts, bevel, segments)
@@ -207,6 +221,9 @@ class Builder:
         bmesh.ops.translate(self.bm, vec=Vector(center_bottom) + Vector((0, 0, height * 0.5)), verts=verts)
         faces = {f for v in verts for f in v.link_faces}
         self._paint(faces, color)  # bevel yeni yüzlere aynı UV'yi aktarır
+        if self.soft and height >= SOFT_MIN:
+            bevel = max(bevel, min(min(radius_bottom, radius_top, height) * SOFT_FRAC, SOFT_CAP))
+            bevel_segments = max(bevel_segments, SOFT_SEGMENTS) if min(radius_bottom, radius_top) * 2 >= SOFT_ROUND_FROM else max(bevel_segments, 1)
         self._bevel(verts, min(bevel, height * 0.3), bevel_segments)
         return verts
 
