@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## Ofis eşyaları daha ayrıntılı (2026-12-06)
+- Toplantı masası, resepsiyon, alçak dolap, langırt, klozet, lavabo, koşu bandı, kondisyon bisikleti, basket potası ve tuvalet bölmesi yeniden yapıldı; üstlerinde ve üzerlerinde küçük ayrıntılar var (dizüstü, defter, vazo, logo plakası, kale, file vb.).
+- Toplantı masası ve langırt artık olması gereken boyda (önceden küçülüyordu).
+- Önce/sonra: docs/screenshots/gorunum/modeller_once_sonra.png
+- Nasıl test ederim:
+  1. F9 ile pasaja geç: toplantı masasında dizüstü ve defterler, oyun odasında langırtın kaleleri ve sapları görünmeli.
+  2. Plazaya geç: resepsiyon bankosunda çıtalı ön yüz, logo plakası ve zil görünmeli.
+  3. Kampüse geç: spor salonundaki koşu bandı ve bisiklet, basket potası ve WC eşyaları ayrıntılı görünmeli.
+
 ## Duvar giydirme, dekor ve dış cephe (2026-12-06)
 - Odaları ayıran duvarların iki yüzünde de o odanın duvar kâğıdı var; duvarların dibinde süpürgelik, üstlerinde aplik lambalar ve çerçeveli tablolar.
 - Koridorlarda yolluk, toplantı masalarının altında halı; köşelerde daha çok ve daha çeşitli bitki.

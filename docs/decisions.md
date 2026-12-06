@@ -2470,3 +2470,22 @@ K-174'teki beş maddelik planın 3–5. maddeleri (Orgo: "Önce görünüş 3-5"
 - **Yeni modeller (`models_rooms.py`):** `wall_art_a/b/c`, `runner`, `rug_rect`, `window`, `awning`.
 - **Performans (5. ofis, 60 çalışan):** ort. 10,0 ms (K-174'te 9,3), %99 12,1 ms; hedef 16,7 ms.
 - **Görüntüler:** `docs/screenshots/gorunum/ofis_3_ornek_ve_giydirme.png`, `ofis_5_ornek_ve_giydirme.png`.
+
+## K-176 — Ofis eşyası modelleri ayrıntılandı (2026-12-06)
+Orgo: "modelleri tekrar elden geçir daha detaylı yap"; sıra: önce kamera/ışık (K-174), görünüş (K-175), sonra
+modeller; ilk grup ofis eşyaları.
+- **Kapsam:** kodla (Blender betiği) yapılmış ofis eşyaları ikinci sürüme geçti (`tools/blender/models_detail.py`,
+  aynı adla `build_all.py` TARGETS'ta öncekilerin yerine): toplantı masası, resepsiyon, alçak dolap, langırt, klozet,
+  lavabo, koşu bandı, kondisyon bisikleti, basket potası, tuvalet bölmesi. Masa, sandalye, kanepe, kitaplık ve
+  mutfak lavabosu Tripo'dan gelen dokulu modeller; dokunulmadı.
+- **Ayrıntılar:** masa üstünde dizüstü, defter, kalem, sürahi, bardak, saksı; resepsiyonda çıtalı panel, pirinç logo
+  plakası, taş tabla, zil, telefon, evrak; dolapta sivri ayaklar, çerçeveli kapak, topuz, kitaplar, çiçekli vazo;
+  langırtta kale, saha çizgileri, başlı oyuncular, kauçuk saplar, sayı boncukları, çapraz ayak bağı; klozette oturak
+  halkası, kapak, çift basmalı düğme, kâğıt askısı; lavaboda çerçeveli ayna, raf, sabunluk, havlu; spor aletlerinde
+  konsol, bardaklık, volan kapağı, pedal; potada pano çizgileri, file, sünger kaplama.
+- **Ölçü düzeltmesi:** `models.json` boyları modellerin gerçek boyuyla eşitlendi (ör. masa 0,75 → 0,98 m: üstündeki
+  sürahi dahil). Eskiden boy kısa yazıldığı için model orantılı küçülüyordu (toplantı masası, langırt). Oyun odasında
+  langırtın alanı sapları da kapsıyor (1,4 × 1,14 m).
+- **Performans (5. ofis):** ort. 9,3 ms. Model denetimi 139/139 sorunsuz.
+- **Araç:** `model_preview.tscn -- --close --only=props.` (ölçü küpsüz yakın çekim).
+- **Görüntü:** `docs/screenshots/gorunum/modeller_once_sonra.png` (her model için önce | sonra).

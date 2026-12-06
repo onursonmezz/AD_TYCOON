@@ -21,7 +21,7 @@
 				"items": [{ "kind": "toilet", "rect": [13.2, 0.15, 0.45, 0.7] }, { "kind": "wc_basin", "rect": [12.2, 0.1, 0.5, 0.4] }] },
 			{ "type": "corridor", "rect": [0, 3.5, 14, 2], "open": true },
 			{ "type": "game_room", "rect": [0, 5.5, 5, 3.5], "door": "n", "door_at": 2.8,
-				"items": [{ "kind": "rug", "rect": [0.9, 5.95, 2.6, 2.2] }, { "kind": "foosball", "rect": [1.5, 6.65, 1.4, 0.75], "spots": "lounge" },
+				"items": [{ "kind": "rug", "rect": [0.9, 5.95, 2.6, 2.2] }, { "kind": "foosball", "rect": [1.5, 6.5, 1.4, 1.14], "spots": "lounge" },
 					{ "kind": "dartboard", "rect": [4.85, 6.6, 0.06, 0.62], "turn": 270 },
 					{ "kind": "sofa", "rect": [1.25, 8.1, 1.9, 0.8], "turn": 180, "spots": "lounge" }] },
 			{ "type": "manager", "rect": [5, 5.5, 3.5, 3.5], "door": "n", "door_at": 7.3,

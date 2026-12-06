@@ -3,12 +3,15 @@ extends Node3D
 ## yanında çizer ve PNG kaydeder. Pencere açar.
 ## Çalıştırma: godot --path . res://tools/model_preview.tscn -- --out=art/previews [--samples]
 ## --samples: gerçek model yerine deneme modelleri (tools/sample_models.gd).
+## --close: ölçü küpü ve beklenen kutu olmadan yakından (K-176 önce/sonra). --only=props.: adı bununla başlayanlar.
 
 const Checker: GDScript = preload("res://tools/model_checker.gd")
 const Samples: GDScript = preload("res://tools/sample_models.gd")
 
 var _out: String = "res://art/previews"
 var _stage: Node3D
+var _close: bool = false
+var _only: String = ""
 
 
 func _ready() -> void:
@@ -18,6 +21,10 @@ func _ready() -> void:
 			_out = arg.trim_prefix("--out=")
 		elif arg == "--samples":
 			samples = true
+		elif arg == "--close":
+			_close = true
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=")
 	if not _out.begins_with("res://") and not _out.begins_with("user://") and not _out.is_absolute_path():
 		_out = "res://" + _out
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
@@ -51,6 +58,8 @@ func _run() -> void:
 	var data: GameData = DataDB.data
 	var count: int = 0
 	for slot: Dictionary in Checker.slots(data):
+		if not _only.is_empty() and not str(slot["name"]).begins_with(_only):
+			continue
 		if not ModelLibrary.exists(str(slot["rel"])):
 			continue
 		if _stage != null:
@@ -63,15 +72,22 @@ func _run() -> void:
 		_stage.add_child(model)
 		# Beklenen kutu (ince çerçeve yerine yarı saydam) ve 1 m'lik ölçü küpü.
 		var ghost: MeshInstance3D = OfficeDressing.box(_stage, Vector3(0, h * 0.5, 0), Vector3(fp.x, h, fp.y), Color(0.3, 0.75, 0.4))
+		ghost.visible = not _close
 		var mat: StandardMaterial3D = ghost.material_override
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(0.3, 0.75, 0.4, 0.15)
 		var span: float = maxf(maxf(fp.x, fp.y), h)
-		OfficeDressing.box(_stage, Vector3(-maxf(fp.x, 1.0) * 0.5 - 0.9, 0.5, 0), Vector3.ONE, Color(0.78, 0.4, 0.29))
+		if not _close:
+			OfficeDressing.box(_stage, Vector3(-maxf(fp.x, 1.0) * 0.5 - 0.9, 0.5, 0), Vector3.ONE, Color(0.78, 0.4, 0.29))
 		var cam: Camera3D = Camera3D.new()
 		_stage.add_child(cam)
-		cam.position = Vector3(span * 0.9 + 0.6, span * 0.8 + 0.7, span * 1.2 + 1.6)
-		cam.look_at(Vector3(-0.4, h * 0.45, 0))
+		if _close:
+			cam.fov = 35.0
+			cam.position = Vector3(span * 0.75, span * 0.75 + 0.2, span * 1.35 + 0.3)
+			cam.look_at(Vector3(0, h * 0.45, 0))
+		else:
+			cam.position = Vector3(span * 0.9 + 0.6, span * 0.8 + 0.7, span * 1.2 + 1.6)
+			cam.look_at(Vector3(-0.4, h * 0.45, 0))
 		cam.current = true
 		for i: int in 3:
 			await get_tree().process_frame
