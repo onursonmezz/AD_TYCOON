@@ -13,6 +13,15 @@
 		"wall_stripes": {},
 		"ground_grass": {},
 		"ground_cobble": {},
-		"ground_asphalt": {}
+		"ground_asphalt": {},
+		"mat_wood": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_metal": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_fabric": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_ceramic": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_paint": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_clay": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_stone": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_leaf": { "grade": { "sat": 0.0, "val": 1.0 } },
+		"mat_cork": { "grade": { "sat": 0.0, "val": 1.0 } }
 	}
 }

@@ -102,5 +102,108 @@
 		"game_room": [0.62, 0.72, 0.52], "stairs": [0.8, 0.8, 0.8], "gym": [0.55, 0.62, 0.7], "archive": [0.6, 0.48, 0.36],
 		"court": [0.92, 0.9, 0.85], "garden": [0.75, 0.85, 0.7]
 	},
-	"ground": { "grass": [0.33, 0.47, 0.24], "pattern": "grass", "texture": "ground_grass", "tile": 5.5, "tint": [0.86, 0.88, 0.8], "margin": [90.0, 90.0], "town_pad": 60.0 }
+	"ground": { "grass": [0.33, 0.47, 0.24], "pattern": "grass", "texture": "ground_grass", "tile": 5.5, "tint": [0.86, 0.88, 0.8], "margin": [90.0, 90.0], "town_pad": 60.0 },
+	"surface_detail": {
+		"_aciklama": "K-180: kodla yapılmış modellerin renk karelerine malzeme dokusu (SurfaceDetail). colors: palet karesi adı → malzeme; materials: doku dosyası, tile (bir tekrarın metre boyu), contrast (desenin rengi değiştirme gücü), roughness. folders: dokulanan model klasörleri.",
+		"enabled": true,
+		"palette": "res://assets/textures/palette.png",
+		"texture_size": 512,
+		"roughness": 0.9,
+		"blend_sharpness": 4,
+		"folders": [
+			"props",
+			"furniture",
+			"decor",
+			"equipment"
+		],
+		"materials": {
+			"wood": {
+				"texture": "mat_wood",
+				"tile": 0.9,
+				"contrast": 0.07,
+				"roughness": 0.75
+			},
+			"metal": {
+				"texture": "mat_metal",
+				"tile": 0.5,
+				"contrast": 0.05,
+				"roughness": 0.45
+			},
+			"fabric": {
+				"texture": "mat_fabric",
+				"tile": 0.25,
+				"contrast": 0.08,
+				"roughness": 1
+			},
+			"ceramic": {
+				"texture": "mat_ceramic",
+				"tile": 0.8,
+				"contrast": 0.012,
+				"roughness": 0.3
+			},
+			"paint": {
+				"texture": "mat_paint",
+				"tile": 1.2,
+				"contrast": 0.02,
+				"roughness": 0.85
+			},
+			"clay": {
+				"texture": "mat_clay",
+				"tile": 0.5,
+				"contrast": 0.07,
+				"roughness": 0.95
+			},
+			"stone": {
+				"texture": "mat_stone",
+				"tile": 0.6,
+				"contrast": 0.06,
+				"roughness": 0.6
+			},
+			"leaf": {
+				"texture": "mat_leaf",
+				"tile": 0.35,
+				"contrast": 0.12,
+				"roughness": 0.8
+			},
+			"cork": {
+				"texture": "mat_cork",
+				"tile": 0.3,
+				"contrast": 0.1,
+				"roughness": 1
+			}
+		},
+		"colors": {
+			"wood": "wood",
+			"wood_light": "wood",
+			"wood_dark": "wood",
+			"steel": "metal",
+			"charcoal": "metal",
+			"brass": "metal",
+			"ink": "metal",
+			"white_soft": "ceramic",
+			"cream": "paint",
+			"wall_cream": "paint",
+			"pot_cream": "clay",
+			"pastel_blue": "paint",
+			"pastel_yellow": "paint",
+			"pastel_mint": "paint",
+			"wall_deep": "paint",
+			"lamp_green": "paint",
+			"beige_pc": "paint",
+			"red": "paint",
+			"mustard": "fabric",
+			"sage": "fabric",
+			"pastel_pink": "fabric",
+			"denim": "fabric",
+			"terracotta": "clay",
+			"terracotta_dark": "clay",
+			"pot_sage": "clay",
+			"soil": "clay",
+			"leaf": "leaf",
+			"leaf_light": "leaf",
+			"leaf_dark": "leaf",
+			"cork": "cork",
+			"plaster": "stone"
+		}
+	}
 }

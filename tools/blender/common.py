@@ -121,6 +121,14 @@ def write_palette() -> str:
     return PALETTE_PATH
 
 
+def write_palette_names() -> None:
+    """Karelerin adları sırayla (assets/textures/palette_names.json): oyun her kareye malzeme dokusu eşler (K-180)."""
+    import json
+    path = os.path.join(os.path.dirname(PALETTE_PATH), "palette_names.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps([name for name, _ in PALETTE], separators=(",", ":")) + "\n")
+
+
 def uv_of(color: str) -> tuple:
     """Renk karesinin merkezi (UV, alttan yukarı)."""
     i = _INDEX[color]
@@ -136,6 +144,7 @@ def material():
         return _MATERIAL
     if not os.path.exists(PALETTE_PATH):
         write_palette()
+    write_palette_names()
     mat = bpy.data.materials.new("palette")
     mat.use_nodes = True
     nodes = mat.node_tree.nodes

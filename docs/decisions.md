@@ -2535,3 +2535,23 @@ Orgo: "bu yaptığın modellerde texture eksikliği … ve keskin köşeleri olm
 - **Denetim:** 139/139 model sınırlar içinde. **Performans (5. ofis):** ort. 10,4 ms (önce 9,4), %99 13,6 ms;
   hedef 16,7 ms.
 - **Görüntü:** `docs/screenshots/gorunum/yumusak_kose_once_sonra.png`.
+
+## K-180 — Malzeme dokuları (2026-12-06)
+Orgo'nun ChatGPT'ye ürettirdiği 9 doku (`mat_wood/metal/fabric/ceramic/paint/clay/stone/leaf/cork`, açık ve sade,
+dikişsiz) kodla yapılmış eşyalara işlendi.
+- **Hazırlama:** `art/incoming/textures/mat_*.png` → `tools/prepare_textures.gd` (`texture_prep.json`, tamamen gri:
+  sat 0) → `assets/textures/surfaces/`. Renk dokudan değil paletten gelir; doku yalnızca açık/koyu desen verir.
+- **Gölgelendirici (`src/world/surface_detail.gdshader`, `SurfaceDetail`):** modeller tek "palette" malzemesi
+  kullandığı için her parçanın renk karesi UV'den bulunur ve kareye bağlı malzemenin dokusu modelin kendi ekseninde
+  üç yönden (triplanar) döşenir; masa döndürülse de damar masayla döner, ölçeklenince sünmez. Dokunun parlaklığı
+  ortalama ve sapmasına göre normalleştirilir; `contrast` bir sapmalık desenin rengi yüzde kaç değiştireceğidir
+  (ahşap 0,07, porselen 0,012). Malzeme pürüzlülüğü de buradan (metal ve porselen daha parlak).
+- **Eşleme `data/look.json` "surface_detail":** palet karesi adı → malzeme (`colors`); kare sırası Blender'ın yazdığı
+  `assets/textures/palette_names.json` (common.write_palette_names). Tek renk birden çok malzemede kullanılıyorsa
+  (krem: kapak ve saksı) en yaygın olan seçildi; değiştirmek için yalnız `colors`.
+- **Kapsam:** `props`, `furniture`, `decor`, `equipment` klasörleri; mahalle (town/street) ve yaprak kartlı ağaç
+  dokunmaz. Tripo modellerinin kendi dokusu var, onlar değişmez (malzemeleri "palette" değil).
+- Model önbelleğe ilk yüklenirken bir kez değiştirilir (ortak mesh) → ek çizim çağrısı yok.
+- **İlk ayar:** porselen ve boya 0,03/0,04 ile lekeli/kirli durdu; 0,012/0,02'ye indi, döşeme 0,8/1,2 m.
+- **Performans (5. ofis):** ort. 9,05 ms (dokusuz 9,20 ms ölçüldü; fark gürültü), çizim çağrısı aynı (1639).
+- **Görüntü:** `docs/screenshots/gorunum/dokular_once_sonra.png` (her çiftte solda önce).

@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## Eşyalara malzeme dokusu (2026-12-06)
+- Kodla yapılmış eşyalar artık düz renk değil: ahşapta damar, metalde fırça izi, kumaşta dokuma, saksıda toprak, panoda mantar deseni var (Orgo'nun gönderdiği 9 doku).
+- Önce/sonra: docs/screenshots/gorunum/dokular_once_sonra.png
+- Nasıl test ederim:
+  1. Oyunu aç, toplantı masasına ya da resepsiyona yakınlaş: ahşapta ince damarlar görünmeli.
+  2. F ile gezintiye gir; koşu bandı, klozet, dolap kapakları, saksılara yakından bak: desen hafif olmalı, kirli/lekeli durmamalı.
+  3. Bir desen fazla ya da az gelirse data/look.json "surface_detail" → materials → contrast sayısını değiştir.
+
 ## Eşyaların köşeleri yumuşak (2026-12-06)
 - Kodla yapılmış bütün eşyaların (masa, dolap, resepsiyon, asansör, merdiven, kahve makineleri, spor aletleri, saksılar…) keskin köşelerine gerçek mobilyadaki gibi ince pah kırıldı (şişkin değil). Klozet oturağı düzgün.
 - Dokular için ChatGPT'ye verilecek liste: art/malzeme_dokulari_listesi.pdf (dokular gelince eşyalara uygulanacak).

@@ -23,6 +23,7 @@ static func scene(rel: String) -> PackedScene:
 	var path: String = full_path(rel)
 	if not _cache.has(path):
 		_cache[path] = load(path) as PackedScene if ResourceLoader.exists(path) else null
+		SurfaceDetail.patch(_cache[path], rel)  # K-180 malzeme dokuları (bir kez, ortak mesh'lere)
 	return _cache[path]
 
 
