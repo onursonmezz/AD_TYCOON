@@ -124,10 +124,19 @@ static func build_wall(parent: Node3D, layout: OfficeLayout, seg: Dictionary) ->
 			facade.material_override = WorldLook.surface_material(fsurf)
 		parts.append(facade)
 	else:
-		body = OfficeDressing.box(holder, Vector3(0, height * 0.5, 0), Vector3(length, height, t), room_color)
+		# K-175: bölme duvarı iki yarım katman; her yüz kendi odasının duvar kâğıdını alır (eskiden düz krem panoydu).
+		var d: Vector2 = (b - a).normalized()
+		var normal: Vector2 = Vector2(-d.y, d.x)  # yerel +Z dünyada
+		var plus: Dictionary = WorldLook.face_look(layout, mid + normal * 0.35)
+		var minus: Dictionary = WorldLook.face_look(layout, mid - normal * 0.35)
+		body = _face(holder, height, length, t, 1.0, plus)
+		facade = _face(holder, height, length, t, -1.0, minus)
+		paper = {}
 	if not paper.is_empty():
 		body.material_override = WorldLook.surface_material(paper)
 	parts.push_front(body)
+	# K-175: süpürgelik, aplik, tablo; dış duvarda kaide, pencere, tente, çiçek kasası (WallDressing).
+	var lamps: Array[Node3D] = WallDressing.dress(holder, layout, seg, a, b, mid, length, t)
 	var trim: Node3D = Node3D.new()
 	holder.add_child(trim)
 	var tw: float = float(w["trim_width"])
@@ -138,7 +147,16 @@ static func build_wall(parent: Node3D, layout: OfficeLayout, seg: Dictionary) ->
 		WorldLook.col(w["trim_color"]))
 	trim.position.y = height
 	return {"mesh": body, "facade": facade, "trim": trim, "side": seg["side"], "outer": seg["outer"],
-		"height": height, "mid": mid, "length": length}
+		"height": height, "mid": mid, "length": length, "lamps": lamps}
+
+
+## Bölme duvarının bir yüzü (yarım kalınlık): side +1 yerel +Z, −1 yerel −Z.
+static func _face(holder: Node3D, height: float, length: float, t: float, side: float, look: Dictionary) -> MeshInstance3D:
+	var m: MeshInstance3D = OfficeDressing.box(holder, Vector3(0, height * 0.5, side * t * 0.25), Vector3(length, height, t * 0.5),
+		look["color"])
+	if not (look["paper"] as Dictionary).is_empty():
+		m.material_override = WorldLook.surface_material(look["paper"])
+	return m
 
 
 ## Kapı kasası: boşluğun iki ucunda duvarın üstüne oturan dikmeler ve üstte başlık (door_frame.height boyunda,
@@ -207,6 +225,8 @@ static func apply_height(w: Dictionary, h: float) -> void:
 		(m.mesh as BoxMesh).size.y = h
 		m.position.y = h * 0.5
 	(w["trim"] as Node3D).position.y = h
+	for lamp: Node3D in w.get("lamps", []):
+		lamp.visible = h > lamp.position.y + 0.15  # K-175: kesik duvarda aplik havada kalmasın
 
 
 ## Kesilen duvardaki kapı (kesik dış duvar; K-171: kuşbakışında alçak bölme duvarı): dikmeler kesik boya iner,

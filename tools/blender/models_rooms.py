@@ -248,6 +248,90 @@ def stall_partition() -> None:
     b.finish()
 
 
+def wall_art(variant: str = "a") -> None:
+    """Çerçeveli tablo (duvara asılı, yüzü -Y): ahşap çerçeve, krem paspartu, üç türlü resim (manzara, soyut, bitki)."""
+    b = Builder("wall_art_" + variant)
+    w, h, d = 0.9, 0.65, 0.04
+    b.box((w, d, h), (0, 0, h / 2), "wood_dark", bevel=0.01, segments=1)
+    b.box((w - 0.08, d + 0.004, h - 0.08), (0, -0.002, h / 2), "cream", bevel=0.0, segments=1)
+    iw, ih = w - 0.2, h - 0.2
+    y = -d / 2 - 0.006
+    if variant == "a":  # manzara: gökyüzü, tepeler, güneş
+        b.box((iw, 0.004, ih), (0, y, h / 2), "pastel_yellow", bevel=0.0, segments=1)
+        b.box((iw, 0.006, ih * 0.45), (0, y - 0.002, h / 2 - ih * 0.275), "sage", bevel=0.0, segments=1)
+        b.box((iw * 0.6, 0.008, ih * 0.25), (-iw * 0.2, y - 0.004, h / 2 - ih * 0.2), "leaf_dark", bevel=0.0, segments=1, rot_y=0.25)
+        b.cylinder(0.06, 0.06, 0.01, (iw * 0.25, y - 0.004, h / 2 + ih * 0.2), "terracotta", segments=12, bevel=0.0)
+    elif variant == "b":  # soyut: renkli bloklar
+        b.box((iw, 0.004, ih), (0, y, h / 2), "white_soft", bevel=0.0, segments=1)
+        for i, (col, x, z, sw, sh) in enumerate([("terracotta", -0.15, 0.08, 0.28, 0.22), ("mustard", 0.12, -0.05, 0.22, 0.3),
+                                                ("pastel_blue", -0.05, -0.12, 0.3, 0.12), ("sage", 0.2, 0.12, 0.14, 0.12)]):
+            b.box((sw, 0.006, sh), (x, y - 0.002 - i * 0.001, h / 2 + z), col, bevel=0.0, segments=1)
+    else:  # bitki: yeşil zeminde yapraklar
+        b.box((iw, 0.004, ih), (0, y, h / 2), "pastel_mint", bevel=0.0, segments=1)
+        b.box((0.02, 0.006, ih * 0.7), (0, y - 0.002, h / 2 - 0.02), "leaf_dark", bevel=0.0, segments=1)
+        for k in range(5):
+            z = h / 2 - ih * 0.25 + k * ih * 0.13
+            s = -1 if k % 2 else 1
+            b.box((0.16, 0.006, 0.06), (s * 0.08, y - 0.003, z), "leaf", bevel=0.0, segments=1, rot_y=s * 0.5)
+    b.finish()
+
+
+def runner() -> None:
+    """Dikdörtgen kilim (yolluk ve masa altı halısı): sıcak bej zemin, iki kenar şeridi, uçlarda püskül. 1 x 3 m."""
+    b = Builder("runner")
+    w, l = 1.0, 3.0
+    b.box((w, l, 0.02), (0, 0, 0.01), "pot_cream", bevel=0.005, segments=1)
+    for x in (-w / 2 + 0.08, w / 2 - 0.08):
+        b.box((0.05, l - 0.1, 0.022), (x, 0, 0.011), "terracotta", bevel=0.0, segments=1)
+    for i in range(6):
+        y = -l / 2 + 0.4 + i * (l - 0.8) / 5
+        b.box((w * 0.5, 0.06, 0.022), (0, y, 0.011), "sage", bevel=0.0, segments=1)
+    for y in (-l / 2 - 0.02, l / 2 + 0.02):
+        b.box((w - 0.04, 0.04, 0.012), (0, y, 0.006), "cream", bevel=0.0, segments=1)
+    b.finish()
+
+
+def window() -> None:
+    """Dış cephe penceresi (yüzü -Y, dışa): koyu yeşil kasa, dört bölmeli cam, altta denizlik. 1.4 x 1.2 m."""
+    b = Builder("window")
+    w, h = 1.4, 1.2
+    b.box((w + 0.1, 0.06, h + 0.1), (0, 0, h / 2), "lamp_green", bevel=0.01, segments=1)
+    b.box((w - 0.04, 0.07, h - 0.04), (0, -0.005, h / 2), "glass", bevel=0.0, segments=1)
+    b.box((0.05, 0.08, h - 0.04), (0, -0.01, h / 2), "lamp_green", bevel=0.0, segments=1)
+    b.box((w - 0.04, 0.08, 0.05), (0, -0.01, h * 0.55), "lamp_green", bevel=0.0, segments=1)
+    b.box((w + 0.2, 0.14, 0.05), (0, -0.05, 0.025), "wall_cream", bevel=0.01, segments=1)
+    b.finish()
+
+
+def awning() -> None:
+    """Tente: yeşil-krem çizgili eğik bez, önde dalgalı saçak, iki demir kol. 1.6 m genişlik, 0.7 m çıkıntı."""
+    b = Builder("awning")
+    w, depth = 1.6, 0.7
+    stripes = 8
+    for i in range(stripes):
+        x = -w / 2 + (i + 0.5) * w / stripes
+        col = "sage" if i % 2 == 0 else "cream"
+        b.box((w / stripes, depth, 0.025), (x, 0.0, 0.31), col, bevel=0.0, segments=1, rot_x=-0.55)
+        b.box((w / stripes, 0.025, 0.12), (x, -depth / 2 + 0.02, 0.06), col, bevel=0.0, segments=1)
+    for x in (-w / 2 + 0.05, w / 2 - 0.05):
+        b.box((0.02, depth, 0.02), (x, 0.0, 0.21), "charcoal", bevel=0.0, segments=1, rot_x=0.35)
+    b.finish()
+
+
+def rug_rect() -> None:
+    """Dikdörtgen halı (masa altı): sıcak bej zemin, adaçayı ve kiremit iki ince kenar çizgisi. 2 x 2 m (gerilir)."""
+    b = Builder("rug_rect")
+    s = 2.0
+    b.box((s, s, 0.02), (0, 0, 0.01), "pot_cream", bevel=0.005, segments=1)
+    for inset, col in ((0.12, "sage"), (0.2, "terracotta")):
+        k = s - inset * 2
+        for x in (-k / 2, k / 2):
+            b.box((0.03, k, 0.022), (x, 0, 0.011), col, bevel=0.0, segments=1)
+        for y in (-k / 2, k / 2):
+            b.box((k, 0.03, 0.022), (0, y, 0.011), col, bevel=0.0, segments=1)
+    b.finish()
+
+
 # ad → (göreli .glb yolu, kurucu)
 TARGETS = {
     "toilet": ("props/toilet.glb", toilet),
@@ -264,4 +348,11 @@ TARGETS = {
     "basket_hoop": ("props/basket_hoop.glb", basket_hoop),
     "coffee_table": ("props/coffee_table.glb", coffee_table),
     "stall_partition": ("props/stall_partition.glb", stall_partition),
+    "wall_art_a": ("decor/wall_art_a.glb", lambda: wall_art("a")),
+    "wall_art_b": ("decor/wall_art_b.glb", lambda: wall_art("b")),
+    "wall_art_c": ("decor/wall_art_c.glb", lambda: wall_art("c")),
+    "runner": ("props/runner.glb", runner),
+    "rug_rect": ("props/rug_rect.glb", rug_rect),
+    "window": ("decor/window.glb", window),
+    "awning": ("decor/awning.glb", awning),
 }

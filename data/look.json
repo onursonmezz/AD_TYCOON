@@ -77,8 +77,22 @@
 	"_wallpapers": "Dış duvarın iç yüzündeki duvar kâğıdı (odanın türüne göre); tile = bir tekrarın metre boyu. Doku yoksa walls_by_room rengi.",
 	"wallpapers": {
 		"work": { "texture": "wall_leaves", "tile": 2.2, "tint": [0.92, 0.92, 0.86] }, "kitchen": { "texture": "wall_dots", "tile": 1.2 },
-		"meeting": { "texture": "wall_stripes", "tile": 1.4 }
+		"meeting": { "texture": "wall_stripes", "tile": 1.4 },
+		"corridor": { "texture": "wall_leaves", "tile": 2.6, "tint": [0.96, 0.95, 0.88] },
+		"manager": { "texture": "wall_stripes", "tile": 1.6, "tint": [0.95, 0.88, 0.78] },
+		"lounge": { "texture": "wall_leaves", "tile": 2.2, "tint": [1.0, 0.92, 0.82] },
+		"game_room": { "texture": "wall_dots", "tile": 1.4, "tint": [0.92, 0.96, 0.86] },
+		"archive": { "texture": "wall_stripes", "tile": 1.6, "tint": [0.92, 0.86, 0.76] },
+		"default": { "texture": "wall_leaves", "tile": 2.4, "tint": [0.98, 0.96, 0.9] }
 	},
+	"_sconce": "K-175 aplik lamba: duvar yüzlerinde step metrede bir, height yüksekliğinde; duvar o boydan alçak kesilince gizlenir. Yalnız görünüş (ışık kaynağı yok, ampul parlar).",
+	"sconce": { "step": 3.6, "min_wall": 2.4, "height": 1.85, "plate": [0.1, 0.24, 0.03], "shade": [0.2, 0.16, 0.14],
+		"plate_color": [0.42, 0.29, 0.19], "shade_color": [1.0, 0.74, 0.42], "glow": 0.9, "outer_from_center": 0.42,
+		"skip_rooms": ["wc", "stairs", "court", "garden"] },
+	"_wall_art": "K-175 çerçeveli tablo: bölme duvarı yüzlerinin ortasında (min_wall m'den uzunsa); bottom alt kenar yüksekliği. items: models.json decor anahtarları.",
+	"wall_art": { "min_wall": 2.6, "bottom": 1.25, "items": ["wall_art_a", "wall_art_b", "wall_art_c"], "skip_rooms": ["wc", "stairs", "corridor", "court"] },
+	"_facade": "K-175 dış cephe: kaide bandı (plinth), pencere aralığı ve alt yüksekliği; giriş cephesinde tente; zemin katta pencere altında çiçek kasası.",
+	"facade": { "plinth_height": 0.4, "plinth_proud": 0.1, "plinth_color": [0.82, 0.76, 0.66], "window_step": 3.4, "window_bottom": 0.95 },
 	"street": { "sidewalk": { "texture": "ground_cobble", "tile": 2.0 }, "road": { "texture": "ground_asphalt", "tile": 4.0 },
 		"path": { "texture": "floor_tiles", "tile": 1.1, "tint": [0.86, 0.8, 0.72] } },
 	"walls_by_room": {

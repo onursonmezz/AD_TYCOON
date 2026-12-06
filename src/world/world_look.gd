@@ -250,8 +250,21 @@ static func wallpaper(layout: OfficeLayout, seg: Dictionary) -> Dictionary:
 	var room: Dictionary = layout.room_at(mid + inward * 0.6)
 	if room.is_empty():
 		return {}
-	var entry: Dictionary = cfg().get("wallpapers", {}).get(room["type"], {})
+	var papers: Dictionary = cfg().get("wallpapers", {})
+	var entry: Dictionary = papers.get(room["type"], papers.get("default", {}))  # K-175: kâğıtsız odada varsayılan
 	return entry if has_surface(entry) else {}
+
+
+## K-175: bir duvar yüzünün görünüşü p noktasındaki odaya göre: { "color", "paper" (yoksa {}), "room" }.
+## Duvar kâğıdı look.json "wallpapers" (oda türü yoksa "default"); renk walls_by_room.
+static func face_look(layout: OfficeLayout, p: Vector2) -> Dictionary:
+	var w: Dictionary = cfg()["walls"]
+	var room: Dictionary = layout.room_at(p)
+	var type: String = str(room.get("type", ""))
+	var papers: Dictionary = cfg().get("wallpapers", {})
+	var paper: Dictionary = papers.get(type, papers.get("default", {})) if not room.is_empty() else {}
+	return {"color": col(cfg()["walls_by_room"].get(type, w["color"])), "paper": paper if has_surface(paper) else {},
+		"room": type}
 
 
 ## Duvarın iç yüzünün rengi: duvarın yanındaki odanın türüne göre (dış duvar); bölme duvarı krem.
@@ -291,6 +304,10 @@ static func _fog(e: Environment, f: Dictionary) -> void:
 	e.fog_depth_end = float(f["end"])
 	e.fog_depth_curve = float(f["curve"])
 	e.fog_sky_affect = 0.0
+
+
+static func v3(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
 static func v2(a: Array) -> Vector2:

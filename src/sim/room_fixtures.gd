@@ -44,6 +44,9 @@ static func apply(l: OfficeLayout, room: Dictionary, rec: Dictionary, prop_defs:
 		match kind:
 			"table":
 				prop["seats"] = _table_seats(r, int(item.get("seats", 4)), str(item.get("seat_sides", "ns")))
+				if type == "meeting":  # K-175: toplantı masasının altında kilim
+					l.props.append({"kind": "rug_rect", "rect": r.grow(0.9), "turn": 0.0,
+						"flat": true, "fixture": true})
 				for s: Dictionary in prop["seats"]:
 					list.append(s["pos"])
 			"sofa", "bench":
@@ -151,6 +154,15 @@ static func auto(l: OfficeLayout, room: Dictionary) -> void:
 			l.props.append({"kind": "table", "rect": table})
 			list = _row(table.position.x + 0.4, table.end.x - 0.4, table.position.y - 0.6)
 			list.append_array(_row(table.position.x + 0.4, table.end.x - 0.4, table.end.y + 0.6))
+		"corridor":
+			# K-175: koridor boyunca yolluk (yere serili, üstünden yürünür).
+			var long_x: bool = r.size.x >= r.size.y
+			var run: float = maxf(0.0, (r.size.x if long_x else r.size.y) - 2.0)
+			if run > 1.0:
+				var c: Vector2 = r.get_center()
+				var size: Vector2 = Vector2(run, 0.9) if long_x else Vector2(0.9, run)
+				l.props.append({"kind": "runner", "rect": Rect2(c - size * 0.5, size), "turn": 90.0 if long_x else 0.0, "flat": true,
+					"fixture": true})
 		"lounge", "award_lobby":
 			l.props.append({"kind": "sofa", "rect": Rect2(r.position + Vector2(0.4, 0.3), Vector2(minf(r.size.x - 0.8, 3.0), 0.8))})
 			list = _row(r.position.x + 0.8, r.end.x - 0.8, minf(r.position.y + 1.7, r.end.y - 0.6))

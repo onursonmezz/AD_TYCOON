@@ -73,7 +73,9 @@ func test_outer_wall_has_room_side_and_facade() -> void:
 	var outer: int = 0
 	for w: Dictionary in walls:
 		if not bool(w["outer"]):
-			assert_null(w["facade"], "bölme duvarının cephesi yok")
+			# K-175: bölme duvarının iki yüzü de oda yüzü (cephe rengi yok); ikinci yüz "facade" anahtarında.
+			var other: StandardMaterial3D = (w["facade"] as MeshInstance3D).material_override
+			assert_ne(other.albedo_color, facade_color, "bölme duvarının yüzü cephe renginde değil")
 			continue
 		outer += 1
 		var facade: MeshInstance3D = w["facade"]

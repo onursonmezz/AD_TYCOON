@@ -120,7 +120,8 @@ func _props(parent: Node3D, layout: OfficeLayout, state: SimState) -> void:
 		var grow: float = float(def2.get("grow", 1.0))
 		var at: Vector2 = pr.get_center() + seat_dir * unrotated.y * (grow - 1.0) * 0.5
 		thing(parent, str(def2["model"]), at, unrotated * grow, h * grow, color_of(def2["color"]), float(def2.get("yaw", 0.0)) + turn,
-			float(def2.get("mount_y", 0.0)) + float(prop.get("y", 0.0)), bool(def2.get("stretch", false)))
+			float(def2.get("mount_y", 0.0)) + float(prop.get("y", 0.0)) + (0.021 if bool(def2.get("flat", false)) else 0.0),
+			bool(def2.get("stretch", false)))  # K-175: yere serili kilim zemin karosunun üstünde (iç içe titremesin)
 		# K-168: hazır masaların sandalyeleri (RoomFixtures oturma yerleri), masaya dönük.
 		for seat: Dictionary in prop.get("seats", []):
 			var chair_def: Dictionary = props["chair"]

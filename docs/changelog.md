@@ -1,5 +1,16 @@
 # Değişiklik günlüğü
 
+## Duvar giydirme, dekor ve dış cephe (2026-12-06)
+- Odaları ayıran duvarların iki yüzünde de o odanın duvar kâğıdı var; duvarların dibinde süpürgelik, üstlerinde aplik lambalar ve çerçeveli tablolar.
+- Koridorlarda yolluk, toplantı masalarının altında halı; köşelerde daha çok ve daha çeşitli bitki.
+- Binanın dibinde kaide bandı; dış duvarlarda pencereler, sokak cephesinde tenteler, önde yerde çiçek kasaları.
+- Örnekle yan yana: docs/screenshots/gorunum/.
+- Nasıl test ederim:
+  1. Oyunu aç: odalar arasındaki duvarlarda desenli duvar kâğıdı ve tablo görmelisin; duvarların dibinde koyu süpürgelik olmalı.
+  2. Koridora bak: ortasında bej yolluk olmalı. Toplantı odasında masanın altında halı olmalı.
+  3. Binanın önünde yerde çiçek kasaları, sokak tarafındaki duvarın dışında pencere ve tente görmelisin.
+  4. F ile gezintiye girip dışarı çık: dış duvarlarda pencereler görünmeli.
+
 ## Örnek görsel gibi: karşıdan kamera, oyuncak ev kesiği, yumuşak ışık (2026-12-06)
 - Kamera artık binaya çaprazdan değil, uzun yüzünün karşısından bakıyor; bina ekranda yatay ve ortada.
 - Öndeki dış duvar zemine kadar iniyor, öndeki bölme duvarları alçak; arka duvar ve yan duvarlar tam boy (örnekteki oyuncak ev gibi). Kapı açıklıklarının üstünden ahşap kiriş geçiyor.

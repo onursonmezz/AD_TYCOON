@@ -2449,3 +2449,24 @@ renk) maddeleri; 3–5 (duvar giydirme, dekor, dış cephe) ve modellerin ayrın
 - **Görüntüler:** `docs/screenshots/gorunum/ofis_3_ornek_once_sonra.png`, `ofis_5_ornek_once_sonra.png` (örnek | önce |
   sonra).
 - **Test:** `test_storeys.test_front_view_cuts_walls_like_a_dollhouse`.
+
+## K-175 — Duvar giydirme, dekor, dış cephe (2026-12-06)
+K-174'teki beş maddelik planın 3–5. maddeleri (Orgo: "Önce görünüş 3-5").
+- **Duvarlar (`WallDressing`, `WorldLook.face_look`):** bölme duvarı artık iki yarım katman; her yüz kendi odasının duvar
+  kâğıdını alır (eskiden düz krem panoydu). Kâğıdı tanımsız odalar `wallpapers.default` (yeşil yaprak deseni);
+  koridor, müdür, dinlenme, oyun odası ve arşive kâğıt tanımlandı. Bütün iç yüzlerde süpürgelik. Aplik lambalar
+  (ışık kaynağı yok, ampul parlar): bölmede aralıklı, dış duvarda uçlara yakın iki tane (ortada poster ve raf).
+  Bölme duvarı yüzlerinin ortasında çerçeveli tablo (3 resim: manzara, soyut, bitki). Önünde boylu eşya (kitaplık,
+  beyaz tahta) varsa tablo/aplik konmaz; duvar kesilince boyundan yüksekte kalanlar gizlenir.
+- **Dekor:** koridorlarda yolluk; toplantı masalarının altında dikdörtgen halı; köşe saksıları daha çok odada ve
+  oda başına 4'e kadar, uzun bitki standı eklendi. Yere serili kilimler zemin karosunun 2 cm üstünde (iç içe
+  titremesin).
+- **Dış cephe:** binanın dibinde 0,4 m kaide bandı; dış duvarlarda 3,4 m'de bir pencere, giriş (sokak) cephesinde
+  pencere üstünde çizgili tente; zemin katta pencere altında yerde çiçek kasası. Pencere ve tente duvar kesilince
+  gizlenir.
+- **Örnekten kalan farklar:** örnekte bina yüksek bir kaidenin üstünde, öndeki cephe ve pencereler kuşbakışında
+  görünüyor; bizde zemin yer seviyesinde olduğundan ön cephe kesiliyor, pencereler arka ve yan cephelerde ve gezintide
+  görünüyor. Odalara özel tema eşyaları (çekim stüdyosu ışıkları, köşe koltuk vb.) yok; modeller işinde ele alınabilir.
+- **Yeni modeller (`models_rooms.py`):** `wall_art_a/b/c`, `runner`, `rug_rect`, `window`, `awning`.
+- **Performans (5. ofis, 60 çalışan):** ort. 10,0 ms (K-174'te 9,3), %99 12,1 ms; hedef 16,7 ms.
+- **Görüntüler:** `docs/screenshots/gorunum/ofis_3_ornek_ve_giydirme.png`, `ofis_5_ornek_ve_giydirme.png`.
